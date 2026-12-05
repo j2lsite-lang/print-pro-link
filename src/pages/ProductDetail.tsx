@@ -656,6 +656,8 @@ export default function ProductDetail() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState("");
   const [quantityOptions, setQuantityOptions] = useState<{ slug: string; name: string }[]>([]);
+  const [customQuantityAllowed, setCustomQuantityAllowed] = useState(false);
+  const [customQuantityMode, setCustomQuantityMode] = useState(false);
 
   const [priceResult, setPriceResult] = useState<any>(null);
   const [priceLoading, setPriceLoading] = useState(false);
@@ -835,6 +837,7 @@ export default function ProductDetail() {
   const handleOptionChange = useCallback((propSlug: string, value: string) => {
     invalidatePrice();
     customQuantityRef.current = false;
+    setCustomQuantityMode(false);
     touchedKeysRef.current.add(propSlug);
     setSelectedOptions((prev) => {
       const next = { ...prev, [propSlug]: value };
@@ -1062,6 +1065,8 @@ export default function ProductDetail() {
       picks.sort((a, b) => a - b);
     }
     setQuantityOptions(picks.map(value => ({ slug: String(value), name: String(value) })));
+    // Free entry only when Print.com authorises more quantities than the suggested list.
+    setCustomQuantityAllowed(allowed.length > picks.length);
     if (!customQuantityRef.current && (!quantity || !allowed.includes(Number(quantity)))) {
       invalidatePrice();
       setQuantity(picks.length ? String(picks[0]) : "");
@@ -1318,23 +1323,35 @@ export default function ProductDetail() {
           {/* Configurateur — sous la description, à droite de la photo */}
           <div className="mt-6 space-y-6">
             {/* Quantity */}
-            {quantityOptions.length > 0 ? (
+            {quantityOptions.length > 0 && customQuantityMode && customQuantityAllowed ? (
+              <div className="space-y-2">
+                <label htmlFor="custom-copies" className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+                  Quantité (exemplaires) <span className="text-destructive">*</span>
+                </label>
+                <Input id="custom-copies" aria-label="Quantité (exemplaires)" type="number" min="1" step="1" value={quantity}
+                  onChange={event => { customQuantityRef.current = true; invalidatePrice(); setQuantity(event.target.value); }} />
+                <button type="button" className="text-xs text-primary underline"
+                  onClick={() => { setCustomQuantityMode(false); customQuantityRef.current = false; invalidatePrice(); setQuantity(""); }}>
+                  Choisir dans les quantités proposées
+                </button>
+              </div>
+            ) : quantityOptions.length > 0 ? (
               <OptionSelector
                 title="Quantité (exemplaires)"
                 slug="copies"
-                options={quantityOptions}
+                options={customQuantityAllowed
+                  ? [...quantityOptions, { slug: "__custom__", name: "Autre quantité…" }]
+                  : quantityOptions}
                 selectedValue={quantity}
-                onSelect={(value) => { customQuantityRef.current = false; invalidatePrice(); setQuantity(value); }}
+                onSelect={(value) => {
+                  if (value === "__custom__") { setCustomQuantityMode(true); return; }
+                  customQuantityRef.current = false; invalidatePrice(); setQuantity(value);
+                }}
                 required
                 inputType="select"
               />
             ) : (
               <p className="text-sm text-destructive">Aucune quantité fournisseur disponible pour cette configuration.</p>
-            )}
-
-            {quantityOptions.length > 0 && (
-              <Input aria-label="Quantité personnalisée" type="number" value={quantity}
-                onChange={event => { customQuantityRef.current = true; invalidatePrice(); setQuantity(event.target.value); }} />
             )}
 
             <div className="space-y-5">
