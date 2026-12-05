@@ -6,6 +6,7 @@
 //     (no old URLs, no products yet, no noindex pages).
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from "fs";
 import { resolve } from "path";
+import { applyCommercialTitles } from "../../src/seo/content/commercial-titles";
 import { buildAllPages, buildProductPages, buildThemePages } from "./build-pages";
 import { buildLocalPages, LOCAL_OFFERS } from "./build-local";
 import { rmSync } from "fs";
@@ -131,11 +132,13 @@ async function main() {
   const productPages = await buildProductPages();
   const productsByPath: Record<string, SeoPage> = {};
   for (const p of productPages) productsByPath[p.path] = slim(p);
+  applyCommercialTitles(productsByPath);
   writeFileSync(resolve(genDir, "products.json"), JSON.stringify(productsByPath, null, 0));
   const gsc = applyGscOptimizations(byPath);
   console.log(`GSC optimisations: ${gsc.touched.length} pages, ${gsc.links} liens`);
   const pl = applyPriorityLinks(byPath, productsByPath);
   console.log(`Priority links: ${pl.added} added on ${pl.sources.length} pages: ${pl.sources.join(", ")}`);
+  applyCommercialTitles(byPath);
   writeFileSync(resolve(genDir, "pages.json"), JSON.stringify(byPath, null, 0));
   const productSlugs = productPages.map((p) => p.path.replace(/^\/products\//, ""));
 

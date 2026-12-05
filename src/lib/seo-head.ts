@@ -6,3 +6,10 @@ export function uniqueHeadElement<T extends HTMLElement>(selector: string, creat
   if (!element.isConnected) document.head.appendChild(element);
   return element;
 }
+
+/** Métadonnées prérendues reçues au premier chargement (celles que lit Google). */
+export const initialHead = typeof document === "undefined" ? null : {
+  path: window.location.pathname,
+  title: document.title,
+  description: document.querySelector('meta[name="description"]')?.getAttribute("content") || "",
+};

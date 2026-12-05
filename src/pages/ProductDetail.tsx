@@ -1,3 +1,4 @@
+import { initialHead } from "@/lib/seo-head";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { getSlugRedirect, isUnavailableSku } from "@/config/excluded-products";
@@ -701,9 +702,12 @@ export default function ProductDetail() {
     }
     saveQuoteOrigin({ sku, productName, productUrl: productUrlFor(sku, `https://j2lprint.fr${window.location.pathname}${window.location.search}`), quantity: 1, copies: quantity || undefined, options, configuration });
   }, [sku, product, productName, selectedOptions, quantity, priceResult]);
+  // Sur une page prérendue, conserver exactement le titre et la description
+  // transmis à Google au lieu de les remplacer après chargement.
+  const prerendered = initialHead && initialHead.path === window.location.pathname && initialHead.title ? initialHead : null;
   useSEO({
-    title: `${productName} – Impression personnalisée`,
-    description: product?.description
+    title: prerendered?.title || `${productName} – Impression personnalisée`,
+    description: prerendered?.description ? prerendered.description : product?.description
       ? product.description.slice(0, 155)
       : `Configurez ${productName} et demandez un devis chez J2L Print. Impression professionnelle, tarif sur devis et livraison en France.`,
     ogType: "product",
