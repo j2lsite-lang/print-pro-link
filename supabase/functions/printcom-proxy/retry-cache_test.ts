@@ -1,9 +1,10 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { CACHE_TTL_MS, createFetcher } from "./retry-cache.ts";
+import { CACHE_TTL_MS, createFetcher, DEFAULT_COOLDOWN_MS, type Store } from "./retry-cache.ts";
 
-function harness(responses: Array<{ status: number; body?: string; retryAfter?: string }>) {
+function harness(responses: Array<{ status: number; body?: string; retryAfter?: string }>, store?: Store) {
   let t = 0; const calls: string[] = []; const sleeps: number[] = [];
   const get = createFetcher({
+    store,
     now: () => t,
     sleep: async (ms) => { sleeps.push(ms); },
     fetch: async (url) => {
@@ -79,4 +80,46 @@ Deno.test("prix et livraison (clé nulle) : jamais mis en cache", async () => {
   assertEquals((await h.get(null, U + "/x/price", {})).body, "p1");
   assertEquals((await h.get(null, U + "/x/price", {})).body, "p2");
   assertEquals(h.calls.length, 2);
+});
+
+function memStore(): Store & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, get: async (k) => data.get(k) ?? null, set: async (k, b) => { data.set(k, b); } };
+}
+
+Deno.test("copie persistante : secours servi après redémarrage", async () => {
+  const store = memStore();
+  const a = harness([{ status: 200, body: "fiche" }], store);
+  await a.get("k", U, {});
+  await Promise.resolve();
+  assertEquals(store.data.get("k"), "fiche");
+  // nouvelle instance (mémoire vide), Print.com en 429
+  const b = harness([{ status: 429, retryAfter: "60" }], store);
+  const r = await b.get("k", U, {});
+  assertEquals([r.status, r.body, r.source, b.calls.length], [200, "fiche", "stale", 1]);
+});
+
+Deno.test("fiche jamais chargée + 429 : erreur 429, aucun contenu inventé", async () => {
+  const h = harness([{ status: 429, retryAfter: "60" }], memStore());
+  const r = await h.get("k", U, {});
+  assertEquals([r.status, r.body], [429, ""]);
+});
+
+Deno.test("429 sans Retry-After : pause globale, les visites suivantes n'appellent pas Print.com", async () => {
+  const h = harness([{ status: 429 }, { status: 429 }, { status: 429 }, { status: 429 }, { status: 200, body: "ok" }]);
+  await h.get("a", U + "/a", {});
+  assertEquals(h.calls.length, 4);
+  for (const k of ["b", "c", "d"]) await h.get(k, U + "/" + k, {});
+  await h.get(null, U + "/x/price", {});
+  assertEquals(h.calls.length, 4);
+  h.advance(DEFAULT_COOLDOWN_MS + 1);
+  assertEquals((await h.get("e", U + "/e", {})).body, "ok");
+  assertEquals(h.calls.length, 5);
+});
+
+Deno.test("visites simultanées pendant une série de relances : une seule série", async () => {
+  const h = harness(Array(20).fill({ status: 429 }));
+  await Promise.all(["a", "b", "c", "d", "e"].map((k) => h.get(k, U + "/" + k, {})));
+  // 5 premiers appels simultanés + 3 relances d'une seule série (au lieu de 5 × 4 = 20)
+  assertEquals(h.calls.length, 8);
 });

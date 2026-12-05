@@ -14,3 +14,5 @@
 - Prerender editorial and legal routes from their existing source content, without inventing facts or changing commercial policy; keep their runtime metadata aligned.
 - All local pages stay in sitemaps; Search Console positions (scripts/seo/data/gsc-local-performance.json) only raise sitemap priority. Local pages carry real geo facts, relevance-first product grids and department→city links to reduce near-duplicate canonicals.
 - National commercial titles live in src/seo/content/commercial-titles.ts (one target page per head query) and are applied by generate.ts; product pages keep the prerendered title/description at runtime via initialHead to avoid metadata drift for Googlebot.
+- Print.com public catalogue GETs go through printcom-proxy/retry-cache.ts: 10-min memory cache + persistent copy in printcom_catalog_cache (service role only), global pause after an unresolved 429, one retry series at a time; prices, shipping, orders and PDFs are never cached, so no stale price can be served.
+- ProductDetail shows an indexable "Tarif sur devis" fallback when Print.com is temporarily unavailable (429/5xx), never noindex or an invented price.

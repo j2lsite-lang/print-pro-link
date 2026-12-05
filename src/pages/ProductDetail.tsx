@@ -1229,6 +1229,29 @@ export default function ProductDetail() {
     );
   }
 
+  // Print.com temporarily unreachable (rate limit, outage): keep the page indexable
+  // and offer a quote request — never a blank page, never an invented price.
+  if (error && sku && PRODUCT_META[sku] && /\[(429|5\d\d)\]|Failed to fetch|NetworkError/i.test(error)) {
+    return (
+      <div className="container py-16 lg:py-20 max-w-2xl text-center" data-testid="product-fallback">
+        <h1 className="text-3xl font-bold mb-4">{productName}</h1>
+        <p className="text-muted-foreground mb-2">
+          Le configurateur de ce produit est momentanément indisponible.
+        </p>
+        <p className="text-muted-foreground mb-8">
+          Tarif sur devis : décrivez votre besoin, nous vous répondons avec un prix établi selon votre configuration.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to="/#devis" className="pill font-semibold text-sm">Demander un devis</Link>
+          <button type="button" className="pill text-sm" onClick={() => window.location.reload()}>
+            Réessayer
+          </button>
+          <Link to="/products" className="pill text-sm">Retour au catalogue</Link>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !product) {
     if (typeof document !== "undefined") {
       let robots = document.querySelector('meta[name="robots"]');

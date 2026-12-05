@@ -1,6 +1,6 @@
 // printcom-proxy – Proxy for Print.com API
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { createFetcher } from "./retry-cache.ts";
+import { createFetcher, defaultDeps } from "./retry-cache.ts";
 import { requireAdmin, requireUser, isAdminUser } from "../_shared/admin-auth.ts";
 
 const corsHeaders = {
@@ -16,7 +16,24 @@ function getApiKey(): string {
   return apiKey;
 }
 
-const printcomFetch = createFetcher();
+const cacheDb = createClient(
+  Deno.env.get("SUPABASE_URL")!,
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+);
+// Persistent copy of public catalogue data so a restart never loses the fallback.
+const printcomFetch = createFetcher({
+  ...defaultDeps,
+  store: {
+    async get(key) {
+      const { data } = await cacheDb.from("printcom_catalog_cache").select("body").eq("cache_key", key).maybeSingle();
+      return data?.body ?? null;
+    },
+    async set(key, body) {
+      await cacheDb.from("printcom_catalog_cache")
+        .upsert({ cache_key: key, body, updated_at: new Date().toISOString() });
+    },
+  },
+});
 
 async function proxyRequest(
   method: string,

@@ -455,6 +455,25 @@ export type Database = {
           },
         ]
       }
+      printcom_catalog_cache: {
+        Row: {
+          body: string
+          cache_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          cache_key: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          cache_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_categories: {
         Row: {
           created_at: string
