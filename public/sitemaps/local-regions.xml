@@ -11,16 +11,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/emballages-sacs</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -31,92 +21,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/affiches</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/auvergne-rhone-alpes/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/etiquettes-stickers</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -126,84 +36,24 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/bourgogne-franche-comte/flyers</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/bourgogne-franche-comte/depliants</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/bourgogne-franche-comte/brochures</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/bourgogne-franche-comte/papier-en-tete</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bourgogne-franche-comte/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/bretagne/publicite-exterieure</loc>
@@ -221,32 +71,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/bretagne/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/bretagne/panneaux-baches-grand-format</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/bretagne/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/cartes-de-visite</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -266,97 +96,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/bretagne/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/bretagne/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/centre-val-de-loire/publicite-exterieure</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/centre-val-de-loire/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/affiches</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -366,49 +111,9 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/centre-val-de-loire/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/centre-val-de-loire/mugs-personnalises</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/corse/publicite-interieure-plv</loc>
@@ -421,11 +126,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/corse/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/corse/objets-publicitaires</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -433,70 +133,20 @@
   <url>
     <loc>https://j2lprint.fr/region/corse/textiles-personnalises</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/corse/flyers</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/corse/papier-en-tete</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/corse/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/corse/mugs-personnalises</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -506,92 +156,17 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/grand-est/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/grand-est/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/depliants</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/grand-est/affiches</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/grand-est/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/grand-est/sacs-en-toile</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -606,27 +181,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/hauts-de-france/publicite-interieure-plv</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/hauts-de-france/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/objets-publicitaires</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -641,17 +201,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/hauts-de-france/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/depliants</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -661,37 +211,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/hauts-de-france/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/hauts-de-france/sacs-en-toile</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -701,22 +221,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/ile-de-france/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/etiquettes-stickers</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -726,44 +231,14 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/ile-de-france/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/depliants</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/ile-de-france/affiches</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/ile-de-france/papier-en-tete</loc>
@@ -772,16 +247,6 @@
   </url>
   <url>
     <loc>https://j2lprint.fr/region/ile-de-france/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/roll-up</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -796,57 +261,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/ile-de-france/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/normandie/impression-papier</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/normandie/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/cartes-de-visite</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -861,49 +281,9 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/normandie/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/normandie/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/impression-papier</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/publicite-exterieure</loc>
@@ -921,11 +301,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/objets-publicitaires</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -936,74 +311,19 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/baches-publicitaires</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/roll-up</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/nouvelle-aquitaine/sacs-en-toile</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/nouvelle-aquitaine/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/occitanie/publicite-exterieure</loc>
@@ -1013,15 +333,10 @@
   <url>
     <loc>https://j2lprint.fr/region/occitanie/publicite-interieure-plv</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/occitanie/etiquettes-stickers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/emballages-sacs</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1036,39 +351,9 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/occitanie/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/occitanie/cartes-de-visite</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/occitanie/stickers</loc>
@@ -1081,37 +366,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/occitanie/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/occitanie/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/occitanie/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/impression-papier</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/publicite-exterieure</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/publicite-interieure-plv</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1126,11 +381,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/pays-de-la-loire/textiles-personnalises</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -1141,32 +391,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/pays-de-la-loire/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/papier-en-tete</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1176,32 +401,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/baches-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/pays-de-la-loire/roll-up</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/pays-de-la-loire/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/pays-de-la-loire/mugs-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/impression-papier</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1211,67 +416,12 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/publicite-interieure-plv</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/etiquettes-stickers</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/emballages-sacs</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/objets-publicitaires</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/textiles-personnalises</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/panneaux-baches-grand-format</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/flyers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/cartes-de-visite</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/depliants</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/affiches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/brochures</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/papier-en-tete</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/stickers</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -1281,22 +431,7 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/roll-up</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/beach-flags</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/sacs-en-toile</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://j2lprint.fr/region/provence-alpes-cote-d-azur/mugs-personnalises</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
