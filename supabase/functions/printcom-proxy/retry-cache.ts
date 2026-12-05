@@ -11,18 +11,26 @@ export const defaultDeps: Deps = {
 };
 export const CACHE_TTL_MS = 10 * 60 * 1000;
 export const MAX_RETRIES = 3;
+export const MAX_WAIT_MS = 5000;
 export type Result = { status: number; body: string; source: "network" | "cache" | "stale" };
 
 export function createFetcher(deps: Deps = defaultDeps) {
   const cache = new Map<string, { body: string; expires: number }>();
   const inflight = new Map<string, Promise<Result>>();
+  // Print.com asked for a wait longer than MAX_WAIT_MS: no call at all before this instant.
+  let blockedUntil = 0;
 
   async function network(url: string, init: RequestInit): Promise<{ status: number; body: string }> {
+    if (deps.now() < blockedUntil) return { status: 429, body: "" };
     let res = await deps.fetch(url, init);
     for (let attempt = 0; res.status === 429 && attempt < MAX_RETRIES; attempt++) {
       await res.body?.cancel();
       const ra = Number(res.headers.get("retry-after"));
-      await deps.sleep(ra > 0 ? Math.min(ra * 1000, 5000) : 800 * 2 ** attempt);
+      if (ra * 1000 > MAX_WAIT_MS) {
+        blockedUntil = deps.now() + ra * 1000;
+        return { status: 429, body: "" };
+      }
+      await deps.sleep(ra > 0 ? ra * 1000 : 800 * 2 ** attempt);
       res = await deps.fetch(url, init);
     }
     return { status: res.status, body: await res.text() };

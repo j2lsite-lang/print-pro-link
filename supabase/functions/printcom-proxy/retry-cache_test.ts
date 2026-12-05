@@ -30,10 +30,24 @@ Deno.test("429 : abandon après trois tentatives, aucun 5e appel", async () => {
   assertEquals([r.status, h.calls.length], [429, 4]);
 });
 
-Deno.test("Retry-After respecté (plafonné à 5 s)", async () => {
-  const h = harness([{ status: 429, retryAfter: "2" }, { status: 429, retryAfter: "30" }, { status: 200, body: "ok" }]);
+Deno.test("Retry-After ≤ 5 s : attente exacte puis nouvel essai", async () => {
+  const h = harness([{ status: 429, retryAfter: "2" }, { status: 429, retryAfter: "5" }, { status: 200, body: "ok" }]);
+  const r = await h.get("k", U, {});
+  assertEquals([h.sleeps, r.body], [[2000, 5000], "ok"]);
+});
+
+Deno.test("Retry-After > 5 s : secours immédiat, aucun appel avant la fin du délai", async () => {
+  const h = harness([{ status: 200, body: "catalogue" }, { status: 429, retryAfter: "30" }, { status: 200, body: "neuf" }]);
   await h.get("k", U, {});
-  assertEquals(h.sleeps, [2000, 5000]);
+  h.advance(CACHE_TTL_MS + 1);
+  const r = await h.get("k", U, {});
+  assertEquals([r.body, r.source, h.sleeps.length, h.calls.length], ["catalogue", "stale", 0, 2]);
+  h.advance(29_999);
+  assertEquals((await h.get("k", U, {})).source, "stale");
+  assertEquals((await h.get(null, U + "/x/price", {})).status, 429);
+  assertEquals(h.calls.length, 2);
+  h.advance(2);
+  assertEquals([(await h.get("k", U, {})).body, h.calls.length], ["neuf", 3]);
 });
 
 Deno.test("cache de 10 minutes puis rechargement", async () => {
