@@ -66,6 +66,8 @@ interface Place {
   crumb: { name: string; path: string }[];
   up: LinkItem[];         // parent territories
   siblings: { slug: string; name: string }[];
+  served: { slug: string; name: string; scope: LocalScope }[]; // vraies zones rattachées
+  fact?: string;          // donnée géographique réelle propre au lieu
 }
 
 function fromArticle(name: string): string {
@@ -97,6 +99,8 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         { label: `Impression ${article(c.regionName).dans}`, path: `/region/${c.regionSlug}` },
       ],
       siblings: (c.nearbyCitySlugs || []).filter((s) => cityBySlug.has(s)).slice(0, 5).map((s) => ({ slug: s, name: cityBySlug.get(s)!.name })),
+      served: [],
+      fact: `${c.name}${c.postalCodes.length ? ` (${c.postalCodes.slice(0, 3).join(", ")})` : ""} se situe ${article(c.departmentName).dans} (${c.departmentCode}), en ${c.regionName}.`,
     });
     void d;
   }
@@ -110,6 +114,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         ...d.citySlugs.filter((s) => cityBySlug.has(s)).slice(0, 3).map((s) => ({ label: `Imprimerie à ${cityBySlug.get(s)!.name}`, path: `/ville/${s}` })),
       ],
       siblings: (d.neighborDepartmentSlugs || []).filter((s) => deptBySlug.has(s)).slice(0, 5).map((s) => ({ slug: s, name: deptBySlug.get(s)!.name })),
+      served: d.citySlugs.filter((s) => cityBySlug.has(s)).map((s) => ({ slug: s, name: cityBySlug.get(s)!.name, scope: "ville" as LocalScope })),
     });
   }
   for (const r of geo.regions) {
@@ -121,6 +126,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         ...r.departmentSlugs.filter((s) => deptBySlug.has(s)).slice(0, 4).map((s) => ({ label: `Impression ${article(deptBySlug.get(s)!.name).dans}`, path: `/departement/${s}` })),
       ],
       siblings: geo.regions.filter((x) => x.slug !== r.slug).slice(0, 0).map((x) => ({ slug: x.slug, name: x.name })),
+      served: r.departmentSlugs.filter((s) => deptBySlug.has(s)).map((s) => ({ slug: s, name: deptBySlug.get(s)!.name, scope: "departement" as LocalScope })),
     });
   }
 
@@ -141,7 +147,16 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       let subs: string[] = [];
       let image = "/seo/hero-flyers.jpg";
       if (o.kind === "cat") {
-        cards = (src.productGrid?.cards || []).slice(0, 6);
+        // Produits phares de l'univers d'abord, puis rotation stable parmi les
+        // autres produits réels de la catégorie (évite 9 760 grilles identiques).
+        // Tous les produits réels rattachés à la catégorie (fil d'Ariane), à défaut la grille de la catégorie.
+        const inCat = Object.values(products).filter((pp) => (pp.breadcrumb || []).some((b) => b.path === o.ref || b.path.startsWith(o.ref + "/")))
+          .map((pp) => ({ label: pp.h1, path: pp.path, icon: "FileText", description: trunc(specOf(pp) ? cap(specOf(pp)) : pp.description, 110) }) as ProductCard);
+        const all = inCat.length >= 6 ? inCat : src.productGrid?.cards || [];
+        const flagship = new Set(LOCAL_OFFERS.filter((x) => x.kind === "product").map((x) => x.ref));
+        const top = all.filter((c) => flagship.has(c.path));
+        const rest = all.filter((c) => !flagship.has(c.path)).sort((a, b) => seedOf(seed + a.path) - seedOf(seed + b.path));
+        cards = [...top, ...rest].slice(0, 6);
         subs = ((src.internalLinks || []).find((g) => g.heading === "Sous-catégories")?.links || []).map((l) => l.label);
         facts = subs.length ? `L'univers couvre notamment : ${subs.slice(0, 5).join(", ").toLowerCase()}.` : "";
         image = src.visual?.image || src.hero?.image || image;
@@ -162,7 +177,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       const openers = [
         `Vous cherchez ${o.search} ${pl.where} ? J2L Print vous permet de préparer votre configuration en ligne puis de demander votre devis, avant l'envoi de vos fichiers.`,
         `Pour ${o.possessive} ${pl.where}, J2L Print réunit sur une même page la configuration, la demande de devis et la vérification de vos fichiers par notre équipe.`,
-        `Commandez ${o.possessive} ${pl.from} : choisissez format, quantité et finitions, le tarif se met à jour à chaque option.`,
+        `Préparez ${o.possessive} ${pl.from} : choisissez format, quantité et finitions, puis demandez votre devis personnalisé.`,
       ];
       const deliver = [
         `Les commandes sont fabriquées par nos partenaires d'impression puis livrées ${pl.where}, au bureau comme sur un lieu d'événement.`,
@@ -176,7 +191,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         "restaurants, hôtels et lieux d'accueil",
       ];
 
-      const intro = [pick(openers, seed), [facts, pick(deliver, seed, 1)].filter(Boolean).join(" ")];
+      const intro = [pick(openers, seed), [pl.fact, facts, pick(deliver, seed, 1)].filter(Boolean).join(" ")];
       const sections = [
         {
           heading: `Pourquoi commander ${o.possessive} en ligne ${pl.where}`,
@@ -196,7 +211,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       ];
       const faq: FaqItem[] = [
         { q: `Livrez-vous ${o.definite} ${pl.where} ?`, a: `Oui, nous livrons ${pl.where}. Le délai estimé s'affiche pendant la configuration, selon les options choisies.` },
-        { q: `Comment connaître le prix de ${o.possessive} ?`, a: `Le prix se calcule en ligne à chaque choix de format, de quantité et de finition. Il est affiché hors taxes, hors livraison.` },
+        { q: `Comment connaître le prix de ${o.possessive} ?`, a: `Configurez votre produit en ligne puis demandez votre devis : le tarif définitif vous est communiqué selon la configuration et la quantité choisies.` },
         { q: `Puis-je envoyer mon propre fichier ?`, a: `Oui. Vous pouvez joindre votre fichier à la demande ; il est vérifié avant impression. Une conception de maquette est aussi proposée.` },
       ];
 
@@ -208,7 +223,11 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         : [{ label: src.h1, path: o.ref }, ...(src.breadcrumb || []).filter((b) => b.path.startsWith("/categorie/")).slice(0, 2).map((b) => ({ label: b.name, path: b.path }))];
 
       const crumb = [...pl.crumb, { name: o.label, path }];
-      const title = `${h1} – J2L Print`.length <= 60 ? `${h1} – J2L Print` : h1;
+      // Intention commerciale explicite (« impression de … ») pour les supports
+      // imprimés ; H1 inchangé.
+      const PRINT = new Set(["flyers", "cartes-de-visite", "depliants", "affiches", "brochures", "papier-en-tete", "stickers", "baches-publicitaires", "roll-up", "beach-flags", "impression-papier", "etiquettes-stickers", "panneaux-baches-grand-format"]);
+      const commercial = PRINT.has(o.slug) && o.slug !== "impression-papier" ? `Impression ${/^[aeéiouh]/i.test(o.noun) ? "d'" : "de "}${o.noun} ${pl.where}` : h1;
+      const title = [`${commercial} | J2L Print`, `${h1} – J2L Print`, commercial, h1].find((t) => t.length <= 60) || h1;
       const tail = o.kind === "cat" ? `${cards.length} produits réels à configurer.` : "Fichiers vérifiés avant impression.";
       const description = trunc(`${o.label} ${pl.where}${pl.scope === "ville" && pl.cp ? ` (${pl.cp})` : ""} : configuration en ligne, tarif sur devis et livraison ${pl.where}. ${tail}`, 158);
 
@@ -236,6 +255,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
           { heading: "Le catalogue", links: catLink },
           { heading: "Votre territoire", links: pl.up },
           ...(siblings.length ? [{ heading: pl.scope === "ville" ? "Villes proches" : "Départements voisins", links: siblings }] : []),
+          ...(pl.served.length ? [{ heading: pl.scope === "departement" ? `${o.label} dans les villes desservies` : `${o.label} par département`, links: pl.served.map((z) => ({ label: `${o.label} ${z.scope === "ville" ? `à ${z.name}` : article(z.name).dans}`, path: `/${z.scope}/${z.slug}/${o.slug}` })) }] : []),
           { heading: `Autres impressions ${pl.where}`, links: otherOffers },
         ],
         jsonLd: [

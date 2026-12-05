@@ -12,5 +12,5 @@
 - Generate catalog browsing aliases from the same SEO page inventory, preserving existing category canonicals; prerender failures must stop publication to prevent homepage fallbacks.
 - Keep j2lprint-router as the existing Worker; synchronize category aliases during SEO generation and version HTML cache keys when routing changes so stale home responses cannot survive updates.
 - Prerender editorial and legal routes from their existing source content, without inventing facts or changing commercial policy; keep their runtime metadata aligned.
-- Department/region × product pages are submitted in sitemaps only when scripts/seo/data/gsc-local-performance.json shows Google impressions; others stay online, indexable and linked (crawl focus without deindexing).
+- All local pages stay in sitemaps; Search Console positions (scripts/seo/data/gsc-local-performance.json) only raise sitemap priority. Local pages carry real geo facts, relevance-first product grids and department→city links to reduce near-duplicate canonicals.
 - National commercial titles live in src/seo/content/commercial-titles.ts (one target page per head query) and are applied by generate.ts; product pages keep the prerendered title/description at runtime via initialHead to avoid metadata drift for Googlebot.

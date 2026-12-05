@@ -238,14 +238,12 @@ async function main() {
   const cityLocal = byScope("ville");
   const CHUNK = 5000;
   for (let i = 0; i < cityLocal.length; i += CHUNK) write(`local-villes-${i / CHUNK + 1}.xml`, cityLocal.slice(i, i + CHUNK), "0.5", "monthly");
-  // Départements/régions × produit : seules les pages déjà vues dans Google
-  // (Search Console) restent soumises ; les autres restent en ligne, indexables
-  // et liées, mais ne sont plus poussées dans les sitemaps (budget d'exploration).
+  // Départements/régions × produit : toutes les pages restent soumises ; celles
+  // déjà bien classées dans Search Console (position ≤ 20) sont prioritaires.
   const gscLocal = JSON.parse(readFileSync(resolve("scripts/seo/data/gsc-local-performance.json"), "utf8")).pages as Record<string, { i: number; pos: number }>;
   const writeTiered = (name: string, paths: string[]) => {
-    const seen = paths.filter((p) => gscLocal[p]?.i > 0);
-    if (!seen.length) return;
-    writeFileSync(resolve(dir, name), urlset(seen.map((path) => ({ path, priority: gscLocal[path].pos <= 20 ? "0.7" : "0.5", changefreq: "monthly", lastmod: lastmodByPath.get(path) })), name));
+    if (!paths.length) return;
+    writeFileSync(resolve(dir, name), urlset(paths.map((path) => ({ path, priority: (gscLocal[path]?.pos ?? 99) <= 20 ? "0.7" : "0.5", changefreq: "monthly", lastmod: lastmodByPath.get(path) })), name));
     files.push(name);
   };
   writeTiered("local-departements.xml", byScope("departement"));
