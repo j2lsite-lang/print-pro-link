@@ -1,5 +1,6 @@
 // printcom-proxy – Proxy for Print.com API
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createFetcher } from "./retry-cache.ts";
 import { requireAdmin, requireUser, isAdminUser } from "../_shared/admin-auth.ts";
 
 const corsHeaders = {
@@ -15,7 +16,7 @@ function getApiKey(): string {
   return apiKey;
 }
 
-const GET_CACHE = new Map<string, { body: string; expires: number }>();
+const printcomFetch = createFetcher();
 
 async function proxyRequest(
   method: string,
@@ -44,35 +45,13 @@ async function proxyRequest(
     fetchOptions.body = bodyStr;
   }
 
-  const cacheKey = method === "GET" ? `${lang}|${url}` : null;
-  const cached = cacheKey ? GET_CACHE.get(cacheKey) : undefined;
-  if (cached && cached.expires > Date.now()) {
-    return new Response(cached.body, {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
   console.log(`[PrintCom] ${method} ${url}`);
-  let res = await fetch(url, fetchOptions);
-  // Print.com rate limit: wait and retry a few times before giving up.
-  for (let attempt = 0; res.status === 429 && attempt < 3; attempt++) {
-    await res.body?.cancel();
-    const retryAfter = Number(res.headers.get("retry-after"));
-    const waitMs = retryAfter > 0 ? Math.min(retryAfter * 1000, 5000) : 800 * 2 ** attempt;
-    await new Promise((r) => setTimeout(r, waitMs));
-    res = await fetch(url, fetchOptions);
-  }
-  const responseBody = await res.text();
-  if (cacheKey && res.status === 200) {
-    GET_CACHE.set(cacheKey, { body: responseBody, expires: Date.now() + 10 * 60 * 1000 });
-  } else if (cacheKey && res.status === 429 && cached) {
-    // Serve the last good catalog rather than breaking the page.
-    return new Response(cached.body, {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  // Only public catalogue data is cached; orders, PDFs, prices and shipping stay live.
+  const cacheable = method === "GET" && /^\/(products|categories|catalog|accessories|shipping\/shippable-countries)(\/|\?|$)/.test(path);
+  const cacheKey = cacheable ? `${lang}|${url}` : null;
+  const r = await printcomFetch(cacheKey, url, fetchOptions);
+  const res = { status: r.status };
+  const responseBody = r.body;
   console.log(`[PrintCom] ${res.status} (${responseBody.length} bytes)`);
   if (res.status >= 400) {
     console.log(`[PrintCom] Error response: ${responseBody.substring(0, 500)}`);
