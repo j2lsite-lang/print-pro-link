@@ -103,7 +103,8 @@ export default function Index() {
     const phone = (formData.get("phone") as string) || null;
     const product = (formData.get("product") as string) || null;
     const message = (formData.get("message") as string) || null;
-    const origin = readQuoteOrigin();
+    // Ce que le client a saisi prime sur le dernier produit consulté.
+    const origin = product?.trim() ? null : readQuoteOrigin();
     const savedMessage = [message, originSummary(origin)].filter(Boolean).join("\n\n") || null;
     const { supabase } = await import("@/integrations/supabase/client");
 
@@ -176,7 +177,7 @@ export default function Index() {
     const timeSlot = (formData.get("cb_slot") as string) || null;
     const subject = (formData.get("cb_subject") as string) || null;
     const message = (formData.get("cb_message") as string) || null;
-    const origin = readQuoteOrigin();
+    const origin = subject?.trim() ? null : readQuoteOrigin();
     const { supabase } = await import("@/integrations/supabase/client");
     const { error } = await supabase.from("callback_requests").insert({
       name,
