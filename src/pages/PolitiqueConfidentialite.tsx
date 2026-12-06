@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { useSEO } from "@/hooks/useSEO";
+import { Button } from "@/components/ui/button";
+import { ANALYTICS_OPEN_EVENT } from "@/lib/analytics";
 
 export default function PolitiqueConfidentialite() {
   useSEO({ title: "Politique de confidentialité", description: "Politique de confidentialité J2L Print : données personnelles, demandes de devis et droits des utilisateurs." });
@@ -91,9 +93,13 @@ export default function PolitiqueConfidentialite() {
           </div>
 
           <div className="glass-card p-6 space-y-3">
-            <h2 className="font-display text-lg font-semibold text-foreground">Cookies</h2>
-            <p>Ce site utilise uniquement des <strong className="text-foreground">cookies techniques strictement nécessaires</strong> à son bon fonctionnement (gestion de session, authentification). Aucun cookie publicitaire, analytique ou de profilage n'est utilisé.</p>
-            <p>Ces cookies étant indispensables au fonctionnement du site, ils sont exemptés du recueil de consentement (conformément à l'article 82 de la loi Informatique et Libertés).</p>
+            <h2 className="font-display text-lg font-semibold text-foreground">Cookies et mesure d’audience</h2>
+            <p>Les cookies techniques strictement nécessaires au fonctionnement du site ne nécessitent pas de consentement.</p>
+            <p><strong className="text-foreground">Google Analytics 4</strong> est désactivé par défaut. Après votre acceptation, le pays indiqué par Cloudflare est vérifié avant tout chargement : la mesure est activée uniquement pour une connexion située en France. Si vous refusez, si le pays est différent ou s’il ne peut pas être déterminé, aucun tag Analytics n’est chargé.</p>
+            <p>Les statistiques comprennent les pages consultées, les recherches internes, les produits et catégories affichés ainsi que les demandes de devis confirmées. Aucune donnée publicitaire n’est activée. Votre choix est conservé pendant six mois et les cookies Analytics sont limités à treize mois.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => window.dispatchEvent(new Event(ANALYTICS_OPEN_EVENT))}>
+              Gérer mes préférences Analytics
+            </Button>
           </div>
 
           <div className="glass-card p-6 space-y-3">

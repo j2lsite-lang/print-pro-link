@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useThemeBySlug, useSkusForTheme } from "@/hooks/useThemes";
 import { useSEO } from "@/hooks/useSEO";
 import PricingNotice from "@/components/product/PricingNotice";
+import { trackSiteSearch, trackViewItemList } from "@/lib/analytics";
 
 interface Product extends CatalogProduct {}
 
@@ -89,6 +90,21 @@ export default function ThemeProducts() {
       return product.name.toLowerCase().includes(q) || product.sku.toLowerCase().includes(q);
     });
   }, [themeProducts, search]);
+
+  useEffect(() => {
+    if (!theme || !themeProducts.length) return;
+    trackViewItemList(theme.slug, theme.name, themeProducts.map((product) => ({
+      item_id: product.sku,
+      item_name: product.name,
+      item_category: theme.name,
+    })));
+  }, [theme, themeProducts]);
+
+  useEffect(() => {
+    if (search.trim().length < 2) return;
+    const timer = window.setTimeout(() => trackSiteSearch(search, filtered.length, "theme"), 600);
+    return () => window.clearTimeout(timer);
+  }, [search, filtered.length]);
 
   if (themeLoading) {
     return (

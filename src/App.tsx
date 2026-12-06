@@ -9,6 +9,7 @@ import { CartProvider } from "@/hooks/useCart";
 import AppLayout from "@/components/layout/AppLayout";
 import Index from "./pages/Index";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
+import CookieConsent from "@/components/analytics/CookieConsent";
 
 // Lazy-loaded routes — split into on-demand chunks to reduce the main bundle
 // and Total Blocking Time. The homepage (Index) stays eager for fast first paint.
@@ -51,6 +52,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <PageViewTracker />
+            <CookieConsent />
             <Suspense fallback={null}>
               <Routes>
                 <Route element={<AppLayout />}>

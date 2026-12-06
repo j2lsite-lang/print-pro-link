@@ -173,7 +173,12 @@ export default function Checkout() {
 
 
       clearCart();
-      trackGenerateLead("devis_panier");
+      trackGenerateLead("devis_panier", {
+        quote_reference: saved.reference,
+        value: saved.estimatedTotalHt ?? undefined,
+        currency: "EUR",
+        item_count: items.length,
+      });
       toast.success("Demande de devis envoyée avec succès ! Nous vous recontactons rapidement.");
       navigate("/");
     } catch (err: any) {

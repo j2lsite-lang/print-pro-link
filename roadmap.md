@@ -16,3 +16,4 @@
 - [x] Check all sitemap routes against generated HTML/Worker inventories and analyze local-page similarity; preserve valid pages.
 - [x] Run SEO and quote regression checks on desktop/mobile; deliver updated Worker and production-order report without publishing.
 - [x] Remove remaining live-price promises from sources, generated cards and prerendered HTML; count replacements and run regression checks without publishing or deploying.
+- [x] GA4 : consentement préalable, blocage hors France via le pays Cloudflare, pages/événements/recherches/devis et tests sur trois tailles d’écran, sans publication ni déploiement.

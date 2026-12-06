@@ -11,6 +11,7 @@ import NotFound from "@/pages/NotFound";
 import { VisualCategoryCard } from "@/components/catalog/VisualCategoryCard";
 import { visualForPath } from "@/seo/data/catalog-visuals";
 import PricingNotice from "@/components/product/PricingNotice";
+import { trackSeoContentPage } from "@/lib/analytics";
 
 const PAGES = pages as unknown as Record<string, SeoPage>;
 
@@ -40,6 +41,10 @@ export default function SeoRoute() {
     return () => { off = true; };
   }, [localKey, local?.key]);
   const page = PAGES[pathname] || PAGES[clean] || (local?.key === localKey ? local?.pages?.[clean] : undefined);
+  useEffect(() => {
+    if (!page) return;
+    trackSeoContentPage({ path: page.path, name: page.h1, cards: page.productGrid?.cards });
+  }, [page]);
   if (localKey && local?.key !== localKey) return <div className="min-h-[60vh]" />;
   if (!page) return <NotFound />;
   const linkGroups = page.internalLinks || [];

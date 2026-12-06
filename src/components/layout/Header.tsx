@@ -5,6 +5,7 @@ import { useCart } from "@/hooks/useCart";
 import { getCatalogProducts } from "@/lib/printcom";
 import { searchProducts } from "@/lib/search";
 import { isExcludedSku } from "@/config/excluded-products";
+import { trackSiteSearch } from "@/lib/analytics";
 import logoJ2L from "@/assets/logo-j2l-mark.png";
 
 const navLinks = [
@@ -89,6 +90,7 @@ export default function Header() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
+      trackSiteSearch(query, results.length, "header");
       navigate(`/products?q=${encodeURIComponent(query.trim())}`);
       setShowResults(false);
       setQuery("");

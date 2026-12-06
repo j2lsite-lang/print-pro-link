@@ -14,6 +14,7 @@ import { NOUVEAUTES_SKUS, BESTSELLER_SKUS } from "@/lib/catalog-sections";
 import { searchProducts } from "@/lib/search";
 import { isExcludedSku } from "@/config/excluded-products";
 import PricingNotice from "@/components/product/PricingNotice";
+import { trackSiteSearch, trackViewItemList } from "@/lib/analytics";
 
 interface Product extends CatalogProduct {}
 
@@ -115,6 +116,20 @@ export default function Products() {
   const filtered = useMemo(() => {
     return searchProducts(products, search);
   }, [products, search]);
+
+  useEffect(() => {
+    if (!products.length) return;
+    trackViewItemList("catalogue", "Catalogue produits", products.map((product) => ({
+      item_id: product.sku,
+      item_name: product.name,
+    })));
+  }, [products]);
+
+  useEffect(() => {
+    if (search.trim().length < 2) return;
+    const timer = window.setTimeout(() => trackSiteSearch(search, filtered.length, "catalogue"), 600);
+    return () => window.clearTimeout(timer);
+  }, [search, filtered.length]);
 
   const pickBySkus = (skus: string[]) => {
     const bySku = new Map(products.map((p) => [p.sku, p]));

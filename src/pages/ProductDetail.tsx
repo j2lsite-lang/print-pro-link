@@ -22,6 +22,7 @@ import ProductSEOContent from "@/components/product/ProductSEOContent";
 import PRODUCT_META_RAW from "@/seo/generated/product-meta.json";
 import { useSEO } from "@/hooks/useSEO";
 import { saveQuoteOrigin, productUrlFor } from "@/lib/quote-origin";
+import { trackViewItem } from "@/lib/analytics";
 
 const PRODUCT_META = PRODUCT_META_RAW as Record<string, { name: string; image?: string; intro?: string; usage?: string }>;
 
@@ -678,6 +679,7 @@ export default function ProductDetail() {
   const resolvedOptionsRef = useRef<Record<string, any>>({});
   const priceRequestRef = useRef(0);
   const shippingRequestRef = useRef(0);
+  const trackedProductRef = useRef<string | null>(null);
   const invalidatePrice = useCallback(() => {
     priceRequestRef.current += 1;
     shippingRequestRef.current += 1;
@@ -693,6 +695,11 @@ export default function ProductDetail() {
   const productName =
     (sku && PRODUCT_META[sku]?.name) || product?.titleSingle || product?.name || sku || "Produit";
   const productMetaImage = sku ? PRODUCT_META[sku]?.image : undefined;
+  useEffect(() => {
+    if (!sku || trackedProductRef.current === sku || (!product && !PRODUCT_META[sku])) return;
+    trackedProductRef.current = sku;
+    trackViewItem({ item_id: sku, item_name: productName });
+  }, [sku, product, productName]);
   useEffect(() => {
     if (!sku || !product) return;
     const props = product.properties || product.configurableProperties || [];

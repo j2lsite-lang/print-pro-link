@@ -10,6 +10,7 @@ import { fetchAllProductCategoryMappings } from "@/lib/catalog-mappings";
 import PricingNotice from "@/components/product/PricingNotice";
 import seoPages from "@/seo/generated/pages.json";
 import type { SeoPage } from "@/seo/types";
+import { trackSiteSearch, trackViewItemList } from "@/lib/analytics";
 
 interface Product extends CatalogProduct {}
 
@@ -140,6 +141,21 @@ export default function CategoryProducts() {
       return product.name.toLowerCase().includes(q) || product.sku.toLowerCase().includes(q);
     });
   }, [categoryProducts, search]);
+
+  useEffect(() => {
+    if (!category || !categoryProducts.length) return;
+    trackViewItemList(category.slug, category.name, categoryProducts.map((product) => ({
+      item_id: product.sku,
+      item_name: product.name,
+      item_category: category.name,
+    })));
+  }, [category, categoryProducts]);
+
+  useEffect(() => {
+    if (search.trim().length < 2) return;
+    const timer = window.setTimeout(() => trackSiteSearch(search, filtered.length, "categorie"), 600);
+    return () => window.clearTimeout(timer);
+  }, [search, filtered.length]);
 
   if (catLoading) {
     return (
