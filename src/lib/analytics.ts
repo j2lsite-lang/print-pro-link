@@ -236,10 +236,12 @@ export function trackSeoContentPage(input: {
   if (local) {
     trackEvent("view_local_page", {
       content_group: `local_${local[1]}`,
-      local_type: local[1],
-      local_slug: local[2],
-      local_name: input.name,
-      offer_slug: local[3],
+      // Zone ciblée par la page SEO — jamais la localisation réelle du visiteur
+      // (celle-ci provient uniquement des dimensions natives GA4 Ville/Pays).
+      seo_target_area_type: local[1],
+      seo_target_area_slug: local[2],
+      seo_target_page_name: input.name,
+      seo_target_offer_slug: local[3],
     });
   }
 }

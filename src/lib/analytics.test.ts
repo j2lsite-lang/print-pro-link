@@ -152,9 +152,9 @@ describe("GA4 — rapports de contenu et conversions", () => {
     trackSeoContentPage({ path: "/ville/paris/flyers", name: "Impression de flyers à Paris" });
     const event = calls().find((call) => call[0] === "event" && call[1] === "view_local_page");
     expect(event?.[2]).toMatchObject({
-      local_type: "ville",
-      local_slug: "paris",
-      offer_slug: "flyers",
+      seo_target_area_type: "ville",
+      seo_target_area_slug: "paris",
+      seo_target_offer_slug: "flyers",
       content_group: "local_ville",
     });
   });
