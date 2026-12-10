@@ -73,10 +73,11 @@ export function createFetcher(deps: Deps = defaultDeps) {
     try { return (await deps.store?.get(key)) ?? null; } catch { return null; }
   }
 
-  async function run(key: string | null, url: string, init: RequestInit): Promise<Result> {
+  async function run(key: string | null, url: string, init: RequestInit, live = false): Promise<Result> {
     if (!key) return { ...(await network(url, init)), source: "network" };
     const hit = cache.get(key);
-    if (hit && hit.expires > deps.now()) return { status: 200, body: hit.body, source: "cache" };
+    // live = product sheets: always fetched from Print.com; the copy only serves as 429/5xx fallback.
+    if (!live && hit && hit.expires > deps.now()) return { status: 200, body: hit.body, source: "cache" };
     const r = await network(url, init);
     if (r.status === 200) {
       cache.set(key, { body: r.body, expires: deps.now() + CACHE_TTL_MS });
@@ -94,11 +95,11 @@ export function createFetcher(deps: Deps = defaultDeps) {
   }
 
   /** key = null for non-cacheable calls (prices, shipping, orders): always live. */
-  return function get(key: string | null, url: string, init: RequestInit): Promise<Result> {
+  return function get(key: string | null, url: string, init: RequestInit, opts: { live?: boolean } = {}): Promise<Result> {
     if (!key) return run(null, url, init);
     const p = inflight.get(key);
     if (p) return p;
-    const np = run(key, url, init).finally(() => inflight.delete(key));
+    const np = run(key, url, init, !!opts.live).finally(() => inflight.delete(key));
     inflight.set(key, np);
     return np;
   };

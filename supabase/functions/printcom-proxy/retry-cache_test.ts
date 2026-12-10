@@ -123,3 +123,11 @@ Deno.test("visites simultanées pendant une série de relances : une seule séri
   // 5 premiers appels simultanés + 3 relances d'une seule série (au lieu de 5 × 4 = 20)
   assertEquals(h.calls.length, 8);
 });
+
+Deno.test("fiche produit en temps réel : rechargée à chaque visite, secours conservé en 429", async () => {
+  const h = harness([{ status: 200, body: "v1" }, { status: 200, body: "v2" }, { status: 429 }, { status: 429 }, { status: 429 }, { status: 429 }]);
+  assertEquals((await h.get("k", U, {}, { live: true })).body, "v1");
+  assertEquals((await h.get("k", U, {}, { live: true })).body, "v2");
+  const r = await h.get("k", U, {}, { live: true });
+  assertEquals([r.status, r.body, r.source], [200, "v2", "stale"]);
+});

@@ -546,6 +546,31 @@ export type Database = {
           },
         ]
       }
+      product_image_mirror: {
+        Row: {
+          byte_size: number
+          content_type: string
+          created_at: string
+          source_key: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          content_type: string
+          created_at?: string
+          source_key: string
+          storage_path: string
+        }
+        Update: {
+          byte_size?: number
+          content_type?: string
+          created_at?: string
+          source_key?: string
+          storage_path?: string
+        }
+        Relationships: []
+      }
       product_images: {
         Row: {
           created_at: string

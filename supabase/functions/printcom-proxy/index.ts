@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createFetcher, defaultDeps } from "./retry-cache.ts";
 import { requireAdmin, requireUser, isAdminUser } from "../_shared/admin-auth.ts";
+import { createPricer, type PriceRequest } from "../_shared/printcom-batch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,11 +36,20 @@ const printcomFetch = createFetcher({
   },
 });
 
+// Grouped price calculations share the same 429 protection as every other call.
+const pricer = createPricer({
+  request: (u, i) => printcomFetch(null, u, i),
+  env: (k) => Deno.env.get(k),
+  now: () => Date.now(),
+});
+const MAX_PUBLIC_BATCH = 50;
+
 async function proxyRequest(
   method: string,
   path: string,
   body: unknown | null,
   lang: string,
+  opts: { live?: boolean } = {},
 ): Promise<Response> {
   const apiKey = getApiKey();
   const apiBase = "https://api.print.com";
@@ -66,7 +76,7 @@ async function proxyRequest(
   // Only public catalogue data is cached; orders, PDFs, prices and shipping stay live.
   const cacheable = method === "GET" && /^\/(products|categories|catalog|accessories|shipping\/shippable-countries)(\/|\?|$)/.test(path);
   const cacheKey = cacheable ? `${lang}|${url}` : null;
-  const r = await printcomFetch(cacheKey, url, fetchOptions);
+  const r = await printcomFetch(cacheKey, url, fetchOptions, opts);
   const res = { status: r.status };
   const responseBody = r.body;
   console.log(`[PrintCom] ${res.status} (${responseBody.length} bytes)`);
@@ -138,7 +148,8 @@ Deno.serve(async (req: Request) => {
         const sku = url.searchParams.get("sku");
         if (!sku) return jsonError("sku required");
         const view = url.searchParams.get("view") || "reseller";
-        return proxyRequest("GET", `/products/${sku}?view=${view}`, null, lang);
+        // Product sheets are always read live; the stored copy is only a 429/5xx fallback.
+        return proxyRequest("GET", `/products/${sku}?view=${view}`, null, lang, { live: true });
       }
 
       case "get-price": {
@@ -160,6 +171,33 @@ Deno.serve(async (req: Request) => {
         };
 
         return proxyRequest("POST", `/products/${sku}/price`, priceBody, lang);
+      }
+
+      case "batch-prices": {
+        // Several configurations priced in one Print.com batch call (amounts in EUR HT).
+        const items = (body as { items?: unknown })?.items;
+        if (!Array.isArray(items) || items.length < 1 || items.length > MAX_PUBLIC_BATCH) {
+          return jsonError(`items must contain 1-${MAX_PUBLIC_BATCH} configurations`);
+        }
+        const reqs: PriceRequest[] = [];
+        for (const it of items as any[]) {
+          if (!it || typeof it.sku !== "string" || !/^[a-z0-9._-]{1,120}$/i.test(it.sku)
+            || !it.options || typeof it.options !== "object" || Array.isArray(it.options)) {
+            return jsonError("invalid item");
+          }
+          const { urgency, ...options } = it.options as Record<string, unknown>;
+          const clean: Record<string, string | number | boolean> = {};
+          for (const [k, v] of Object.entries(options)) {
+            if (!/^[a-z0-9_-]{1,80}$/i.test(k) || !["string", "number", "boolean"].includes(typeof v)) return jsonError("invalid option");
+            clean[k] = v as string | number | boolean;
+          }
+          if (clean.copies !== undefined) clean.copies = Number(clean.copies);
+          reqs.push({ sku: it.sku, options: clean, deliveryPromise: urgency === "express" ? 1 : 0 });
+        }
+        const results = await pricer(reqs);
+        return new Response(JSON.stringify({
+          results: results.map((r) => (r.supplierHT != null ? { totalPrice: r.supplierHT } : { error: r.error || "unavailable" })),
+        }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
 
       case "get-accessories": {
