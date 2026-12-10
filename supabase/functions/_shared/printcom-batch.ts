@@ -24,6 +24,7 @@ const parse = (s: string) => { try { return JSON.parse(s); } catch { return null
 
 export function createPricer(deps: BatchDeps) {
   let scale: number | null = null; // EUR per batch unit, calibrated once
+  let lessUrgency = false; // observed 2026-12-10: batch `price` = single salesPrice + urgency_price
   let batchOffUntil = 0;
   let bearer: { token: string; exp: number } | null = null;
   const headers = (auth: string) => ({ Authorization: auth, "Accept-Language": "fr-FR", "Content-Type": "application/json" });
@@ -93,15 +94,19 @@ export function createPricer(deps: BatchDeps) {
         out.push(...(await singles(chunk)));
         continue;
       }
-      const raw = items.map((it: any) => (it?.error ? null : Number(it?.price?.price)));
+      const amount = (it: any, less: boolean) => it?.error ? null : Number(it?.price?.price) - (less ? Number(it?.price?.urgency_price) || 0 : 0);
+      let raw = items.map((it: any) => amount(it, lessUrgency));
       if (scale === null) {
         const idx = raw.findIndex((v: number | null) => v != null && Number.isFinite(v) && v > 0);
         if (idx >= 0) {
           const ref = await single(chunk[idx]);
           const v = ref.supplierHT;
-          const r = raw[idx] as number;
-          if (v != null && Math.abs(r - v) < 1e-6) scale = 1;
-          else if (v != null && Math.abs(Math.round(r) / 100 - v) < 1e-6) scale = 0.01;
+          for (const less of [false, true]) {
+            const r = amount(items[idx], less) as number;
+            if (v != null && Math.abs(r - v) < 1e-6) scale = 1;
+            else if (v != null && Math.abs(Math.round(r) / 100 - v) < 1e-6) scale = 0.01;
+            if (scale !== null) { lessUrgency = less; raw = items.map((it: any) => amount(it, less)); break; }
+          }
           if (scale === null) {
             console.warn("[printcom-batch] batch amount differs from single price, batch disabled");
             batchOffUntil = deps.now() + 60 * 60 * 1000;

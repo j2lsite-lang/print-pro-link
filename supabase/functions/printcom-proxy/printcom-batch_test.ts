@@ -37,3 +37,19 @@ Deno.test("batch en 429 : aucun calcul unitaire en rafale", async () => {
   assertEquals((await h.price([R("a"), R("b")])).map((r) => r.error), ["HTTP 429", "HTTP 429"]);
   assertEquals(h.calls.length, 1);
 });
+
+Deno.test("batch price including urgency_price is calibrated against the single price", async () => {
+  const calls: string[] = [];
+  const price = createPricer({
+    env: () => "k", now: () => 0,
+    request: async (url) => {
+      calls.push(url);
+      if (url.includes("batch")) return { status: 200, body: JSON.stringify({ responses: [
+        { price: { price: 3223, urgency_price: 595 } }, { price: { price: 3191, urgency_price: 595 } }] }) };
+      return { status: 200, body: JSON.stringify({ prices: { salesPrice: 26.28 } }) };
+    },
+  });
+  const r = await price([{ sku: "a", options: {}, deliveryPromise: 0 }, { sku: "b", options: {}, deliveryPromise: 0 }]);
+  assertEquals(r.map((x) => x.supplierHT), [26.28, 25.96]);
+  assertEquals(calls.length, 2);
+});
