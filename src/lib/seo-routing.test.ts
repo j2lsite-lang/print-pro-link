@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../../public/cloudflare-worker-j2lprint.js";
 import pages from "../seo/generated/pages.json";

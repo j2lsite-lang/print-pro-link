@@ -1,3 +1,4 @@
+import { productOffer } from "../../src/seo/schema";
 // Single SEO build step (predev/prebuild):
 //  1. buildAllPages() — the one source of truth
 //  2. writes src/seo/generated/pages.json (imported by the React routes
@@ -118,6 +119,32 @@ function slim(p: SeoPage): SeoPage {
   return rest as SeoPage;
 }
 
+async function loadMerchantObservations() {
+  const observed = new Map<string, { o: Record<string, string>; c: number; s: number }[]>();
+  try {
+    const envFile = existsSync(resolve(".env")) ? readFileSync(resolve(".env"), "utf8") : "";
+    const envVal = (k: string) => process.env[k] || envFile.match(new RegExp(`^${k}="?([^"\\n]+)`, "m"))?.[1];
+    const url = envVal("VITE_SUPABASE_URL"), anon = envVal("VITE_SUPABASE_PUBLISHABLE_KEY");
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const r = await fetch(`${url}/rest/v1/merchant_price_observations?select=sku,config_key,supplier_ht&observed_at=gte.${since}`, { headers: { apikey: String(anon), Authorization: `Bearer ${anon}` } });
+    for (const o of r.ok ? await r.json() : []) {
+      const k = JSON.parse(o.config_key);
+      if (Number(k.d) !== 0) continue;
+      observed.set(o.sku, [...(observed.get(o.sku) || []), { o: k.o, c: Number(k.c), s: Number(o.supplier_ht) }]);
+    }
+  } catch { /* no observation: every offer excluded rather than guessed */ }
+  return observed;
+}
+
+/** Real observed supplier HT for the EXACT reference configuration, or undefined. */
+function observedSupplier(observed: Awaited<ReturnType<typeof loadMerchantObservations>>, sku: string) {
+  const cfgPath = resolve(`public/price-configs/${sku}.json`);
+  const cfg = sku && existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : null;
+  const ref = cfg?.options ? JSON.parse(priceConfigKey(cfg.options, cfg.copies, 0)).o : null;
+  const obs = ref ? (observed.get(sku) || []).find((x) => x.c === Number(cfg.copies) && Object.entries(ref).every(([k, v]) => x.o[k] === v)) : undefined;
+  return obs && obs.s > 0 ? obs.s : undefined;
+}
+
 async function main() {
   const pages = await buildAllPages();
 
@@ -135,6 +162,14 @@ async function main() {
   const productsByPath: Record<string, SeoPage> = {};
   for (const p of productPages) productsByPath[p.path] = slim(p);
   applyCommercialTitles(productsByPath);
+  // Structured-data offers use the same observed real price as the Merchant feed.
+  const observed = await loadMerchantObservations();
+  for (const p of productPages) {
+    const lds = (Array.isArray((p as any).jsonLd) ? (p as any).jsonLd : [(p as any).jsonLd]).filter(Boolean);
+    const ld = lds.find((x: any) => x["@type"] === "Product");
+    const s = ld ? observedSupplier(observed, ld.sku) : undefined;
+    if (s) ld.offers = productOffer(resaleFromSupplierHT(s), ld.offers?.url || ld.url);
+  }
   writeFileSync(resolve(genDir, "products.json"), JSON.stringify(productsByPath, null, 0));
   const gsc = applyGscOptimizations(byPath);
   console.log(`GSC optimisations: ${gsc.touched.length} pages, ${gsc.links} liens`);
@@ -258,30 +293,13 @@ async function main() {
   const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   //     Merchant price = real Print.com price observed (last 30 days) for the
   //     EXACT reference configuration; offers without one are excluded.
-  const observed = new Map<string, { o: Record<string, string>; c: number; s: number }[]>();
-  try {
-    const envFile = existsSync(resolve(".env")) ? readFileSync(resolve(".env"), "utf8") : "";
-    const envVal = (k: string) => process.env[k] || envFile.match(new RegExp(`^${k}="?([^"\\n]+)`, "m"))?.[1];
-    const url = envVal("VITE_SUPABASE_URL"), anon = envVal("VITE_SUPABASE_PUBLISHABLE_KEY");
-    const since = new Date(Date.now() - 30 * 86400000).toISOString();
-    const r = await fetch(`${url}/rest/v1/merchant_price_observations?select=sku,config_key,supplier_ht&observed_at=gte.${since}`, { headers: { apikey: String(anon), Authorization: `Bearer ${anon}` } });
-    for (const o of r.ok ? await r.json() : []) {
-      const k = JSON.parse(o.config_key);
-      if (Number(k.d) !== 0) continue;
-      observed.set(o.sku, [...(observed.get(o.sku) || []), { o: k.o, c: Number(k.c), s: Number(o.supplier_ht) }]);
-    }
-  } catch { /* no observation: every offer excluded rather than guessed */ }
   const items: string[] = [];
   for (const p of productPages) {
     const lds = (Array.isArray((p as any).jsonLd) ? (p as any).jsonLd : [(p as any).jsonLd]).filter(Boolean);
     const ld = lds.find((x: any) => x["@type"] === "Product");
-    const cfgPath = resolve(`public/price-configs/${ld?.sku}.json`);
-    const cfg = ld?.sku && existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : null;
-    // Observation = full configuration Print.com priced; it must contain every reference option unchanged.
-    const ref = cfg?.options ? JSON.parse(priceConfigKey(cfg.options, cfg.copies, 0)).o : null;
-    const obs = ref ? (observed.get(ld.sku) || []).find((x) => x.c === Number(cfg.copies) && Object.entries(ref).every(([k, v]) => x.o[k] === v)) : undefined;
-    // Site shows HT (×1.8); Google requires the French TTC price = same HT × 1.20.
-    const price = obs && obs.s > 0 ? Math.round(resaleFromSupplierHT(obs.s) * 1.2 * 100) / 100 : 0;
+    const sup = ld ? observedSupplier(observed, ld.sku) : undefined;
+    // Same TTC amount as the page's structured data (productOffer).
+    const price = sup ? Number(productOffer(resaleFromSupplierHT(sup), "").price) : 0;
     if (!ld || !price || price <= 0 || !ld.image) continue;
     const type = (p.breadcrumb || []).slice(2, -1).map((b) => b.name).join(" > ");
     items.push([

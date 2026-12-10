@@ -118,22 +118,26 @@ export function productLd(opts: {
   if (opts.color) ld.color = opts.color;
   // Real `Offer` built from the exact HT price the configurator shows for the
   // product's DEFAULT configuration. Never invented, never a rating/review.
-  if (opts.fromPrice && opts.fromPrice > 0) {
-    ld.offers = {
-      "@type": "Offer",
-      price: Number(opts.fromPrice.toFixed(2)),
-      priceCurrency: "EUR",
-      availability: "https://schema.org/InStock",
-      itemCondition: "https://schema.org/NewCondition",
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: Number(opts.fromPrice.toFixed(2)),
-        priceCurrency: "EUR",
-        valueAddedTaxIncluded: false,
-      },
-      url: `${SITE_URL}${opts.path}`,
-      seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-    };
-  }
+  if (opts.fromPrice && opts.fromPrice > 0) ld.offers = productOffer(opts.fromPrice, `${SITE_URL}${opts.path}`);
   return ld;
+}
+
+/** Offer in French TTC (= displayed HT × 1.20, same amount as the Merchant feed),
+ *  with the displayed HT amount kept as a tax-excluded price specification. */
+export function productOffer(ht: number, url: string): Record<string, unknown> {
+  const h = Number(ht.toFixed(2));
+  const ttc = Math.round(h * 1.2 * 100) / 100;
+  return {
+    "@type": "Offer",
+    price: ttc,
+    priceCurrency: "EUR",
+    availability: "https://schema.org/InStock",
+    itemCondition: "https://schema.org/NewCondition",
+    priceSpecification: [
+      { "@type": "UnitPriceSpecification", price: ttc, priceCurrency: "EUR", valueAddedTaxIncluded: true },
+      { "@type": "UnitPriceSpecification", price: h, priceCurrency: "EUR", valueAddedTaxIncluded: false },
+    ],
+    url,
+    seller: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
 }

@@ -4,7 +4,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import refs from "./refs.json" with { type: "json" };
 
-const PER_RUN = 30; // ~895 references refreshed within the 30-day observation window
+const PER_RUN = 40; // ~895 references every ~22 days: margin before the 30-day expiry
 const MIN_GAP_MS = 20 * 3600_000;
 
 Deno.serve(async (req) => {
@@ -17,10 +17,11 @@ Deno.serve(async (req) => {
   if (last?.[0] && Date.now() - Date.parse(last[0].started_at) < MIN_GAP_MS) return json({ skipped: "recent run" }, 429);
   const run = await (await fetch(`${url}/rest/v1/merchant_refresh_runs`, { method: "POST", headers: { ...h, Prefer: "return=representation" }, body: "{}" })).json();
 
-  // Oldest (or never) observed SKUs first.
-  const obs: { sku: string; observed_at: string }[] = await (await fetch(`${url}/rest/v1/merchant_price_observations?select=sku,observed_at`, { headers: h })).json();
+  // Never-attempted SKUs first, then oldest attempt: failures go to the back of the
+  // queue instead of blocking renewals; successes renew before the 30-day expiry.
+  const att: { sku: string; attempted_at: string }[] = await (await fetch(`${url}/rest/v1/merchant_refresh_attempts?select=sku,attempted_at`, { headers: h })).json();
   const seen = new Map<string, number>();
-  for (const o of obs || []) seen.set(o.sku, Math.max(seen.get(o.sku) || 0, Date.parse(o.observed_at)));
+  for (const o of att || []) seen.set(o.sku, Date.parse(o.attempted_at));
   const all = refs as Record<string, { options: Record<string, string>; copies: number }>;
   const queue = Object.keys(all).sort((a, b) => (seen.get(a) || 0) - (seen.get(b) || 0)).slice(0, PER_RUN);
 
@@ -30,7 +31,11 @@ Deno.serve(async (req) => {
       method: "POST", headers: h, body: JSON.stringify({ ...all[sku].options, copies: all[sku].copies, urgency: "standard" }),
     });
     await r.body?.cancel();
-    if (r.status === 429) break; // respect Print.com throttling, resume next run
+    if (r.status === 429) break; // respect Print.com throttling: not marked, retried first next run
+    await fetch(`${url}/rest/v1/merchant_refresh_attempts`, {
+      method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ sku, attempted_at: new Date().toISOString(), status: r.status }),
+    });
     if (r.ok) priced++;
   }
   await fetch(`${url}/rest/v1/merchant_refresh_runs?id=eq.${run?.[0]?.id}`, { method: "PATCH", headers: h, body: JSON.stringify({ priced }) });
