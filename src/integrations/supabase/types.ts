@@ -337,6 +337,28 @@ export type Database = {
         }
         Relationships: []
       }
+      merchant_price_observations: {
+        Row: {
+          config_key: string
+          observed_at: string
+          sku: string
+          supplier_ht: number
+        }
+        ComputedFields: never
+        Insert: {
+          config_key: string
+          observed_at?: string
+          sku: string
+          supplier_ht: number
+        }
+        Update: {
+          config_key?: string
+          observed_at?: string
+          sku?: string
+          supplier_ht?: number
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           copies: number

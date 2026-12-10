@@ -2,6 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { createFetcher, defaultDeps } from "./retry-cache.ts";
 import { requireAdmin, requireUser, isAdminUser } from "../_shared/admin-auth.ts";
+import { priceConfigKey } from "../_shared/price-config-key.ts";
 import { createPricer, type PriceRequest } from "../_shared/printcom-batch.ts";
 
 const corsHeaders = {
@@ -43,6 +44,25 @@ const pricer = createPricer({
   now: () => Date.now(),
 });
 const MAX_PUBLIC_BATCH = 50;
+
+// Records a real customer-requested price, only when Print.com priced exactly the
+// requested configuration (no option normalised), for the Merchant feed.
+async function recordObservedPrice(sku: string, options: Record<string, any>, dp: number, res: Response) {
+  try {
+    const j = await res.json();
+    const ret = j?.options || {};
+    for (const k of Object.keys(options)) if (String(ret[k]) !== String(options[k])) return;
+    const v = Number(j?.prices?.salesPrice ?? j?.price?.totalPrice ?? j?.totalPrice);
+    if (!(v > 0) || !Number.isFinite(options.copies)) return;
+    const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return;
+    await fetch(`${url}/rest/v1/merchant_price_observations`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ sku, config_key: priceConfigKey(options, options.copies, dp), supplier_ht: v, observed_at: new Date().toISOString() }),
+    });
+  } catch { /* never affects the customer's price */ }
+}
 
 async function proxyRequest(
   method: string,
@@ -170,7 +190,9 @@ Deno.serve(async (req: Request) => {
           deliveryPromise: urgency === "express" ? 1 : 0,
         };
 
-        return proxyRequest("POST", `/products/${sku}/price`, priceBody, lang);
+        const priced = await proxyRequest("POST", `/products/${sku}/price`, priceBody, lang);
+        if (priced.status === 200) await recordObservedPrice(sku, options, priceBody.deliveryPromise, priced.clone());
+        return priced;
       }
 
       case "batch-prices": {

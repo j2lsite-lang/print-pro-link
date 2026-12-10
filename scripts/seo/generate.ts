@@ -15,6 +15,8 @@ import { applyGscOptimizations } from "./gsc-optimize";
 import { loadGeo, CITY_SLUG_REDIRECTS, REMOVED_GEO_PATHS } from "./geo-data";
 import type { SeoPage } from "../../src/seo/types";
 import { catalogAliases } from "./catalog-aliases";
+import { priceConfigKey } from "../../supabase/functions/_shared/price-config-key";
+import { resaleFromSupplierHT } from "../../src/lib/pricing";
 
 const BASE_URL = "https://j2lprint.fr";
 
@@ -254,11 +256,25 @@ async function main() {
   //     as the product pages (price = displayed price). Products without a real
   //     price are excluded (never 0 €, never invented).
   const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  //     Merchant price = real Print.com price observed (last 30 days) for the
+  //     EXACT reference configuration; offers without one are excluded.
+  const observed = new Map<string, { s: number; t: string }>();
+  try {
+    const envFile = existsSync(resolve(".env")) ? readFileSync(resolve(".env"), "utf8") : "";
+    const envVal = (k: string) => process.env[k] || envFile.match(new RegExp(`^${k}="?([^"\\n]+)`, "m"))?.[1];
+    const url = envVal("VITE_SUPABASE_URL"), anon = envVal("VITE_SUPABASE_PUBLISHABLE_KEY");
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const r = await fetch(`${url}/rest/v1/merchant_price_observations?select=sku,config_key,supplier_ht&observed_at=gte.${since}`, { headers: { apikey: String(anon), Authorization: `Bearer ${anon}` } });
+    for (const o of r.ok ? await r.json() : []) observed.set(`${o.sku}|${o.config_key}`, { s: Number(o.supplier_ht), t: "" });
+  } catch { /* no observation: every offer excluded rather than guessed */ }
   const items: string[] = [];
   for (const p of productPages) {
     const lds = (Array.isArray((p as any).jsonLd) ? (p as any).jsonLd : [(p as any).jsonLd]).filter(Boolean);
     const ld = lds.find((x: any) => x["@type"] === "Product");
-    const price = ld?.offers?.price;
+    const cfgPath = resolve(`public/price-configs/${ld?.sku}.json`);
+    const cfg = ld?.sku && existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : null;
+    const obs = cfg?.options ? observed.get(`${ld.sku}|${priceConfigKey(cfg.options, cfg.copies, 0)}`) : undefined;
+    const price = obs && obs.s > 0 ? resaleFromSupplierHT(obs.s) : 0;
     if (!ld || !price || price <= 0 || !ld.image) continue;
     const type = (p.breadcrumb || []).slice(2, -1).map((b) => b.name).join(" > ");
     items.push([
