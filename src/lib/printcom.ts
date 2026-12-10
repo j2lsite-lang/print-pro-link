@@ -1,3 +1,4 @@
+import { hostedImage } from "./hosted-image";
 import { displayProductName } from "./product-name";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -52,7 +53,7 @@ export interface CatalogProduct {
 
 function getCmsAssetUrl(assetId: string | undefined, assets: Record<string, any> | undefined) {
   if (!assetId || !assets?.[assetId]?.file) return null;
-  return `https:${assets[assetId].file}`;
+  return hostedImage(`https:${assets[assetId].file}`);
 }
 
 // ── Products ──
@@ -78,8 +79,8 @@ export async function getCatalogProducts(lang = "fr-FR"): Promise<CatalogProduct
 
     const cmsProduct = cmsProducts ? Object.values(cmsProducts).find((item: any) => item?.sku === sku) as any : null;
     const thumbnailUrl =
-      product?.thumbnailUrl ||
-      product?.thumbnail_url ||
+      hostedImage(product?.thumbnailUrl) ||
+      hostedImage(product?.thumbnail_url) ||
       getCmsAssetUrl(cmsProduct?.image?.id || cmsProduct?.icon?.id, assets);
 
     merged.set(sku, {
@@ -127,6 +128,10 @@ export const getProduct = (sku: string, lang = "fr-FR") =>
 
 export const getPrice = (sku: string, body: unknown, lang = "fr-FR") =>
   callProxy("get-price", { sku, lang }, body);
+
+/** Several configurations priced in one grouped Print.com call (EUR HT, same order). */
+export const batchPrices = (items: Array<{ sku: string; options: Record<string, unknown> }>, lang = "fr-FR"): Promise<{ results: Array<{ totalPrice?: number; error?: string }> }> =>
+  callProxy("batch-prices", { lang }, { items });
 
 export const getAccessories = (sku: string, lang = "fr-FR") =>
   callProxy("get-accessories", { sku, lang });

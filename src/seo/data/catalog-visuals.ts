@@ -1,3 +1,4 @@
+import { hostedImage } from "@/lib/hosted-image";
 /**
  * Visuels produits réels issus du catalogue J2L Print (images fournisseur Print.com / CDN Contentful).
  * Aucune image générée : chaque URL correspond à la photo officielle d'un produit du catalogue.
@@ -23,7 +24,7 @@ export function cdnImage(url: string, width: number, height?: number, quality = 
     params.set("fit", "fill");
     params.set("f", "center");
   }
-  return `${url}?${params.toString()}`;
+  return hostedImage(`${url}?${params.toString()}`);
 }
 
 const V = (sku: string, url: string, alt: string): CatalogVisual => ({ sku, url, alt });

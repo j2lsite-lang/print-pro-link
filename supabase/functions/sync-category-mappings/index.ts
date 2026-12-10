@@ -1,3 +1,4 @@
+import { hostedImage } from "../_shared/hosted-image.ts";
 import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -453,7 +454,7 @@ Deno.serve(async (req: Request) => {
       if (!grp?.groupImage?.id) continue;
       const asset = assets[grp.groupImage.id];
       if (!asset?.file) continue;
-      const imageUrl = "https:" + asset.file;
+      const imageUrl = hostedImage("https:" + asset.file);
       const { error: updErr } = await supabase
         .from("product_categories")
         .update({ image_url: imageUrl })

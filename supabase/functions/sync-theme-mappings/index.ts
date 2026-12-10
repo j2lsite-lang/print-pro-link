@@ -1,3 +1,4 @@
+import { hostedImage } from "../_shared/hosted-image.ts";
 import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -173,7 +174,7 @@ Deno.serve(async (req: Request) => {
       let imageUrl: string | null = null;
       const imgRef = g.groupImage || g.imageThumbnail;
       if (imgRef?.id && assets[imgRef.id]?.file) {
-        imageUrl = "https:" + assets[imgRef.id].file;
+        imageUrl = hostedImage("https:" + assets[imgRef.id].file);
       }
 
       const { data: themeRow, error: upErr } = await supabase

@@ -7,6 +7,13 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { calculateShipping, quoteTotals } from "../_shared/shipping.ts";
 import { ShippingAddressSchema } from "../_shared/shipping-schema.ts";
 import { productUrlFor } from "../_shared/quote-origin.ts";
+import { createPricer } from "../_shared/printcom-batch.ts";
+
+const pricer = createPricer({
+  request: async (u, i) => { const r = await fetch(u, i); return { status: r.status, body: await r.text() }; },
+  env: (k) => Deno.env.get(k),
+  now: () => Date.now(),
+});
 
 // Must match src/lib/pricing.ts
 const MARGIN_COEFFICIENT = 1.8;
@@ -79,7 +86,8 @@ Deno.serve(async (req) => {
   if (!parsed.success) return json({ error: "Données invalides", details: parsed.error.flatten().fieldErrors }, 400);
   const body = parsed.data;
 
-  const validated = [];
+  // 1. Live product sheets and supplier quantities for every line.
+  const checked: Array<{ item: typeof body.items[number]; config: Record<string, string | number> }> = [];
   for (const item of body.items) {
     const product = await printcom("GET", `/products/${item.sku}?view=reseller`);
     if (!product.ok || !product.data) return json({ error: `Produit indisponible : « ${item.productName} ».` }, 422);
@@ -89,15 +97,20 @@ Deno.serve(async (req) => {
     const allowed = supplierQuantities(props.find((p: any) => p.slug === "copies"),
       supplierSelection(product.data, config), product.data.excludes);
     if (!allowed.includes(item.copies)) return json({ error: `Quantité indisponible pour « ${item.productName} ».` }, 422);
+    checked.push({ item, config });
+  }
 
-    const { urgency, ...options } = config as Record<string, unknown>;
-    const price = await printcom("POST", `/products/${item.sku}/price`, {
-      sku: item.sku,
-      options: { ...options, copies: item.copies },
-      deliveryPromise: urgency === "express" ? 1 : 0,
-    });
-    const supplier = supplierPrice(price.data);
-    if (!price.ok || !Number.isFinite(supplier) || supplier <= 0) {
+  // 2. Live prices: one grouped Print.com call when several configurations are concerned.
+  const prices = await pricer(checked.map(({ item, config }) => {
+    const { urgency, ...options } = config as Record<string, string | number>;
+    return { sku: item.sku, options: { ...options, copies: item.copies }, deliveryPromise: urgency === "express" ? 1 : 0 };
+  }));
+
+  const validated = [];
+  for (let k = 0; k < checked.length; k++) {
+    const { item, config } = checked[k];
+    const supplier = prices[k]?.supplierHT ?? 0;
+    if (!Number.isFinite(supplier) || supplier <= 0) {
       return json({ error: `Configuration indisponible chez le fournisseur pour « ${item.productName} ».` }, 422);
     }
     const unit = roundUp10(supplier * MARGIN_COEFFICIENT) + (item.includeDesignFee ? DESIGN_FEE_BASE : 0);

@@ -410,28 +410,14 @@ function saveCache(map: Record<string, ProductPrice>) {
 }
 
 /**
- * Returns a SKU→price map for the given SKUs. Refreshes from the live API
- * (concurrency-limited) and removes unverified offers when a fetch fails.
+ * Returns a SKU→price map for the given SKUs from the stored default
+ * configurations only. No Print.com call at publication: prices are computed
+ * live only for configurations customers actually request.
  */
 export async function loadProductPrices(
-  skus: string[], sb: string | undefined, anon: string | undefined,
+  skus: string[], _sb?: string | undefined, _anon?: string | undefined,
 ): Promise<Map<string, ProductPrice>> {
   const cache = loadCache();
-  if (sb && anon && skus.length) {
-    let i = 0, refreshed = 0;
-    const conc = 8;
-    const worker = async () => {
-      while (i < skus.length) {
-        const sku = skus[i++];
-        const pp = await computePrice(sb, anon, sku);
-        if (pp) { cache[sku] = pp; refreshed++; }
-        else delete cache[sku];
-      }
-    };
-    await Promise.all(Array.from({ length: conc }, worker));
-    saveCache(cache);
-    console.log(`Product prices: refreshed ${refreshed}/${skus.length} (cached total ${Object.keys(cache).length})`);
-  }
   const out = new Map<string, ProductPrice>();
   for (const sku of skus) if (cache[sku]) out.set(sku, cache[sku]);
   return out;

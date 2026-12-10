@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { useCart } from "@/hooks/useCart";
 import { supabase } from "@/integrations/supabase/client";
 import { getSupplierPrice, hasSupplierPrice } from "@/lib/pricing";
-import { getProduct, getPrice } from "@/lib/printcom";
+import { getProduct, getPrice, batchPrices } from "@/lib/printcom";
 import { supplierQuantities, supplierSelection } from "@/lib/supplier-quantities";
 import { toast } from "sonner";
 import { trackGenerateLead } from "@/lib/analytics";
@@ -68,14 +68,20 @@ export default function Checkout() {
         const props = product.properties || product.configurableProperties || [];
         const allowed = supplierQuantities(props.find((p: { slug: string }) => p.slug === "copies"), supplierSelection(product, item.configuration), product.excludes);
         if (!allowed.includes(item.copies)) throw new Error(`Quantité indisponible pour « ${item.productName} ». Reconfigurez ce produit.`);
-        const price = await getPrice(item.sku, item.configuration);
-        if (price?.error || price?.errorMessage || !hasSupplierPrice(price)) {
+      }
+      // One grouped Print.com price call when several configurations are concerned.
+      const prices = items.length > 1
+        ? (await batchPrices(items.map((i) => ({ sku: i.sku, options: i.configuration })))).results
+        : [await getPrice(items[0].sku, items[0].configuration)];
+      items.forEach((item, idx) => {
+        const price = prices[idx];
+        if (!price || price?.error || price?.errorMessage || !hasSupplierPrice(price)) {
           throw new Error(`Configuration indisponible pour « ${item.productName} ». Aucun devis envoyé.`);
         }
         if (Math.abs(getSupplierPrice(price) - (item.supplierPriceHT ?? 0)) > 0.00001) {
           throw new Error(`Le tarif de « ${item.productName} » a changé. Reconfigurez ce produit avant de demander un devis.`);
         }
-      }
+      });
       const fullAddress = [deliveryAddress.houseNumber, deliveryAddress.street].filter(Boolean).join(" ");
 
       const quoteItems = items.map(i => ({

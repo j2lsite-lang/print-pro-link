@@ -25,6 +25,7 @@ import {
   type ProductAttributes,
 } from "./product-attributes";
 import { loadProductPrices } from "./product-prices";
+import { toHostedImageUrl } from "../../src/lib/hosted-image";
 import { loadGeo } from "./geo-data";
 import {
   SITE_KEYWORDS, cityKeywords, deptKeywords, regionKeywords,
@@ -1217,7 +1218,7 @@ interface CatalogProductLite {
 
 function cmsAssetUrl(assetId: string | undefined, assets: Record<string, any> | undefined): string | null {
   if (!assetId || !assets?.[assetId]?.file) return null;
-  return `https:${assets[assetId].file}`;
+  return toHostedImageUrl(`https:${assets[assetId].file}`, SB || "");
 }
 
 async function proxyCall(action: string, params: Record<string, string> = {}): Promise<any> {
@@ -1253,7 +1254,7 @@ async function fetchCatalogProducts(): Promise<Map<string, CatalogProductLite>> 
       ? (Object.values(cmsProducts).find((it: any) => it?.sku === sku) as any)
       : null;
     const thumbnailUrl =
-      p?.thumbnailUrl || p?.thumbnail_url || cmsAssetUrl(cmsProduct?.image?.id || cmsProduct?.icon?.id, assets);
+      toHostedImageUrl(p?.thumbnailUrl || p?.thumbnail_url, SB || "") || cmsAssetUrl(cmsProduct?.image?.id || cmsProduct?.icon?.id, assets);
     merged.set(sku, {
       sku,
       name: displayProductName(sku, p?.titleSingle || p?.name, cmsProduct?.productName),

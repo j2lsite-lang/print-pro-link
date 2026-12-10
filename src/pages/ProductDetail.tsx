@@ -1,4 +1,5 @@
 import { initialHead } from "@/lib/seo-head";
+import { hostedImage } from "@/lib/hosted-image";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { getSlugRedirect, isUnavailableSku } from "@/config/excluded-products";
@@ -792,7 +793,7 @@ export default function ProductDetail() {
 
         const assetUrl = (id?: string) => {
           const file = id ? assets[id]?.file : undefined;
-          return file ? `https:${file}` : null;
+          return file ? hostedImage(`https:${file}`) : null;
         };
         const urls = [
           assetUrl(cmsProduct.icon?.id),
@@ -810,7 +811,7 @@ export default function ProductDetail() {
         .order("sort_order", { ascending: true })
         .then(({ data: imgs }) => {
           if (imgs && imgs.length > 0) {
-            setProductImages(imgs.map((i) => i.image_url));
+            setProductImages(imgs.map((i) => hostedImage(i.image_url)));
           }
         });
     }

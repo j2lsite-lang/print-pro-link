@@ -1,3 +1,4 @@
+import { hostedImage } from "../_shared/hosted-image.ts";
 import { requireAdmin } from "../_shared/admin-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -46,9 +47,9 @@ Deno.serve(async (req: Request) => {
       // Main image (icon) as thumbnail
       let thumbnailUrl: string | null = null;
       if (product.icon?.id && assets[product.icon.id]?.file) {
-        thumbnailUrl = "https:" + assets[product.icon.id].file;
+        thumbnailUrl = hostedImage("https:" + assets[product.icon.id].file);
       } else if (product.image?.id && assets[product.image.id]?.file) {
-        thumbnailUrl = "https:" + assets[product.image.id].file;
+        thumbnailUrl = hostedImage("https:" + assets[product.image.id].file);
       }
 
       // Gallery images (excluding icon to avoid duplicates)
@@ -57,7 +58,7 @@ Deno.serve(async (req: Request) => {
       if (product.images && Array.isArray(product.images)) {
         for (const img of product.images) {
           if (img.id && assets[img.id]?.file && img.id !== iconAssetId) {
-            galleryUrls.push("https:" + assets[img.id].file);
+            galleryUrls.push(hostedImage("https:" + assets[img.id].file)!);
           }
         }
       }

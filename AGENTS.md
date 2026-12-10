@@ -3,7 +3,6 @@
 - Resale calculations use the shared pricing module from raw supplier HT only; cached resale and persisted cart amounts are recomputed from raw costs to prevent compounded or obsolete markups.
 - Configurator prices and shipping are guarded by request versions; cart lines preserve the exact resolved machine configuration so estimates cannot refer to an earlier selection.
 - Use the shared supplier quantity resolver for configurator, SEO pricing and quote validation; supplier ranges override suggestions, quantity-linked exclusions filter quantities, and full configuration validation remains the supplier pricing endpoint's responsibility.
-- Remove cached SEO offers when a live supplier price refresh fails so unavailable configurations cannot retain stale advertised prices.
 - The configurator starts from public/price-configs/<sku>.json (written by scripts/seo/product-prices.ts) so page, JSON-LD and Merchant prices refer to the same supplier configuration.
 - Quote requests are recorded only by the submit-quote edge function, which re-validates quantities and re-prices every line from live Print.com data (client prices ignored); direct table inserts are revoked.
 - Cart and server quotes share the supplier transport parser and HT/VAT/TTC calculation; transport is unmarked-up and nullable when no verified whole-cart shipment is available, preventing invented or duplicated fees.
@@ -16,3 +15,7 @@
 - National commercial titles live in src/seo/content/commercial-titles.ts (one target page per head query) and are applied by generate.ts; product pages keep the prerendered title/description at runtime via initialHead to avoid metadata drift for Googlebot.
 - Print.com public catalogue GETs go through printcom-proxy/retry-cache.ts: 10-min memory cache + persistent copy in printcom_catalog_cache (service role only), global pause after an unresolved 429, one retry series at a time; prices, shipping, orders and PDFs are never cached, so no stale price can be served.
 - ProductDetail shows an indexable "Tarif sur devis" fallback when Print.com is temporarily unavailable (429/5xx), never noindex or an invented price.
+- Publication never calls Print.com for prices: SEO offers come only from stored default configurations; live prices are computed only for configurations customers request (Print.com requirement).
+- Several price calculations go through _shared/printcom-batch.ts (platform /products/batch/prices), calibrated once against the single-price endpoint; any mismatch falls back to single prices so amounts can never drift.
+- Product photos are served from the private product-images bucket via the product-image function (deduplicated by content hash); map every Print.com CDN URL through hosted-image helpers, never link the CDN directly.
+- Product sheets (get-product) are always fetched live; the persistent copy only answers 429/5xx.
