@@ -19,3 +19,4 @@
 - Several price calculations go through _shared/printcom-batch.ts (platform /products/batch/prices), calibrated once against the single-price endpoint; any mismatch falls back to single prices so amounts can never drift.
 - Product photos are served from the private product-images bucket via the product-image function (deduplicated by content hash); map every Print.com CDN URL through hosted-image helpers, never link the CDN directly.
 - Product sheets (get-product) are always fetched live; the persistent copy only answers 429/5xx.
+- Merchant feed prices come from merchant_price_observations keyed by the full configuration Print.com priced; a reference config matches only if all its options are unchanged; feed price = site HT ×1.20 (TTC). merchant-price-refresh prices 30 references/day (20 h lock) so the feed fills without bulk pricing; publication reads product specs from the local cache only.

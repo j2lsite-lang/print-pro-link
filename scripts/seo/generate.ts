@@ -258,14 +258,18 @@ async function main() {
   const esc = (s: string) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   //     Merchant price = real Print.com price observed (last 30 days) for the
   //     EXACT reference configuration; offers without one are excluded.
-  const observed = new Map<string, { s: number; t: string }>();
+  const observed = new Map<string, { o: Record<string, string>; c: number; s: number }[]>();
   try {
     const envFile = existsSync(resolve(".env")) ? readFileSync(resolve(".env"), "utf8") : "";
     const envVal = (k: string) => process.env[k] || envFile.match(new RegExp(`^${k}="?([^"\\n]+)`, "m"))?.[1];
     const url = envVal("VITE_SUPABASE_URL"), anon = envVal("VITE_SUPABASE_PUBLISHABLE_KEY");
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
     const r = await fetch(`${url}/rest/v1/merchant_price_observations?select=sku,config_key,supplier_ht&observed_at=gte.${since}`, { headers: { apikey: String(anon), Authorization: `Bearer ${anon}` } });
-    for (const o of r.ok ? await r.json() : []) observed.set(`${o.sku}|${o.config_key}`, { s: Number(o.supplier_ht), t: "" });
+    for (const o of r.ok ? await r.json() : []) {
+      const k = JSON.parse(o.config_key);
+      if (Number(k.d) !== 0) continue;
+      observed.set(o.sku, [...(observed.get(o.sku) || []), { o: k.o, c: Number(k.c), s: Number(o.supplier_ht) }]);
+    }
   } catch { /* no observation: every offer excluded rather than guessed */ }
   const items: string[] = [];
   for (const p of productPages) {
@@ -273,8 +277,11 @@ async function main() {
     const ld = lds.find((x: any) => x["@type"] === "Product");
     const cfgPath = resolve(`public/price-configs/${ld?.sku}.json`);
     const cfg = ld?.sku && existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, "utf8")) : null;
-    const obs = cfg?.options ? observed.get(`${ld.sku}|${priceConfigKey(cfg.options, cfg.copies, 0)}`) : undefined;
-    const price = obs && obs.s > 0 ? resaleFromSupplierHT(obs.s) : 0;
+    // Observation = full configuration Print.com priced; it must contain every reference option unchanged.
+    const ref = cfg?.options ? JSON.parse(priceConfigKey(cfg.options, cfg.copies, 0)).o : null;
+    const obs = ref ? (observed.get(ld.sku) || []).find((x) => x.c === Number(cfg.copies) && Object.entries(ref).every(([k, v]) => x.o[k] === v)) : undefined;
+    // Site shows HT (×1.8); Google requires the French TTC price = same HT × 1.20.
+    const price = obs && obs.s > 0 ? Math.round(resaleFromSupplierHT(obs.s) * 1.2 * 100) / 100 : 0;
     if (!ld || !price || price <= 0 || !ld.image) continue;
     const type = (p.breadcrumb || []).slice(2, -1).map((b) => b.name).join(" > ");
     items.push([

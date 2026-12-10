@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.product-image]
 verify_jwt = false
+
+[functions.merchant-price-refresh]
+verify_jwt = false

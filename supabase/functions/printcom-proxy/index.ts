@@ -52,14 +52,17 @@ async function recordObservedPrice(sku: string, options: Record<string, any>, dp
     const j = await res.json();
     const ret = j?.options || {};
     for (const k of Object.keys(options)) if (String(ret[k]) !== String(options[k])) return;
-    const v = Number(j?.prices?.salesPrice ?? j?.price?.totalPrice ?? j?.totalPrice);
+    // Same field order as the site's getSupplierPrice, so feed and page show one amount.
+    const v = Number(j?.price?.totalPrice ?? j?.totalPrice ?? j?.prices?.salesPrice ?? j?.prices?.productPrice ?? j?.prices?.normalPrice);
     if (!(v > 0) || !Number.isFinite(options.copies)) return;
     const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!url || !key) return;
+    // Key = full configuration Print.com actually priced (requested + its own resolved options).
+    const full: Record<string, unknown> = { ...ret, ...options };
     await fetch(`${url}/rest/v1/merchant_price_observations`, {
       method: "POST",
       headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ sku, config_key: priceConfigKey(options, options.copies, dp), supplier_ht: v, observed_at: new Date().toISOString() }),
+      body: JSON.stringify({ sku, config_key: priceConfigKey(full, options.copies, dp), supplier_ht: v, observed_at: new Date().toISOString() }),
     });
   } catch { /* never affects the customer's price */ }
 }

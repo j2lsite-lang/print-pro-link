@@ -359,6 +359,25 @@ export type Database = {
         }
         Relationships: []
       }
+      merchant_refresh_runs: {
+        Row: {
+          id: number
+          priced: number
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          priced?: number
+          started_at?: string
+        }
+        Update: {
+          id?: never
+          priced?: number
+          started_at?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           copies: number

@@ -263,23 +263,9 @@ export async function loadProductAttributes(
   sb: string | undefined,
   anon: string | undefined,
 ): Promise<Map<string, ProductAttributes>> {
+  // Local cache only: publication never re-reads product sheets from Print.com.
+  void sb; void anon;
   const cache = loadCache();
-  if (sb && anon && skus.length) {
-    let i = 0;
-    let refreshed = 0;
-    const conc = 10;
-    const worker = async () => {
-      while (i < skus.length) {
-        const sku = skus[i++];
-        const prod = await fetchProduct(sb, anon, sku);
-        const attrs = prod ? extractAttributes(prod) : null;
-        if (attrs) { cache[sku] = attrs; refreshed++; }
-      }
-    };
-    await Promise.all(Array.from({ length: conc }, worker));
-    saveCache(cache);
-    console.log(`Product specs: refreshed ${refreshed}/${skus.length} (cached total ${Object.keys(cache).length})`);
-  }
   const out = new Map<string, ProductAttributes>();
   for (const sku of skus) if (cache[sku]) out.set(sku, cache[sku]);
   return out;
