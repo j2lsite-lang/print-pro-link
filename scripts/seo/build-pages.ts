@@ -2,7 +2,7 @@
 // registry with live catalog/location data from the database.
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
-import type { SeoPage, LinkItem, ContentSection } from "../../src/seo/types";
+import type { SeoPage, LinkItem, ContentSection, ProductCard } from "../../src/seo/types";
 import { CATEGORY_CONTENT, CATEGORY_SLUGS } from "../../src/seo/content/categories";
 import { article } from "../../src/seo/content/fr";
 import { SERVICE_CONTENT } from "../../src/seo/content/services";
@@ -245,6 +245,13 @@ const SERVICE_LINKS: LinkItem[] = [
 const KAKEMONO_PARENT = "publicite-interieure";
 const KAKEMONO_SLUG = "kakemono";
 const KAKEMONO_PATH = `/categorie/${KAKEMONO_PARENT}/${KAKEMONO_SLUG}`;
+const KAKEMONO_PRODUCT_SKUS = [
+  "roller-banners",
+  "x-banners",
+  "cardboard-roller-banners",
+  "segrollr",
+  "table-roll-up-banner",
+];
 
 const KAKEMONO_FAQ = [
   {
@@ -280,7 +287,7 @@ const KAKEMONO_KEYWORDS = [
   "prix kakemono", "devis kakemono",
 ];
 
-function kakemonoPage(home: BreadcrumbItemLite): SeoPage {
+function kakemonoPage(home: BreadcrumbItemLite, productCards: ProductCard[]): SeoPage {
   const parent = CATEGORY_CONTENT[KAKEMONO_PARENT];
   const crumb = [
     home,
@@ -354,8 +361,8 @@ function kakemonoPage(home: BreadcrumbItemLite): SeoPage {
     ],
     productGrid: {
       heading: "Configurer votre kakémono en ligne",
-      intro: "Choisissez le format, le support et la quantité dans le catalogue : le tarif définitif vous est communiqué sur devis.",
-      cards: PRODUCT_CARDS,
+      intro: "Choisissez le format, le support et la quantité sur l'une de ces véritables fiches produits : le tarif définitif vous est communiqué sur devis.",
+      cards: productCards,
     },
     cta: CATALOG_CTA,
     faq: KAKEMONO_FAQ,
@@ -689,7 +696,12 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
   }
 
   // ── Page éditoriale dédiée « kakémono » (hors arborescence catalogue) ──
-  pages.push(kakemonoPage(home));
+  const kakemonoCards = realProductCards(
+    KAKEMONO_PRODUCT_SKUS.filter((sku) => catalogLite.has(sku) && !isExcludedSku(sku)),
+    KAKEMONO_PRODUCT_SKUS.length,
+    seedFrom(KAKEMONO_SLUG),
+  );
+  pages.push(kakemonoPage(home, kakemonoCards));
 
   // ── Geographic pages (599 cities / 101 departments / 18 regions) ──
   const cityBySlug = new Map(geo.cities.map((c) => [c.slug, c]));

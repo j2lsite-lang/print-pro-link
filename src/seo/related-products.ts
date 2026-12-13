@@ -18,6 +18,25 @@ export function selectRelatedProducts(
   catalog: RelatedProductCandidate[],
   limit = 6,
 ): RelatedProductCandidate[] {
+  // Les menus n'ont pas de second produit de la famille « menu » : le partage
+  // de la vaste sous-catégorie Catering ne doit pas proposer des emballages ou
+  // de la vaisselle sans rapport. Sélection éditoriale limitée aux imprimés et
+  // accessoires de table réellement présents dans le catalogue.
+  if (current.sku === "menus") {
+    const restaurantSkus = [
+      "placemats",
+      "beer-mats",
+      "paper-coasters",
+      "consumption-vouchers",
+      "card-sleeve-flipcover",
+      "wooden-block-stand",
+    ];
+    return restaurantSkus
+      .map((sku) => catalog.find((candidate) => candidate.sku === sku))
+      .filter((candidate): candidate is RelatedProductCandidate => Boolean(candidate))
+      .slice(0, limit);
+  }
+
   const generic = new Set(["avec", "pour", "cadre", "support", "supports", "fixation", "accessoire", "accessoires", "personnalise", "personnalisee"]);
   const currentTokens = new Set(normalize(current.name).split(" ").filter((w) => w.length > 3 && !generic.has(w)));
   const scored = catalog

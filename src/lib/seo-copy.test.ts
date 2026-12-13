@@ -41,6 +41,37 @@ describe("familles et produits associés", () => {
     expect(selected.map((p) => p.sku)).toEqual(["pen-b", "pen-c", "mug-a"]);
     expect(selected.some((p) => p.sku === "other")).toBe(false);
   });
+
+  it("associe les menus uniquement à des produits de restauration pertinents", () => {
+    const product = (sku: string, name: string): RelatedProductCandidate =>
+      ({ sku, name, family: sku === "menus" || sku === "placemats" ? "menu" : null, subcategoryIds: ["catering"], topId: "papier" });
+    const candidates = [
+      product("menus", "Menus/Cartes de restaurant"),
+      product("placemats", "Sets de table"),
+      product("beer-mats", "Sous-bock"),
+      product("paper-coasters", "Sous-bock en papier"),
+      product("consumption-vouchers", "Tickets boissons"),
+      product("card-sleeve-flipcover", "Pochette pour carte"),
+      product("wooden-block-stand", "Porte-carte en bois"),
+      product("desk-pads", "Sous-main de bureau"),
+      product("plates", "Assiette"),
+    ];
+    expect(selectRelatedProducts(candidates[0], candidates).map((p) => p.sku)).toEqual([
+      "placemats", "beer-mats", "paper-coasters", "consumption-vouchers", "card-sleeve-flipcover", "wooden-block-stand",
+    ]);
+  });
+
+  it("relie la page Kakémonos aux véritables fiches du catalogue", () => {
+    const pages = JSON.parse(readFileSync(resolve("src/seo/generated/pages.json"), "utf8")) as Record<string, SeoPage>;
+    const cards = pages["/categorie/publicite-interieure/kakemono"].productGrid?.cards;
+    expect(cards?.map((card) => card.path)).toEqual([
+      "/products/roller-banners",
+      "/products/x-banners",
+      "/products/cardboard-roller-banners",
+      "/products/segrollr",
+      "/products/table-roll-up-banner",
+    ]);
+  });
 });
 
 describe("textes SEO conformes au fonctionnement sur devis", () => {

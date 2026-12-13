@@ -20,3 +20,5 @@
 - [x] Corriger les contenus génériques/incohérents des rubriques, sous-rubriques et fiches prioritaires à partir du catalogue réel, sans toucher prix/URL/API/Merchant.
 - [x] Corriger les liens de produits associés et vérifier leur pertinence sur les familles prioritaires.
 - [x] Régénérer les contenus concernés, exécuter les tests ciblés et contrôler le rendu Googlebot sans publier.
+- [x] Remplacer les cartes génériques Kakémonos par les véritables fiches produits.
+- [x] Corriger uniquement les produits associés aux menus de restaurant, régénérer et tester sans publier ni modifier le Worker.
