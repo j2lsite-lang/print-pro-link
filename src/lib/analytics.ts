@@ -32,6 +32,8 @@ declare global {
 
 export const gaMeasurementId = MEASUREMENT_ID;
 let volatileConsent: AnalyticsConsent = null;
+const pendingEvents: Array<{ name: string; params: Record<string, unknown> }> = [];
+const MAX_PENDING_EVENTS = 50;
 
 // GA requires the raw `arguments` object to be pushed, not a plain array.
 export const gtag = function () {
@@ -60,6 +62,7 @@ export function getAnalyticsConsent(): AnalyticsConsent {
 
 function disableMeasurement() {
   if (typeof window === "undefined") return;
+  pendingEvents.length = 0;
   (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = true;
   window.__gaFranceApproved = false;
   if (window.__gaInitialized) {
@@ -121,7 +124,10 @@ export async function initAnalytics() {
   window.__gaLoading = true;
   const approved = await isFrenchVisitor();
   window.__gaLoading = false;
-  if (!approved || getAnalyticsConsent() !== "granted") return;
+  if (!approved || getAnalyticsConsent() !== "granted") {
+    pendingEvents.length = 0;
+    return;
+  }
 
   window.__gaFranceApproved = true;
   window.__gaInitialized = true;
@@ -157,6 +163,13 @@ export async function initAnalytics() {
     cookie_expires: 34128000,
     cookie_update: true,
   });
+
+  // Les vues de la page d'arrivée ont pu être demandées pendant le contrôle
+  // Cloudflare : elles ne partent qu'après consentement et validation France.
+  const queuedEvents = pendingEvents.splice(0);
+  for (const event of queuedEvents) {
+    gtag("event", event.name, { ...event.params, send_to: MEASUREMENT_ID });
+  }
 }
 
 function canTrack() {
@@ -185,8 +198,14 @@ export function trackPageView(path: string) {
 
 /** Envoi d'un événement GA4 uniquement après consentement et validation France. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
-  if (!canTrack()) return;
-  gtag("event", name, { ...cleanParams(params), send_to: MEASUREMENT_ID });
+  if (canTrack()) {
+    gtag("event", name, { ...cleanParams(params), send_to: MEASUREMENT_ID });
+    return;
+  }
+  if (typeof window === "undefined" || !MEASUREMENT_ID ||
+      window.__gaLoading !== true || getAnalyticsConsent() !== "granted") return;
+  if (pendingEvents.length >= MAX_PENDING_EVENTS) pendingEvents.shift();
+  pendingEvents.push({ name, params: cleanParams(params) });
 }
 
 export function trackSiteSearch(searchTerm: string, resultsCount: number, searchLocation: string) {

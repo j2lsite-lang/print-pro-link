@@ -107,6 +107,44 @@ describe("GA4 — consentement et France", () => {
   });
 });
 
+describe("GA4 — première page de la visite", () => {
+  it("conserve les vues produit, liste et page locale pendant la validation France", async () => {
+    consent("granted");
+    let resolveTrace!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>((resolve) => { resolveTrace = resolve; })));
+    const analytics = await loadAnalytics();
+    const initialization = analytics.initAnalytics();
+
+    analytics.trackViewItem({ item_id: "businesscards", item_name: "Cartes de visite" });
+    analytics.trackSeoContentPage({
+      path: "/categorie/impression-papier/cartes-visite-enveloppes",
+      name: "Cartes de visite",
+      cards: [{ label: "Cartes de visite", path: "/products/businesscards" }],
+    });
+    analytics.trackSeoContentPage({ path: "/ville/paris/flyers", name: "Impression de flyers à Paris" });
+    expect(calls().filter((call) => call[0] === "event")).toHaveLength(0);
+
+    resolveTrace(trace("loc=FR\n"));
+    await initialization;
+    const events = calls().filter((call) => call[0] === "event").map((call) => call[1]);
+    expect(events).toEqual(["view_item", "view_item_list", "view_local_page"]);
+  });
+
+  it("abandonne les vues en attente si le visiteur n’est pas en France", async () => {
+    consent("granted");
+    let resolveTrace!: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>((resolve) => { resolveTrace = resolve; })));
+    const analytics = await loadAnalytics();
+    const initialization = analytics.initAnalytics();
+    analytics.trackViewItem({ item_id: "businesscards", item_name: "Cartes de visite" });
+
+    resolveTrace(trace("loc=BE\n"));
+    await initialization;
+    expect(calls().filter((call) => call[0] === "event")).toHaveLength(0);
+    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).toBeNull();
+  });
+});
+
 describe("GA4 — rapports de contenu et conversions", () => {
   async function ready() {
     consent("granted");
