@@ -45,6 +45,10 @@ export interface ProductSEOData {
  * guardrails guarantee no cross-contamination between families.
  */
 const FAMILY_DETECTORS: { key: keyof typeof FAMILY_KEYWORDS; tokens: string[]; forbid?: string[] }[] = [
+  { key: "calendar", tokens: ["calendrier", "calendar", "agenda"] },
+  { key: "pen", tokens: ["stylo", "crayon", "pen", "pencil"] },
+  { key: "notebook", tokens: ["carnet", "notebook", "bloc notes", "bloc note"] },
+  { key: "keyring", tokens: ["porte cle", "porte cles", "key ring", "keyring", "key chain"] },
   { key: "bottle", tokens: ["bottle", "bouteille", "gourde", "drinkware", "drinking"] },
   { key: "mug", tokens: ["mug", "tasse", "gobelet"], forbid: ["bottle", "bouteille", "gourde", "drinking"] },
   { key: "t-shirt", tokens: ["t shirt", "tshirt", "tee shirt", "textile", "polo", "sweat", "hoodie", "vetement", "veste", "softshell"] },
@@ -86,9 +90,9 @@ function buildIntro(name: string, fam: SemanticEntry, seed: number): string {
   const finition = pickOne(fam.finitions, seed + 2);
   const frames: string[] = [
     `${cap(name)} : ${fam.primaryKeyword} à configurer en ligne chez J2L Print. Idéal pour ${usage}, ce support se commande sur mesure et se livre en France.`,
-    `Optez pour ${fam.primaryKeyword} avec ${low(name)} : un support adapté à ${sector}. Choisissez vos options en ligne et demandez votre devis.`,
+    `Optez pour ${fam.primaryKeyword} avec ${low(name)} : un support pour les secteurs ou occasions suivants : ${sector}. Choisissez vos options en ligne et demandez votre devis.`,
     `${cap(name)} fait partie de notre offre de ${fam.primaryKeyword}. Pensé pour ${usage}, il se personnalise (format, ${finition}, quantité) directement en ligne.`,
-    `Besoin de ${fam.primaryKeyword.toLowerCase()} ? ${cap(name)} se configure en ligne et s'adresse à ${sector}, avec une fabrication soignée et un tarif sur devis.`,
+    `Besoin de ${fam.primaryKeyword.toLowerCase()} ? ${cap(name)} se configure en ligne et couvre les besoins suivants : ${sector}, avec une fabrication soignée et un tarif sur devis.`,
   ];
   return pickOne(frames, seed);
 }
@@ -97,7 +101,7 @@ function buildIntro(name: string, fam: SemanticEntry, seed: number): string {
 function buildUseCases(name: string, fam: SemanticEntry, seed: number): string {
   const u = pickN(fam.usages, seed, 3).map(low);
   const sector = naturalList(pickN(fam.sectors, seed + 3, 3));
-  return `Utilisez ${low(name)} pour ${naturalList(u)}. Ce support s'adresse particulièrement à ${sector}. Sélectionnez vos options ci-dessus pour l'adapter à votre projet ou demandez un devis personnalisé.`;
+  return `Utilisez ${low(name)} pour ${naturalList(u)}. Il convient notamment aux secteurs ou occasions suivants : ${sector}. Sélectionnez vos options ci-dessus pour l'adapter à votre projet ou demandez un devis personnalisé.`;
 }
 
 /** Build seeded quality/finition prose from real materials + finitions. */
@@ -163,12 +167,18 @@ function buildGenericData(productName: string): ProductSEOData {
 }
 
 /** Resolve the matching family key for a product (with guardrails). */
+export function isAccessoryProduct(productName: string, sku?: string): boolean {
+  const search = normalize(`${productName} ${sku || ""}`);
+  return /(?:^|\s)(cadre|fixation|support|supports|mat|accessoire|accessoires|contrepoids|anneau|anneaux|sangle|drisse|entretoise|entretoises|ventouse|cassette|lampe|mât|sac de|housse de|kit de suspension|kit de fixation)(?:\s|$)/.test(search);
+}
+
 export function detectFamily(productName: string, sku?: string): keyof typeof FAMILY_KEYWORDS | null {
   const search = normalize(`${productName} ${sku || ""}`);
-  // Whole-word matching only: a substring match would wrongly classify
-  // "Bague sandwich" as a "bag" (sac) or "cartes" as "carte de visite".
+  if (isAccessoryProduct(productName, sku)) return null;
+  // Whole-word matching with French plurals and punctuation: "menus/cartes"
+  // must match "menu", while "bague sandwich" must never match "bag".
   const hasWord = (token: string) =>
-    new RegExp(`(?:^|\\s)${normalize(token).replace(/\s+/g, "\\s")}(?:$|\\s)`).test(search);
+    new RegExp(`(?:^|\\s)${normalize(token).replace(/\s+/g, "\\s")}s?(?:$|\\s)`).test(search);
   for (const detector of FAMILY_DETECTORS) {
     const hasToken = detector.tokens.some(hasWord);
     if (!hasToken) continue;

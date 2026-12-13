@@ -146,7 +146,12 @@ function observedSupplier(observed: Awaited<ReturnType<typeof loadMerchantObserv
 }
 
 async function main() {
-  const pages = await buildAllPages();
+  // Build product sheets first from the existing local attribute cache, then
+  // reuse their factual copy in category cards. No price or extra API request.
+  const productPages = await buildProductPages();
+  const productsByPath: Record<string, SeoPage> = {};
+  for (const p of productPages) productsByPath[p.path] = slim(p);
+  const pages = await buildAllPages(productsByPath);
 
   // 1. pages.json for the runtime React routes
   const genDir = resolve("src/seo/generated");
@@ -158,9 +163,6 @@ async function main() {
   // 1b. product pages — prerendered separately (products.json) so the runtime
   //     React bundle is NOT bloated with ~940 entries. Only the build-time
   //     prerenderer reads this file. Never affects prices/API/configurator.
-  const productPages = await buildProductPages();
-  const productsByPath: Record<string, SeoPage> = {};
-  for (const p of productPages) productsByPath[p.path] = slim(p);
   applyCommercialTitles(productsByPath);
   // Structured-data offers use the same observed real price as the Merchant feed.
   const observed = await loadMerchantObservations();

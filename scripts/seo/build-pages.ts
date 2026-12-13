@@ -13,7 +13,8 @@ import {
 import {
   breadcrumbLd, collectionPageLd, serviceLd, webPageLd, faqLd, productLd,
 } from "../../src/seo/schema";
-import { getProductSEOData, detectFamily } from "../../src/lib/product-seo";
+import { getProductSEOData, detectFamily, isAccessoryProduct } from "../../src/lib/product-seo";
+import { selectRelatedProducts, type RelatedProductCandidate } from "../../src/seo/related-products";
 import {
   CATEGORY_KEYWORDS, FAMILY_KEYWORDS, seedFrom, pickN, type SemanticEntry,
 } from "../../src/seo/data/semantic-keywords";
@@ -132,27 +133,45 @@ function categorySemanticSections(entry: SemanticEntry, seed: number): ContentSe
     heading: "Guide de choix",
     paragraphs: [
       `Pour bien choisir, partez de votre usage (${usageHint}), puis du support le plus adapté (${supportHint}). ` +
-      `Configurez ensuite le format, la quantité et les finitions directement en ligne puis demandez votre devis, puis demandez votre devis pour un tarif définitif.`,
+      `Configurez ensuite le format, la quantité et les finitions proposés sur chaque fiche, puis demandez votre devis pour un tarif définitif.`,
     ],
   });
   return secs;
 }
 
 /** Build the full editorial section set for a subcategory. */
-function subcategorySections(entry: SemanticEntry, name: string, seed: number): ContentSection[] {
+function subcategorySections(
+  entry: SemanticEntry,
+  name: string,
+  seed: number,
+  products: { name: string; attrs?: ProductAttributes }[],
+): ContentSection[] {
   const secs: ContentSection[] = [];
-  if (entry.anchors?.length) secs.push({ heading: `Types de « ${name} » disponibles`, bullets: pickN(entry.anchors, seed, Math.min(4, entry.anchors.length)) });
-  if (entry.usages?.length) secs.push({ heading: "Usages", bullets: pickN(entry.usages, seed + 1, 4) });
-  if (entry.formats?.length) secs.push({ heading: "Formats", bullets: entry.formats });
-  if (entry.materials?.length) secs.push({ heading: "Supports et matériaux", bullets: entry.materials });
-  if (entry.finitions?.length) secs.push({ heading: "Finitions", bullets: entry.finitions });
-  if (entry.sectors?.length) secs.push({ heading: "Secteurs concernés", bullets: pickN(entry.sectors, seed + 2, 5).map(cap1) });
+  const uniq = (values: string[]) => [...new Set(values.filter(Boolean))];
+  const productNames = products.map((p) => p.name);
+  const attrs = products.map((p) => p.attrs).filter(Boolean) as ProductAttributes[];
+  const formats = uniq(attrs.flatMap((a) => [...a.formats, ...(a.dimensions || [])])).slice(0, 12);
+  const materials = uniq(attrs.flatMap((a) => a.matieres)).slice(0, 10);
+  const finishes = uniq(attrs.flatMap((a) => [
+    ...a.pelliculage.map((p) => `pelliculage ${p}`),
+    ...a.vernis.map((v) => `vernis ${v}`),
+    ...(a.dorure ? ["dorure"] : []),
+    ...(a.coinsArrondis ? ["coins arrondis"] : []),
+    ...(a.decoupe ? ["découpe à la forme"] : []),
+    ...(a.oeillets ? ["œillets"] : []),
+  ]));
+  if (productNames.length) secs.push({ heading: `Produits réellement disponibles dans « ${name} »`, bullets: productNames.slice(0, 10) });
+  if (entry.usages?.length && products.length) secs.push({ heading: "Usages", bullets: pickN(entry.usages, seed + 1, 4) });
+  if (formats.length) secs.push({ heading: "Formats et dimensions issus des fiches produits", bullets: formats });
+  if (materials.length) secs.push({ heading: "Supports et matériaux issus des fiches produits", bullets: materials });
+  if (finishes.length) secs.push({ heading: "Finitions proposées selon les produits", bullets: finishes });
+  if (entry.sectors?.length && products.length) secs.push({ heading: "Secteurs concernés", bullets: pickN(entry.sectors, seed + 2, 5).map(cap1) });
   const usageHint = frList(pickN(entry.usages, seed + 3, 2).map((u) => u.toLowerCase()));
   secs.push({
     heading: "Guide de choix",
-    paragraphs: [
-      `Pour « ${name} », identifiez d'abord votre usage (${usageHint}), puis sélectionnez format, support et finitions dans le configurateur en ligne. ` +
-      `Le tarif définitif vous est communiqué sur devis, selon la configuration et la quantité.`,
+    paragraphs: [products.length
+      ? `Pour « ${name} », comparez les produits listés ci-dessus${usageHint ? ` selon votre usage (${usageHint})` : ""}, puis sélectionnez uniquement les options proposées sur leur fiche. Le tarif définitif vous est communiqué sur devis, selon la configuration et la quantité.`
+      : `Cette sous-rubrique ne contient actuellement aucun produit public. Parcourez la catégorie parente ou le catalogue pour trouver un support disponible.`,
     ],
   });
   return secs;
@@ -379,7 +398,7 @@ function kakemonoPage(home: BreadcrumbItemLite): SeoPage {
   };
 }
 
-export async function buildAllPages(): Promise<SeoPage[]> {
+export async function buildAllPages(productContent: Record<string, SeoPage> = {}): Promise<SeoPage[]> {
   const geo = loadGeo();
   const cats = await rest<{ id: string; slug: string; name: string; parent_id: string | null }>(
     "product_categories?select=id,slug,name,parent_id",
@@ -402,6 +421,8 @@ export async function buildAllPages(): Promise<SeoPage[]> {
   // (bloc générique identique sur 57 pages). On construit ici la liste réelle
   // des SKU publics par catégorie afin de créer un maillage descendant.
   const catalogLite = await fetchCatalogProducts().catch(() => new Map());
+  // Existing local specifications only: this loader performs no supplier call.
+  const attrMapForCategories = await loadProductAttributes([...catalogLite.keys()], SB, ANON);
   const mappingsLite = await rest<{ sku: string; category_id: string }>(
     "product_category_mappings?select=sku,category_id",
   ).catch(() => []);
@@ -415,19 +436,20 @@ export async function buildAllPages(): Promise<SeoPage[]> {
   }
   for (const arr of skusByCatId.values()) arr.sort();
   /** Cartes produit RÉELLES (liens /products/<sku>) pour une liste de SKU. */
-  const realProductCards = (skus: string[], limit: number, seed: number) => {
-    const blurbs = [
-      "Configurez format, quantité et finitions en ligne.",
-      "Options sur mesure et tarif sur devis.",
-      "Personnalisation en ligne et livraison en France.",
-      "Configurez votre produit et demandez votre devis personnalisé.",
-    ];
-    return skus.slice(0, limit).map((sku, i) => ({
-      label: (catalogLite.get(sku)?.name || sku) as string,
-      description: blurbs[(seed + i) % blurbs.length],
-      icon: "FileText",
-      path: `/products/${sku}`,
-    }));
+  const realProductCards = (skus: string[], limit: number, _seed: number) => {
+    return skus.slice(0, limit).map((sku) => {
+      const label = twinDisplayName(sku, catalogLite.get(sku)?.name || sku);
+      const source = productContent[`/products/${sku}`];
+      const factualIntro = source?.intro?.[0];
+      return {
+        label,
+        description: factualIntro
+          ? truncate(factualIntro, 220)
+          : `${label} : consultez les caractéristiques et les options réellement proposées sur sa fiche produit.`,
+        icon: "FileText",
+        path: `/products/${sku}`,
+      };
+    });
   };
 
 
@@ -516,8 +538,6 @@ export async function buildAllPages(): Promise<SeoPage[]> {
     if (slug === KAKEMONO_PARENT) {
       subLinks.unshift({ label: "Kakémono (L-banner, X-banner, suspendu)", path: KAKEMONO_PATH });
     }
-    const relatedCats: LinkItem[] = CATEGORY_SLUGS.filter((s) => s !== slug).slice(0, 4)
-      .map((s) => ({ label: CATEGORY_CONTENT[s].name, path: `/categorie/${s}` }));
     // Complementary universes from the semantic map (always valid category links).
     const complementaryCats: LinkItem[] = entry
       ? entry.complementary.filter((s) => CATEGORY_CONTENT[s] && s !== slug)
@@ -555,17 +575,13 @@ export async function buildAllPages(): Promise<SeoPage[]> {
           }
         }
         const cards = realProductCards(picked, 12, catSeed);
-        return cards.length >= 3
+        return cards.length >= 1
           ? {
               heading: `Produits ${content.name.toLowerCase()} à configurer`,
-              intro: "Une sélection de produits réellement disponibles dans cet univers. Cliquez pour configurer le vôtre et demander votre devis.",
+              intro: "Une sélection de produits réellement disponibles dans cet univers. Chaque carte reprend les informations propres à sa fiche.",
               cards,
             }
-          : {
-              heading: "Produits populaires",
-              intro: "Une sélection de supports parmi les plus demandés. Cliquez pour configurer le vôtre dans le catalogue en ligne.",
-              cards: PRODUCT_CARDS,
-            };
+          : undefined;
       })(),
 
       faq,
@@ -573,7 +589,6 @@ export async function buildAllPages(): Promise<SeoPage[]> {
       internalLinks: [
         ...(subLinks.length ? [{ heading: "Sous-catégories", links: subLinks }] : []),
         ...(complementaryCats.length ? [{ heading: "Univers complémentaires", links: complementaryCats }] : []),
-        { heading: "Catégories associées", links: relatedCats },
         { heading: "Nos services", links: SERVICE_LINKS },
         ecosystemGroup(catSeed, 2),
       ],
@@ -600,13 +615,19 @@ export async function buildAllPages(): Promise<SeoPage[]> {
       const famKey = detectFamily(sub.name);
       const subEntry: SemanticEntry = (famKey && FAMILY_KEYWORDS[famKey]) || entry || CATEGORY_KEYWORDS[slug];
       const subSeed = seedFrom(sub.slug);
+      const subSkus = skusByCatId.get(sub.id) || [];
+      const subProducts = subSkus.map((sku) => ({
+        name: twinDisplayName(sku, catalogLite.get(sku)?.name || sku),
+        attrs: attrMapForCategories.get(sku),
+      }));
+      const examples = frList(subProducts.slice(0, 3).map((p) => p.name));
       const angles = [
-        `Découvrez la sélection « ${sub.name} » de J2L Print, au sein de l'univers ${content.name}. ${cap1(subEntry.primaryKeyword)} à configurer en ligne — format, support et finitions — avec livraison en France.`,
-        `Pour vos besoins en « ${sub.name} », J2L Print propose une gamme professionnelle (${subEntry.primaryKeyword}) avec un rendu fidèle, des finitions au choix et des tarifs dégressifs.`,
-        `La rubrique « ${sub.name} » regroupe nos produits ${content.name.toLowerCase()} adaptés à cet usage : ${frList(pickN(subEntry.usages, subSeed, 2).map((u) => u.toLowerCase()))}. Configurez vos options en ligne.`,
+        `La sous-rubrique « ${sub.name} » compte ${subSkus.length} produit${subSkus.length > 1 ? "s" : ""} réellement rattaché${subSkus.length > 1 ? "s" : ""} à l'univers ${content.name}${examples ? `, dont ${examples}` : ""}. Consultez chaque fiche pour connaître ses options avant de demander votre devis.`,
+        `Pour vos besoins en « ${sub.name} », comparez les références disponibles${examples ? ` — notamment ${examples}` : ""}. Formats, supports et finitions sont ceux réellement proposés sur chaque fiche produit.`,
+        `La rubrique « ${sub.name} » regroupe des produits ${content.name.toLowerCase()} pour des usages tels que ${frList(pickN(subEntry.usages, subSeed, 2).map((u) => u.toLowerCase()))}. Les caractéristiques ci-dessous proviennent des fiches du catalogue.`,
       ];
       const near = subLinks.filter((l) => !l.path.endsWith(`/${sub.slug}`)).slice(0, 6);
-      const subSecs = subcategorySections(subEntry, sub.name, subSeed);
+      const subSecs = subcategorySections(subEntry, sub.name, subSeed, subProducts);
       const subFaq = subcategoryFaq(subEntry, sub.name, subSeed);
       const subVisual = (famKey && FAMILY_VISUALS[famKey]) || CATEGORY_VISUALS[slug];
       // Make H1 unique when the same subcategory name exists under several
@@ -622,9 +643,9 @@ export async function buildAllPages(): Promise<SeoPage[]> {
           `${sub.name} – ${content.name}`,
           `${sub.name} en ligne`,
         ], 60),
-        description: subMetaDescription(sub.name, content.name, (skusByCatId.get(sub.id) || []).map((k) => displayProductName(k, catalogLite.get(k)?.name, null))),
+        description: subMetaDescription(sub.name, content.name, subSkus.map((k) => displayProductName(k, catalogLite.get(k)?.name, null))),
         h1: subH1,
-        intro: [angles[si % angles.length]],
+        intro: [subSkus.length ? angles[si % angles.length] : `La sous-rubrique « ${sub.name} » ne contient actuellement aucun produit public. Parcourez l'univers ${content.name} ou le catalogue pour consulter les références disponibles.`],
         breadcrumb: subCrumb,
         visual: subVisual ? {
           image: subVisual.image,
@@ -635,18 +656,14 @@ export async function buildAllPages(): Promise<SeoPage[]> {
         productGrid: (() => {
           // Toutes les fiches de la sous-catégorie (aucune fiche orpheline),
           // et grille affichée dès 1 produit réel rattaché.
-          const cards = realProductCards(skusByCatId.get(sub.id) || [], 60, subSeed);
+          const cards = realProductCards(subSkus, 60, subSeed);
           return cards.length >= 1
             ? {
                 heading: `Produits disponibles dans « ${sub.name} »`,
-                intro: "Tous ces produits se préparent en ligne (format, quantité, finitions) avant votre demande de devis.",
+                intro: "Chaque carte décrit la référence concernée ; sa fiche indique les options réellement disponibles avant votre demande de devis.",
                 cards,
               }
-            : {
-                heading: `Produits disponibles dans « ${sub.name} »`,
-                intro: "Configurez votre produit dans le catalogue en ligne.",
-                cards: PRODUCT_CARDS,
-              };
+            : undefined;
         })(),
 
         cta: CATALOG_CTA,
@@ -1332,7 +1349,7 @@ function realIntro(name: string, attrs: ProductAttributes | undefined, universe:
   const qty = attrs?.quantities?.length
     ? ` Quantités proposées par le configurateur : de ${attrs.quantities[0]} à ${attrs.quantities[attrs.quantities.length - 1]} exemplaires.`
     : "";
-  return `${heads[s % heads.length]}${spec}${qty} tarif sur devis et livraison en France.`;
+  return `${heads[s % heads.length]}${spec}${qty} Tarif sur devis et livraison en France.`;
 }
 
 function realUseCases(name: string, attrs: ProductAttributes | undefined, universe: string, seed: number): string {
@@ -1365,6 +1382,15 @@ function realQualityParagraph(
   fallback: string,
   universe: string,
 ): string {
+  if (isAccessoryProduct(name)) {
+    const facts: string[] = [];
+    if (attrs?.formats.length) facts.push(`formats ${attrs.formats.slice(0, 4).join(", ")}`);
+    if (attrs?.dimensions?.length) facts.push(`dimensions ${attrs.dimensions.slice(0, 4).join(", ")}`);
+    if (attrs?.matieres.length) facts.push(`matière ${attrs.matieres.slice(0, 3).join(", ")}`);
+    const quantities = (attrs?.quantities || []).filter((q) => q > 0);
+    if (quantities.length) facts.push(`quantités de ${quantities[0]} à ${quantities[quantities.length - 1]}`);
+    return `${name} est un accessoire ou une structure associée au support indiqué par son nom. ${facts.length ? `Caractéristiques réellement proposées : ${frList(facts)}.` : "Les caractéristiques disponibles sont indiquées sur sa fiche."} Sélectionnez la référence adaptée à votre support avant de demander votre devis.`;
+  }
   const varied = () => {
     // Pas d'attributs API : on varie sur le nom réel + l'univers réel.
     const openers = [
@@ -1563,7 +1589,7 @@ function productMetaDescription(name: string, attrs: ProductAttributes | undefin
   if (attrs.exterieur) bits.push("usage extérieur");
   if (!bits.length) return "";
   bits.splice(3);
-  const verb = intent === "print" ? "à imprimer" : "à personnaliser avec votre logo";
+  const verb = intent === "accessory" ? "à sélectionner selon votre support" : intent === "print" ? "à imprimer" : "à personnaliser avec votre logo";
   return `${name} ${verb} : ${bits.join(", ")}. Tarif sur devis, configuration en ligne et livraison en France.`;
 }
 
@@ -1689,13 +1715,16 @@ export async function buildProductPages(): Promise<SeoPage[]> {
     const top = sub ? catById.get(sub.parent_id!) : resolved.find((c) => !c.parent_id);
     return top?.id;
   };
-  // Group public SKUs by top category → real, existing complementary products.
-  const skusByTop = new Map<string, string[]>();
-  for (const sku of publicSkus) {
-    const key = topIdOf(sku) || "_uncat";
-    if (!skusByTop.has(key)) skusByTop.set(key, []);
-    skusByTop.get(key)!.push(sku);
-  }
+  const relatedCatalog: RelatedProductCandidate[] = publicSkus.map((sku) => {
+    const name = twinDisplayName(sku, catalog.get(sku)?.name || sku);
+    return {
+      sku,
+      name,
+      topId: topIdOf(sku),
+      subcategoryIds: (skuCategories.get(sku) || []).filter((id) => catById.get(id)?.parent_id),
+      family: detectFamily(name, sku),
+    };
+  });
 
   // Real Print.com attributes (formats, faces, matières, finitions…) for every
   // public SKU. Cached + refreshed defensively; drives factual, non-invented
@@ -1735,6 +1764,14 @@ export async function buildProductPages(): Promise<SeoPage[]> {
     const introText = famEarly ? seo.intro : realIntro(name, attrs, topSlugEarly, seed);
     const usageText = famEarly ? seo.useCases : realUseCases(name, attrs, topSlugEarly, seed);
 
+    const markingFileTips = [
+      "Fournissez un logo vectoriel (PDF/AI/EPS) pour un marquage net.",
+      "Préparez votre visuel aux dimensions de la zone de personnalisation indiquée sur la fiche.",
+      "Vectorisez vos textes ou intégrez les polices utilisées.",
+      "Utilisez un visuel suffisamment détaillé pour la taille de marquage choisie.",
+    ];
+    const markingFamily = famEarly && ["pen", "notebook", "keyring", "mug", "bottle", "bag", "t-shirt"].includes(famEarly);
+    const fileTips = markingFamily ? pickN(markingFileTips, seed, 3) : seo.fileTips;
     const sections = [
       { heading: `À quoi sert votre ${lower} ?`, paragraphs: [usageText] },
 
@@ -1744,8 +1781,8 @@ export async function buildProductPages(): Promise<SeoPage[]> {
         : []),
       { heading: "Qualité d'impression et finitions", paragraphs: [realQualityParagraph(name, attrs, seed, seo.quality, topSlugEarly)] },
       // Visible file-preparation advice — masked when data is insufficient.
-      ...(seo.fileTips && seo.fileTips.length >= 3
-        ? [{ heading: "Conseils pour préparer votre fichier", bullets: seo.fileTips }]
+      ...(!isAccessoryProduct(name, sku) && fileTips && fileTips.length >= 3
+        ? [{ heading: "Conseils pour préparer votre fichier", bullets: fileTips }]
         : []),
       ...(secBullets.length
         ? [{ heading: `Professionnels qui commandent ${lower}`, bullets: secBullets }]
@@ -1759,14 +1796,11 @@ export async function buildProductPages(): Promise<SeoPage[]> {
       .filter((c) => c.path.startsWith("/categorie/"))
       .map((c) => ({ label: c.name, path: c.path }));
 
-    // Complementary products: 2–6 REAL sibling products (same top category),
-    // seeded for variety, excluding self. Every link is a prerendered product
-    // page → no 404. Block is omitted when fewer than 2 siblings exist.
-    const siblings = (skusByTop.get(topIdOf(sku) || "_uncat") || []).filter((s) => s !== sku);
-    const compCount = siblings.length >= 6 ? 6 : siblings.length;
-    const complementaryProducts = compCount >= 2
-      ? pickN(siblings, seed, compCount).map((s) => ({ label: catalog.get(s)!.name || s, path: `/products/${s}` }))
-      : [];
+    // Related products: same family and/or same real subcategory. Never fill
+    // this block with an unrelated SKU merely because it shares a top universe.
+    const currentRelated = relatedCatalog.find((item) => item.sku === sku)!;
+    const complementaryProducts = selectRelatedProducts(currentRelated, relatedCatalog, 6)
+      .map((item) => ({ label: item.name, path: `/products/${item.sku}` }));
 
     // Commercial & seeded title/meta so snippets stay unique, vendeurs and
     // never reduced to a raw SKU.
@@ -1781,8 +1815,10 @@ export async function buildProductPages(): Promise<SeoPage[]> {
     const famKey = famEarly;
     const adRelevant =
       AD_UNIVERSES.has(topSlug) || (famKey ? AD_PRINT_FAMILIES.has(famKey) : false);
-    const intent: "print" | "goodie" | "textile" =
-      topSlug === "objets-publicitaires-cadeaux" ? "goodie"
+    const accessory = isAccessoryProduct(name, sku);
+    const intent: "print" | "goodie" | "textile" | "accessory" =
+      accessory ? "accessory"
+        : topSlug === "objets-publicitaires-cadeaux" ? "goodie"
         : topSlug === "textiles-accessoires" ? "textile"
         : "print";
 
@@ -1815,7 +1851,12 @@ export async function buildProductPages(): Promise<SeoPage[]> {
             `Imprimer ${lower} en ligne – J2L Print`,
           ];
     const descVariants =
-      intent === "goodie"
+      intent === "accessory"
+        ? [
+            `${name} : consultez les caractéristiques et les options réellement disponibles pour cette référence, puis demandez votre devis.`,
+            `${name} pour compléter votre support : dimensions et options propres à cette référence, avec tarif sur devis et livraison en France.`,
+          ]
+        : intent === "goodie"
         ? [
             `Commandez ${lower} personnalisé avec votre logo : coloris et options de marquage au choix. Tarif sur devis et livraison en France.`,
             `${name} publicitaire à personnaliser selon vos besoins : configuration en ligne, tarif dégressif et livraison en France.`,
@@ -1849,7 +1890,9 @@ export async function buildProductPages(): Promise<SeoPage[]> {
       : "";
     const parentName = [...crumb].reverse().find((c) => c.path.startsWith("/categorie/"))?.name || "";
     const intentTitles =
-      intent === "goodie"
+      intent === "accessory"
+        ? [`${name} – Accessoire et support`, name]
+        : intent === "goodie"
         ? [`${name} avec logo – Objet publicitaire`, `${name} avec logo`]
         : intent === "textile"
         ? [`${name} avec logo – Marquage textile`, `${name} avec logo`]

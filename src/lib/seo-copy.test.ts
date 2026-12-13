@@ -5,6 +5,8 @@ import { injectIntoShell } from "@/seo/render";
 import type { SeoPage } from "@/seo/types";
 import { catalogAliases } from "../../scripts/seo/catalog-aliases";
 import { editorialPages } from "../../scripts/seo/editorial-pages";
+import { detectFamily, isAccessoryProduct } from "./product-seo";
+import { selectRelatedProducts, type RelatedProductCandidate } from "../seo/related-products";
 
 // Règle commerciale : J2L Print fonctionne sur demande de devis ; aucun texte SEO
 // ne doit promettre un prix immédiat ni une commande entièrement en ligne.
@@ -14,6 +16,32 @@ function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? files(resolve(dir, e.name)) : /\.(json|html|ts|tsx|js|txt)$/.test(e.name) && !e.name.includes(".test.") ? [resolve(dir, e.name)] : []);
 }
+
+describe("familles et produits associés", () => {
+  it("reconnaît les pluriels et distingue les accessoires des supports imprimés", () => {
+    expect(detectFamily("Menus/Cartes de restaurant", "menus")).toBe("menu");
+    expect(detectFamily("Calendrier de bureau avec chevalet", "bureau-calendar")).toBe("calendar");
+    expect(detectFamily("Stylos Contour", "budget-pen-contour")).toBe("pen");
+    expect(detectFamily("Cadre pour bâche", "banner-frame")).toBeNull();
+    expect(isAccessoryProduct("Cadre pour bâche", "banner-frame")).toBe(true);
+    expect(detectFamily("Bâche publicitaire imprimée", "banners")).toBe("banner");
+  });
+
+  it("privilégie la même famille et exclut les produits sans rapport", () => {
+    const product = (sku: string, name: string, family: string | null, subcategoryIds = ["general"]): RelatedProductCandidate =>
+      ({ sku, name, family, subcategoryIds, topId: "goodies" });
+    const current = product("pen-a", "Stylo A", "pen");
+    const selected = selectRelatedProducts(current, [
+      current,
+      product("pen-b", "Stylo B", "pen"),
+      product("pen-c", "Stylo C", "pen", ["papeterie"]),
+      product("mug-a", "Mug A", "mug"),
+      product("other", "Autre produit", null, ["autre"]),
+    ]);
+    expect(selected.map((p) => p.sku)).toEqual(["pen-b", "pen-c", "mug-a"]);
+    expect(selected.some((p) => p.sku === "other")).toBe(false);
+  });
+});
 
 describe("textes SEO conformes au fonctionnement sur devis", () => {
   it("pages, produits et thèmes générés", () => {

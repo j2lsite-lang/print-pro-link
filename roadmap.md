@@ -17,3 +17,6 @@
 - [x] Run SEO and quote regression checks on desktop/mobile; deliver updated Worker and production-order report without publishing.
 - [x] Remove remaining live-price promises from sources, generated cards and prerendered HTML; count replacements and run regression checks without publishing or deploying.
 - [x] GA4 : consentement préalable, blocage hors France via le pays Cloudflare, pages/événements/recherches/devis et tests sur trois tailles d’écran, sans publication ni déploiement.
+- [x] Corriger les contenus génériques/incohérents des rubriques, sous-rubriques et fiches prioritaires à partir du catalogue réel, sans toucher prix/URL/API/Merchant.
+- [x] Corriger les liens de produits associés et vérifier leur pertinence sur les familles prioritaires.
+- [x] Régénérer les contenus concernés, exécuter les tests ciblés et contrôler le rendu Googlebot sans publier.

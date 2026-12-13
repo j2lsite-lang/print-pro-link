@@ -267,7 +267,11 @@ export async function loadProductAttributes(
   void sb; void anon;
   const cache = loadCache();
   const out = new Map<string, ProductAttributes>();
-  for (const sku of skus) if (cache[sku]) out.set(sku, cache[sku]);
+  for (const sku of skus) if (cache[sku]) {
+    // A zero-copy placeholder is not a sellable quantity and must never appear
+    // in editorial copy. This only filters text, never configurator options.
+    out.set(sku, { ...cache[sku], quantities: (cache[sku].quantities || []).filter((q) => q > 0) });
+  }
   return out;
 }
 
