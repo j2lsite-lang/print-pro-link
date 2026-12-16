@@ -2,6 +2,7 @@ import { initialHead } from "@/lib/seo-head";
 import { hostedImage } from "@/lib/hosted-image";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
+import { sizeRules, toMillimetres, dimensionError, rangeLabel, DIMENSION_LABELS, type DimensionKey } from "@/lib/custom-size";
 import { getSlugRedirect, isUnavailableSku } from "@/config/excluded-products";
 import { Loader2, ChevronRight, CheckCircle } from "lucide-react";
 import { getProductSEOData } from "@/lib/product-seo";
@@ -271,6 +272,13 @@ function resolveLocally(
     }
   }
   return { options, copies };
+}
+
+/** Size option currently applied (a single-option size is applied automatically). */
+function selectedSizeOption(props: ConfigurableProperty[], selected: Record<string, any>): ProductOption | undefined {
+  const sizeProp = props.find((p) => p.slug === "size");
+  const options = (sizeProp?.options || []).filter((o) => o.slug != null);
+  return options.find((o) => String(o.slug) === String(selected.size)) ?? (options.length === 1 ? options[0] : undefined);
 }
 
 /**
@@ -672,6 +680,8 @@ export default function ProductDetail() {
   // Tracks options the user explicitly changed (so the price resolver keeps
   // their choices and only auto-adjusts hidden/auto properties when needed).
   const customQuantityRef = useRef(false);
+  // Saisie brute (unité affichée) des dimensions d'un format sur mesure.
+  const [dimensionInputs, setDimensionInputs] = useState<Record<string, string>>({});
   const touchedKeysRef = useRef<Set<string>>(new Set());
   // Exact supplier configuration behind the catalogue/Merchant price, if any.
   const pricedConfigRef = useRef<Record<string, string> | null>(null);
@@ -708,7 +718,8 @@ export default function ProductDetail() {
     const options: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(configuration)) {
       const prop = props.find(p => p.slug === key);
-      options[prop?.title || key] = prop?.options?.find(o => o.slug === String(value))?.name || value;
+      const label = key === "width" || key === "height" ? `${DIMENSION_LABELS[key]} (mm)` : prop?.title || key;
+      options[label] = prop?.options?.find(o => o.slug === String(value))?.name || value;
     }
     saveQuoteOrigin({ sku, productName, productUrl: productUrlFor(sku, `https://j2lprint.fr${window.location.pathname}${window.location.search}`), quantity: 1, copies: quantity || undefined, options, configuration });
   }, [sku, product, productName, selectedOptions, quantity, priceResult]);
@@ -729,7 +740,7 @@ export default function ProductDetail() {
     setLoading(true);
     setError(null);
     setProduct(null);
-    setSelectedOptions({});
+    setSelectedOptions({}); setDimensionInputs({});
     setQuantity("");
     setQuantityOptions([]);
     setPriceResult(null);
@@ -849,6 +860,13 @@ export default function ProductDetail() {
     touchedKeysRef.current.add(propSlug);
     setSelectedOptions((prev) => {
       const next = { ...prev, [propSlug]: value };
+      if (propSlug === "size") {
+        delete next.width;
+        delete next.height;
+        touchedKeysRef.current.delete("width");
+        touchedKeysRef.current.delete("height");
+        setDimensionInputs({});
+      }
 
       // If this creates an excluded combination, try to fix other conflicting props
       if (product?.excludes && isExcludedCombination(next, product.excludes)) {
@@ -976,6 +994,19 @@ export default function ProductDetail() {
         if (value !== undefined && value !== null && value !== "") {
           cleanOptions[key] = value;
         }
+      }
+      // Format sur mesure : Print.com exige largeur/hauteur (mm) ; ne jamais
+      // les envoyer pour un format fixe, ni demander un prix sans elles.
+      const dimRules = sizeRules(selectedSizeOption(allProps, selectedOptions));
+      for (const key of ["width", "height"]) {
+        if (dimRules?.dims.some((d) => d.key === key) && cleanOptions[key] !== undefined) cleanOptions[key] = Number(cleanOptions[key]);
+        else delete cleanOptions[key];
+      }
+      const dimError = dimensionError(dimRules, cleanOptions);
+      if (dimError) {
+        setPriceResult(null);
+        setPriceError(dimError);
+        return;
       }
 
       // Inject hidden REQUIRED properties with the real value provided by
@@ -1145,7 +1176,7 @@ export default function ProductDetail() {
           isQuantity: prop.slug === "copies" || prop.slug === "quantity",
           isBoolean: isBooleanToggle,
           inputType: filteredOptions.length > 0 ? "select" : prop.type || "text",
-          options: filteredOptions.map((o) => ({ slug: String(o.slug), name: o.name })),
+          options: filteredOptions.map((o) => ({ slug: String(o.slug), name: o.name || (String(o.slug) === "custom" ? "Format sur mesure" : o.name) })),
         };
       })
       .filter((p) => p.options.length > 0 || p.inputType === "float" || p.inputType === "text");
@@ -1164,6 +1195,20 @@ export default function ProductDetail() {
   const advancedSelectProps = choiceProps.filter((p) => !p.isBoolean && !isEssential(p));
   const booleanProps = choiceProps.filter((p) => p.isBoolean);
   const advancedCount = advancedSelectProps.length + booleanProps.length;
+  const dimensionRules = sizeRules(selectedSizeOption(product?.properties || product?.configurableProperties || [], selectedOptions));
+  const handleDimensionChange = (key: DimensionKey, raw: string) => {
+    if (!dimensionRules) return;
+    invalidatePrice();
+    setDimensionInputs((prev) => ({ ...prev, [key]: raw }));
+    const mm = toMillimetres(raw, dimensionRules.unit);
+    touchedKeysRef.current.add(key);
+    setSelectedOptions((prev) => {
+      const next = { ...prev };
+      if (mm === null) delete next[key];
+      else next[key] = String(mm);
+      return next;
+    });
+  };
 
   const handleAddToCart = () => {
     if (!sku || !product || priceLoading || !hasSupplierPrice(priceResult)) return;
@@ -1178,6 +1223,8 @@ export default function ProductDetail() {
       if (prop) {
         const opt = prop.options.find((o) => o.slug === value);
         readableOptions[prop.title] = opt?.name || value;
+      } else if (key === "width" || key === "height") {
+        readableOptions[`${DIMENSION_LABELS[key]} (mm)`] = String(value);
       } else {
         readableOptions[key] = String(value);
       }
@@ -1376,6 +1423,23 @@ export default function ProductDetail() {
                   inputType={prop.inputType}
                 />
               ))}
+
+              {dimensionRules && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {dimensionRules.dims.map((rule) => (
+                    <div key={rule.key} className="space-y-2">
+                      <label htmlFor={`dimension-${rule.key}`} className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
+                        {DIMENSION_LABELS[rule.key]} ({dimensionRules.unit})
+                        <span className="text-destructive">*</span>
+                      </label>
+                      <Input id={`dimension-${rule.key}`} type="text" inputMode="decimal"
+                        value={dimensionInputs[rule.key] ?? ""}
+                        onChange={(event) => handleDimensionChange(rule.key, event.target.value)} />
+                      <p className="text-xs text-muted-foreground">{rangeLabel(rule, dimensionRules.unit)}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {advancedCount > 0 && (
                 <details className="group rounded-lg border border-border bg-card/40">
