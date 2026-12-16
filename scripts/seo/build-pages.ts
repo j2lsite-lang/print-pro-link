@@ -1,6 +1,8 @@
 // Assembles the SeoPage[] for prerendering, mixing the editorial content
 // registry with live catalog/location data from the database.
 import { readFileSync, existsSync } from "fs";
+import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_FAQ } from "../../src/seo/content/home";
+import { THEMES_TITLE, THEMES_DESCRIPTION, THEMES_H1, THEMES_INTRO, THEMES_SECTIONS, THEMES_FAQ } from "../../src/seo/content/themes-index";
 import { resolve } from "path";
 import type { SeoPage, LinkItem, ContentSection, ProductCard } from "../../src/seo/types";
 import { CATEGORY_CONTENT, CATEGORY_SLUGS } from "../../src/seo/content/categories";
@@ -471,21 +473,24 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
     path: "/",
     // Must match the runtime homepage (src/pages/Index.tsx useSEO + H1) so the
     // prerendered head/H1 is identical to what React renders — no divergence.
-    title: "Imprimerie en ligne & impression personnalisée | J2L Print",
-    description:
-      "J2L Print, votre imprimerie en ligne. Impression numérique, flyers, cartes de visite, affiches, bâches, adhésifs, objets publicitaires. tarif sur devis, nous livrons en France.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     h1: "J2L Print — Votre imprimerie en ligne",
     intro: [
       "J2L Print imprime tous vos supports de communication et vous livre en France. Configurez votre produit en ligne, validez votre fichier, recevez votre commande.",
     ],
     breadcrumb: [home],
+    // Mêmes textes que la page visible (src/seo/content/home.ts).
+    sections: [
+      { heading: HOME_PITCH.heading, paragraphs: [HOME_PITCH.text] },
+      { heading: "Nos services", bullets: HOME_SERVICES.map((s) => `${s.title} : ${s.desc}`) },
+      { heading: HOME_POPULAR.heading, paragraphs: [HOME_POPULAR.text] },
+    ],
+    faq: HOME_FAQ,
     internalLinks: [
       { heading: "Nos univers", links: CATEGORY_SLUGS.map((s) => ({ label: CATEGORY_CONTENT[s].name, path: `/categorie/${s}` })) },
       { heading: "Nos services", links: SERVICE_LINKS },
-      {
-        heading: "Supports à la une",
-        links: [{ label: "Kakémono personnalisé (L-banner, X-banner, suspendu)", path: KAKEMONO_PATH }],
-      },
+      { heading: "Supports à la une", links: HOME_POPULAR.links },
     ],
     // Organization JSON-LD lives once in the static index.html shell (sitewide);
     // don't re-emit it here or the homepage would carry a duplicate.
@@ -2063,13 +2068,21 @@ export async function buildThemePages(productLabels: Record<string, string> = {}
   // ── Themes index ──
   pages.push({
     path: "/themes",
-    title: "Thèmes & collections – Impression en ligne | J2L Print",
-    description:
-      "Explorez nos thèmes : Écologique, Nouveautés, Hôtels & restaurants, Bureau, Saison estivale et plus. Retrouvez les produits associés à chaque thème.",
-    h1: "Thèmes",
-    intro: [
-      "Parcourez nos thèmes pour trouver rapidement les produits adaptés à chaque occasion et secteur. Chaque thème regroupe une sélection de supports d'impression à configurer en ligne et à recevoir en France.",
+    title: THEMES_TITLE,
+    description: THEMES_DESCRIPTION,
+    h1: THEMES_H1,
+    intro: THEMES_INTRO,
+    sections: [
+      ...THEMES_SECTIONS,
+      {
+        heading: "Nos thèmes et leurs produits",
+        bullets: themes.map((t) => {
+          const n = new Set(skusByTheme.get(t.id) || []).size;
+          return n ? `${t.name} : ${n} produit${n > 1 ? "s" : ""} à configurer en ligne` : t.name;
+        }),
+      },
     ],
+    faq: THEMES_FAQ,
     breadcrumb: themesCrumb,
     internalLinks: [
       { heading: "Tous les thèmes", links: themeLinks },

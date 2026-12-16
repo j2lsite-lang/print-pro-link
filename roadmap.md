@@ -22,3 +22,5 @@
 - [x] Régénérer les contenus concernés, exécuter les tests ciblés et contrôler le rendu Googlebot sans publier.
 - [x] Remplacer les cartes génériques Kakémonos par les véritables fiches produits.
 - [x] Corriger uniquement les produits associés aux menus de restaurant, régénérer et tester sans publier ni modifier le Worker.
+- [x] Audit OpenSEO du 15/12 : titres ≤ 60 caractères, contenu accueil et /themes enrichi et identique pour les robots, mots-clés fournis reliés à des pages réelles ; sans publication.
+- [ ] 5 pages lentes de l'audit OpenSEO : en attente de la liste des adresses (aucune lenteur mesurée sur les pages testées).

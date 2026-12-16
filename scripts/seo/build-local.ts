@@ -227,7 +227,10 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       // imprimés ; H1 inchangé.
       const PRINT = new Set(["flyers", "cartes-de-visite", "depliants", "affiches", "brochures", "papier-en-tete", "stickers", "baches-publicitaires", "roll-up", "beach-flags", "impression-papier", "etiquettes-stickers", "panneaux-baches-grand-format"]);
       const commercial = PRINT.has(o.slug) && o.slug !== "impression-papier" ? `Impression ${/^[aeéiouh]/i.test(o.noun) ? "d'" : "de "}${o.noun} ${pl.where}` : h1;
-      const title = [`${commercial} | J2L Print`, `${h1} – J2L Print`, commercial, h1].find((t) => t.length <= 60) || h1;
+      // Libellé court réservé aux rares lieux dont le nom dépasse la limite.
+      const SHORT: Record<string, string> = { "emballages-sacs": "Emballages personnalisés", "panneaux-baches-grand-format": "Panneaux et bâches" };
+      const shortH1 = SHORT[o.slug] ? `${SHORT[o.slug]} ${pl.where}` : h1;
+      const title = [`${commercial} | J2L Print`, `${h1} – J2L Print`, commercial, h1, shortH1].find((t) => t.length <= 60) || shortH1;
       const tail = o.kind === "cat" ? `${cards.length} produits réels à configurer.` : "Fichiers vérifiés avant impression.";
       const description = trunc(`${o.label} ${pl.where}${pl.scope === "ville" && pl.cp ? ` (${pl.cp})` : ""} : configuration en ligne, tarif sur devis et livraison ${pl.where}. ${tail}`, 158);
 

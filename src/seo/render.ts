@@ -7,6 +7,7 @@ import type { SeoPage, LinkGroup } from "./types";
 import { PRICING_NOTICE, DESIGN_FEE_BASE } from "../lib/pricing";
 
 export const SITE_URL = "https://j2lprint.fr";
+import { fullTitle } from "./title";
 export const SITE_NAME = "J2L Print";
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
@@ -18,9 +19,6 @@ export function esc(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function fullTitle(title: string): string {
-  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
-}
 
 /** Build the <head> tag string for a page. */
 export function renderHead(page: SeoPage): string {

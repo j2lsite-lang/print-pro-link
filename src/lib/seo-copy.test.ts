@@ -101,3 +101,13 @@ describe("textes SEO conformes au fonctionnement sur devis", () => {
     expect(bad).toEqual([]);
   }, 30000);
 });
+
+describe("Titres SEO — longueur", () => {
+  it("n'ajoute le nom du site que si le titre reste sous 60 caractères", async () => {
+    const { fullTitle } = await import("@/seo/title");
+    expect(fullTitle("Impression de flyers à Paris")).toBe("Impression de flyers à Paris | J2L Print");
+    const long = "Emballages et sacs personnalisés à Sotteville-lès-Rouen";
+    expect(fullTitle(long)).toBe(long);
+    expect(fullTitle("Imprimerie en ligne | J2L Print")).toBe("Imprimerie en ligne | J2L Print");
+  });
+});

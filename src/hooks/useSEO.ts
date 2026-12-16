@@ -1,3 +1,4 @@
+import { fullTitle as withSiteName } from "@/seo/title";
 import { useEffect } from "react";
 import { uniqueHeadElement } from "@/lib/seo-head";
 
@@ -30,7 +31,7 @@ const JSON_LD_ID = "page-json-ld";
 export function useSEO({ title, description, canonical, ogTitle, ogDescription, ogType, ogImage, noindex = false, jsonLd }: SEOProps) {
   useEffect(() => {
     // Title
-    const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+    const fullTitle = withSiteName(title);
     document.title = fullTitle;
 
     // Meta description

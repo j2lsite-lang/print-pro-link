@@ -23,6 +23,7 @@ import { VisualCategoryCard } from "@/components/catalog/VisualCategoryCard";
 import { categoryVisuals, catalogVisuals, cdnImage } from "@/seo/data/catalog-visuals";
 import PricingNotice from "@/components/product/PricingNotice";
 import { readQuoteOrigin, originSummary } from "@/lib/quote-origin";
+import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_FAQ } from "@/seo/content/home";
 
 /* ─── Univers catalogue (visuels produits réels) ─── */
 const heroTiles = [
@@ -45,22 +46,19 @@ const homeUniverses = [
 
 /* ─── Data ─── */
 
-const services = [
-  { icon: FileText, title: "Impression professionnelle", desc: "Cartes de visite, flyers, dépliants, affiches, brochures et supports imprimés pour entreprises, commerces, associations et collectivités. Impression soignée, finitions de qualité et accompagnement personnalisé de la demande jusqu'à la livraison.", cta: "Voir les produits", img: imgImpression, link: "/impression-numerique" },
-  { icon: Image, title: "Grand format & signalétique", desc: "Bâches, panneaux, adhésifs, roll-ups, kakémonos, affiches grand format et signalétique intérieure ou extérieure. Des supports visibles, résistants et adaptés à vos opérations commerciales, événements et points de vente.", cta: "Découvrir les supports", img: imgGrandFormat, link: "/grand-format" },
-  { icon: Layers, title: "PLV & supports de communication", desc: "Présentoirs, comptoirs d'accueil, stands, totems, roll-ups et supports pour salons, boutiques, événements et campagnes locales. Des solutions prêtes à valoriser votre marque sur le terrain.", cta: "Voir la PLV", img: imgSupports, link: "/supports-publicitaires" },
-  { icon: Printer, title: "Objets & textiles personnalisés", desc: "Textiles marqués, goodies, stylos, mugs, clés USB, sacs, accessoires et objets publicitaires personnalisés avec votre logo. Idéal pour communiquer, fidéliser vos clients et équiper vos équipes.", cta: "Personnaliser un produit", img: imgPerso, link: "/personnalisation" },
-  { icon: Truck, title: "Livraison en France", desc: "Expédition suivie en France, selon le délai indiqué pour chaque produit, avec options express. Un interlocuteur dédié vous accompagne du devis à la réception de vos supports.", cta: "En savoir plus", img: imgLivraison, link: "/livraison" },
-  { icon: CheckCircle, title: "Vérification des fichiers", desc: "Vos fichiers sont relus avant mise en production : résolution, fonds perdus, colorimétrie CMJN. En cas d'anomalie, nous vous prévenons avant de lancer l'impression.", cta: "En savoir plus", img: imgPdf, link: "/blog" },
+const serviceVisuals = [
+  { icon: FileText, cta: "Voir les produits", img: imgImpression },
+  { icon: Image, cta: "Découvrir les supports", img: imgGrandFormat },
+  { icon: Layers, cta: "Voir la PLV", img: imgSupports },
+  { icon: Printer, cta: "Personnaliser un produit", img: imgPerso },
+  { icon: Truck, cta: "En savoir plus", img: imgLivraison },
+  { icon: CheckCircle, cta: "En savoir plus", img: imgPdf },
 ];
+// Textes partagés avec le HTML prégénéré (src/seo/content/home.ts).
+const services = HOME_SERVICES.map((service, i) => ({ ...service, ...serviceVisuals[i] }));
 
 
-const faqItems = [
-  { q: "Quels formats de fichiers acceptez-vous ?", a: "Nous acceptons les fichiers PDF, AI, PSD, EPS et images haute résolution (300 dpi min.)." },
-  { q: "Quels sont les délais de livraison ?", a: "Le délai est affiché produit par produit lors de la configuration, avec des options express selon le support." },
-  { q: "Faites-vous des devis personnalisés ?", a: "Oui, remplissez le formulaire de devis ou appelez-nous directement." },
-  { q: "Livrez-vous hors de France ?", a: "Oui, nous livrons dans toute l'Europe." },
-];
+const faqItems = HOME_FAQ;
 
 /* ─── Component ─── */
 export default function Index() {
@@ -77,8 +75,8 @@ export default function Index() {
   const callbackSendingRef = useRef(false);
 
   useSEO({
-    title: "Imprimerie en ligne & impression personnalisée | J2L Print",
-    description: "J2L Print, votre imprimerie en ligne. Impression numérique, flyers, cartes de visite, affiches, bâches, adhésifs, objets publicitaires. Devis gratuit, nous livrons en France.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     canonical: "https://j2lprint.fr/",
   });
 
@@ -414,12 +412,10 @@ export default function Index() {
         <div className="container">
           <div className="glass-card px-6 py-10 text-center md:px-12 md:py-14">
             <h2 className="mx-auto max-w-3xl font-display text-2xl font-bold leading-tight text-foreground sm:text-3xl">
-              Votre imprimerie en ligne pour tous vos supports professionnels
+              {HOME_PITCH.heading}
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-[0.975rem] leading-relaxed text-muted-foreground">
-              J2L Print accompagne les entreprises, commerces, associations et collectivités dans la
-              création de supports imprimés, signalétiques et publicitaires. Demandez un devis
-              personnalisé selon vos quantités, formats, finitions et délais.
+              {HOME_PITCH.text}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button
@@ -506,7 +502,27 @@ export default function Index() {
         </div>
       </section>
 
-
+      {/* ─── SUPPORTS LES PLUS DEMANDÉS ─── */}
+      <section id="supports-demandes" className="py-8">
+        <div className="container">
+          <div className="glass-card px-6 py-8 md:px-10">
+            <h2 className="font-display text-2xl font-bold text-foreground">{HOME_POPULAR.heading}</h2>
+            <p className="mt-3 max-w-3xl text-[0.9375rem] leading-relaxed text-muted-foreground">{HOME_POPULAR.text}</p>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {HOME_POPULAR.links.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    to={link.path}
+                    className="inline-flex rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
 
       {/* ─── DEVIS ─── */}
       <section id="devis" className="py-12">
