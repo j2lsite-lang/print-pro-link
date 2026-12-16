@@ -19,6 +19,8 @@ export const EXCLUDED_SKUS: ReadonlySet<string> = new Set<string>([
   // Electoral / seasonal — supplier asked to drop the dedicated election slug
   // in favour of the standard "posters" product.
   "election-posters-fr",
+  // Removed by the supplier (404): must never return to listings or sitemaps.
+  "magnetic-gift-boxes-digital",
 ]);
 
 /**

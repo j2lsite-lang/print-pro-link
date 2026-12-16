@@ -24,3 +24,5 @@
 - [x] Corriger uniquement les produits associés aux menus de restaurant, régénérer et tester sans publier ni modifier le Worker.
 - [x] Audit OpenSEO du 15/12 : titres ≤ 60 caractères, contenu accueil et /themes enrichi et identique pour les robots, mots-clés fournis reliés à des pages réelles ; sans publication.
 - [x] 5 pages lentes de l'audit OpenSEO : les 5 adresses fournies mesurées 3 fois avec Googlebot ; TTFB 0,12–0,48 s, aucune lenteur reproduite, aucune correction ni modification du Worker justifiée.
+- [x] Fiche supprimée magnetic-gift-boxes-digital retirée du sitemap produits, exclue durablement et contrôlée par un test ; Worker 4.6.3 inchangé.
+- [ ] Formats sur mesure (largeur/hauteur non transmises à Print.com : stickers holographiques, bannière de façade, panneaux de stop-trottoir) : problème confirmé, correction en attente de l'accord du client (touche le configurateur et les devis).
