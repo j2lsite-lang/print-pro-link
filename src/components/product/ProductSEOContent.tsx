@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { CheckCircle, Truck, FileText, Phone, ArrowRight, HelpCircle, Sparkles, Target, Briefcase, Layers, FileCheck2, Boxes } from "lucide-react";
 import { getProductSEOData } from "@/lib/product-seo";
 import relatedProductsMap from "@/seo/generated/related-products.json";
+import { KEYWORD_COPY } from "@/seo/content/commercial-titles";
 
 interface ProductSEOContentProps {
   productName: string;
@@ -23,6 +24,9 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export default function ProductSEOContent({ productName, sku, description, options }: ProductSEOContentProps) {
   const seo = getProductSEOData(productName, sku);
+  // Compléments rédactionnels identiques à ceux du HTML prégénéré pour les robots.
+  const keywordCopy = KEYWORD_COPY[`/products/${sku || ""}`];
+  const faqItems = [...seo.faq, ...(keywordCopy?.faq || [])];
   const supportsLine = [
     ...(seo.materials || []),
     ...(seo.formats || []),
@@ -195,15 +199,22 @@ export default function ProductSEOContent({ productName, sku, description, optio
         </div>
       </div>
 
+      {keywordCopy?.section && (
+        <div className="glass-card p-6 space-y-3">
+          <h2 className="font-display text-lg font-semibold text-foreground">{keywordCopy.section.heading}</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">{keywordCopy.section.paragraph}</p>
+        </div>
+      )}
+
       {/* Section 6 — FAQ */}
-      {seo.faq.length > 0 && (
+      {faqItems.length > 0 && (
         <div className="space-y-4">
           <h3 className="font-display text-lg font-semibold text-foreground flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-primary" />
             Questions fréquentes sur {productName.toLowerCase()}
           </h3>
           <div className="space-y-4">
-            {seo.faq.map((item, i) => (
+            {faqItems.map((item, i) => (
               <div key={i} className="glass-card p-5">
                 <h4 className="font-display text-sm font-semibold text-foreground mb-2">{item.q}</h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.a}</p>

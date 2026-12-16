@@ -87,7 +87,7 @@ export const CATEGORY_CONTENT: Record<string, CategoryContent> = {
         heading: "Des supports faits pour durer dehors",
         bullets: [
           "Bâches PVC avec œillets pour façades et clôtures",
-          "Panneaux rigides (Akilux, Dibond) pour la signalétique",
+          "Panneaux rigides (polypropylène alvéolaire, Dibond) pour la signalétique",
           "Kakémonos et drapeaux pour événements extérieurs",
           "Adhésifs vitrine et marquage de devanture",
         ],
@@ -326,7 +326,7 @@ export const CATEGORY_CONTENT: Record<string, CategoryContent> = {
       {
         heading: "Choisir la bonne matière",
         bullets: [
-          "Panneaux Dibond et Akilux pour la signalétique durable",
+          "Panneaux Dibond et polypropylène alvéolaire pour la signalétique durable",
           "Bâches PVC tendues pour les grands visuels",
           "Vinyles adhésifs pour vitrines, murs et véhicules",
           "Toiles tendues sur châssis pour la décoration",
@@ -341,8 +341,8 @@ export const CATEGORY_CONTENT: Record<string, CategoryContent> = {
     ],
     faq: [
       {
-        q: "Quelle différence entre Dibond et Akilux ?",
-        a: "Le Dibond est un panneau aluminium rigide et durable, idéal pour une signalétique pérenne ; l'Akilux, alvéolaire et plus léger, convient aux usages temporaires et économiques.",
+        q: "Quelle différence entre Dibond et polypropylène alvéolaire ?",
+        a: "Le Dibond est un panneau aluminium rigide et durable, idéal pour une signalétique pérenne ; le polypropylène alvéolaire, alvéolaire et plus léger, convient aux usages temporaires et économiques.",
       },
       {
         q: "Le vinyle s'enlève-t-il sans trace ?",

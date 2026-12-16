@@ -23,3 +23,4 @@
 - Page titles go through `fullTitle` (src/seo/title.ts) in both the prerenderer and useSEO: the site name is appended only when the result stays within the title limit, so prerendered and runtime titles cannot diverge.
 - Home and /themes copy lives in src/seo/content/home.ts and themes-index.ts, imported by both the React page and build-pages.ts, so crawlers read the same text visitors see.
 - Custom-size dimensions are plain `width`/`height` keys (mm) in the configuration, derived by src/lib/custom-size.ts from the supplier's size option; they travel unchanged through cart, batch check and submit-quote, so no separate dimension channel can drift from what was priced.
+- Client keyword copy lives in KEYWORD_COPY (commercial-titles.ts) and LOCAL_KEYWORDS (build-local.ts): one target page per query, real catalogue products only, no competitor or unlicensed brand names (tested); ProductSEOContent reads the same entries so the fiche matches the prerendered HTML.

@@ -64,7 +64,7 @@ export const SERVICE_CONTENT: ServiceContent[] = [
       "Banderoles & calicots — impression recto ou recto-verso. Idéal pour façades, événements sportifs et culturels.",
       "Adhésifs & vinyles — sol, vitrine, véhicule, mur. Vinyles polymères longue durée, laminés anti-UV et anti-rayures.",
       "Kakémonos & roll-ups — structures auto-enroulantes, kakémonos suspendus. Transport facile, montage en 30 secondes.",
-      "Enseignes & panneaux — Dibond, PVC expansé, Akilux, plexiglas. Découpe sur mesure, pose possible sur devis.",
+      "Enseignes & panneaux — Dibond, PVC expansé, polypropylène alvéolaire, plexiglas. Découpe sur mesure, pose possible sur devis.",
       "Décoration murale — papier peint personnalisé, toiles tendues, panneaux acoustiques imprimés. Pour bureaux et commerces.",
     ],
     faq: [

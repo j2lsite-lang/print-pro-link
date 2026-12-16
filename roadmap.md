@@ -28,3 +28,4 @@
 - [x] Formats sur mesure : largeur/hauteur saisies dans les bornes Print.com et transmises en mm ; vérifié en réel sur stickers holographiques et bannière de façade.
 - [x] Devis de test réel DEVIS-EC47C296 envoyé à contact@j2lprint.fr (sticker holographique 30 × 20 cm) : dimensions, quantité et prix enregistrés.
 - [x] Mots-clés fournis : 50 analysés, récapitulatif dans les Fichiers ; fiche supprimée retirée de la mise à jour quotidienne Merchant ; fronton de stop-trottoir tarifé.
+- [x] 100 mots-clés (deux fichiers concurrents) : 15 titres, descriptions, H2, FAQ, accueil et 4 392 pages locales enrichis sur des produits réels ; marques et prestations absentes exclues ; récapitulatif dans les Fichiers ; Worker 4.6.3 inchangé.

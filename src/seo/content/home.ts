@@ -24,7 +24,7 @@ export const HOME_SERVICES = [
 /** Supports les plus recherchés : uniquement des pages réelles du catalogue. */
 export const HOME_POPULAR = {
   heading: "Supports les plus demandés",
-  text: "Banderole publicitaire, panneau publicitaire extérieur, enveloppe personnalisée, calendrier, sous-bock ou affiche : retrouvez les supports les plus recherchés par les entreprises, commerces, restaurants, associations et collectivités. Chaque produit se configure en ligne avant votre demande de devis.",
+  text: "Banderole publicitaire, panneau publicitaire extérieur, enveloppe personnalisée, calendrier, sous-bock ou affiche : retrouvez les supports les plus recherchés par les entreprises, commerces, restaurants, associations et collectivités. Sticker, carte de visite, tampon personnalisé, éventail personnalisé, photocall ou t-shirt personnalisé complètent les demandes les plus fréquentes. Chaque produit se configure en ligne avant votre demande de devis.",
   links: [
     { label: "Banderoles et bâches publicitaires", path: "/categorie/panneaux-baches-vinyles-toiles/baches-banderoles" },
     { label: "Bâche publicitaire personnalisée", path: "/products/banners" },
@@ -37,10 +37,19 @@ export const HOME_POPULAR = {
     { label: "Calendrier de l'avent personnalisé", path: "/products/basic-advent-calendar" },
     { label: "Sous-bocks publicitaires", path: "/products/beer-mats" },
     { label: "Kakémono personnalisé (L-banner, X-banner, suspendu)", path: "/categorie/publicite-interieure/kakemono" },
+    { label: "Stickers et autocollants personnalisés", path: "/products/stickers" },
+    { label: "Cartes de visite personnalisées", path: "/products/businesscards" },
+    { label: "Tampon personnalisé", path: "/products/stamps" },
+    { label: "Éventail personnalisé", path: "/products/fan" },
+    { label: "Photocall personnalisé", path: "/products/telescopic-backdrops" },
+    { label: "Notes adhésives repositionnables", path: "/products/sticky-notes" },
+    { label: "Pochette à rabats personnalisée", path: "/products/presentation-folders" },
+    { label: "T-shirts, sweats et polos personnalisés", path: "/categorie/textiles-accessoires/vetements" },
   ],
 };
 
 export const HOME_FAQ = [
+  { q: "J2L Print est-elle une imprimerie en ligne ?", a: "Oui : J2L Print est une imprimerie en ligne. Vous configurez votre impression sur le site, demandez un devis, puis vos fichiers sont vérifiés avant fabrication et livraison en France." },
   { q: "Quels formats de fichiers acceptez-vous ?", a: "Nous acceptons les fichiers PDF, AI, PSD, EPS et images haute résolution (300 dpi min.)." },
   { q: "Quels sont les délais de livraison ?", a: "Le délai est affiché produit par produit lors de la configuration, avec des options express selon le support." },
   { q: "Faites-vous des devis personnalisés ?", a: "Oui, remplissez le formulaire de devis ou appelez-nous directement." },

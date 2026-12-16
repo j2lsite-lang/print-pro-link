@@ -48,6 +48,22 @@ export const LOCAL_OFFERS: Offer[] = [
   { slug: "mugs-personnalises", kind: "product", ref: "/products/mugs", label: "Mugs personnalisés", noun: "mugs personnalisés", search: "des mugs personnalisés", possessive: "vos mugs personnalisés", definite: "les mugs personnalisés", configured: "configurés", printed: "imprimés", delivered: "livrés", available: "disponibles" },
 ];
 
+/**
+ * Requêtes fournies par le client, rattachées à l'univers local où le produit
+ * existe réellement. Une phrase par offre, ajoutée à la fin du 2e paragraphe.
+ */
+export const LOCAL_KEYWORDS: Record<string, string> = {
+  "impression-papier": "Carte de visite, pochette à rabats, affiche commerciale ou notes adhésives repositionnables figurent parmi les supports proposés.",
+  "etiquettes-stickers": "Sticker personnalisé, autocollant ou étiquette en rouleau : chaque référence se configure en ligne.",
+  "stickers": "Le sticker personnalisé se décline du format A7 au format A4.",
+  "textiles-personnalises": "T-shirt personnalisé, sweat personnalisé, polo personnalisé ou veste softshell : le marquage proposé figure sur chaque fiche.",
+  "objets-publicitaires": "Tampon personnalisé, éventail personnalisé, mug ou stylo avec logo font partie des références proposées.",
+  "publicite-interieure-plv": "Photocall personnalisé, roll-up et lettres découpées pour enseigne complètent l'offre.",
+  "panneaux-baches-grand-format": "Panneau alvéolaire en polypropylène, panneau Dibond et bâche publicitaire sont disponibles.",
+  "cartes-de-visite": "La carte de visite personnalisée s'imprime en recto ou recto verso, avec pelliculage brillant ou mat.",
+  "affiches": "Affiche commerciale, affiche événementielle ou affiche électorale : une même fiche, plusieurs formats.",
+};
+
 const pick = <T,>(arr: T[], seed: number, i = 0): T => arr[(seed + i) % arr.length];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const trunc = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1).replace(/[\s,;:–-]+\S*$/, "") + "…");
@@ -191,7 +207,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         "restaurants, hôtels et lieux d'accueil",
       ];
 
-      const intro = [pick(openers, seed), [pl.fact, facts, pick(deliver, seed, 1)].filter(Boolean).join(" ")];
+      const intro = [pick(openers, seed), [pl.fact, facts, pick(deliver, seed, 1), LOCAL_KEYWORDS[o.slug]].filter(Boolean).join(" ")];
       const sections = [
         {
           heading: `Pourquoi commander ${o.possessive} en ligne ${pl.where}`,

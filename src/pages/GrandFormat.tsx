@@ -46,7 +46,7 @@ export default function GrandFormat() {
             { key: "banderoles-calicots", title: "Banderoles & calicots", to: "/products/category/baches-banderoles", desc: "Impression recto ou recto-verso. Idéal pour façades, événements sportifs et culturels." },
             { key: "adhesifs-vinyles", title: "Adhésifs & vinyles", to: "/products/category/films-adhesifs-type", desc: "Sol, vitrine, véhicule, mur. Vinyles polymères longue durée, laminés anti-UV et anti-rayures." },
             { key: "kakemonos-rollups", title: "Kakémonos & roll-ups", to: "/categorie/publicite-interieure/kakemono", desc: "L-banner, X-banner, kakémonos suspendus et structures auto-enroulantes. Transport facile, montage en 30 secondes." },
-            { key: "enseignes-panneaux", title: "Enseignes & panneaux", to: "/products/category/panneaux-baches-vinyles-toiles", desc: "Dibond, PVC expansé, Akilux, plexiglas. Découpe sur mesure, pose possible sur devis." },
+            { key: "enseignes-panneaux", title: "Enseignes & panneaux", to: "/products/category/panneaux-baches-vinyles-toiles", desc: "Dibond, PVC expansé, polypropylène alvéolaire, plexiglas. Découpe sur mesure, pose possible sur devis." },
             { key: "decoration-murale", title: "Décoration murale", to: "/products/category/toiles-textiles-deco-interieure", desc: "Papier peint personnalisé, toiles tendues, panneaux acoustiques imprimés. Pour bureaux et commerces." },
           ].map((item, i) => {
             const visual = catalogVisuals[item.key];
@@ -102,7 +102,7 @@ export default function GrandFormat() {
               "Vinyle adhésif polymère ou monomère",
               "Dibond (aluminium composite)",
               "PVC expansé (Forex) 3 à 10 mm",
-              "Akilux (polypropylène alvéolaire)",
+              "Polypropylène alvéolaire",
               "Plexiglas & polycarbonate",
               "Papier peint intissé 170g",
               "Toile canvas coton ou polyester",
