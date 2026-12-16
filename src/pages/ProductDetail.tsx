@@ -274,6 +274,21 @@ function resolveLocally(
   return { options, copies };
 }
 
+/**
+ * Hidden size (never shown, so no dimension can be typed): when the supplier's
+ * first option is a free format, use instead the fixed format whose slug best
+ * matches the shopper's visible choices (e.g. board A0 + rectangle shape).
+ */
+function hiddenSizeValue(prop: ConfigurableProperty, selection: Record<string, any>): string | undefined {
+  const options = (prop.options || []).filter((o) => !o.nullable && o.slug != null);
+  if (!options.length || !(options[0] as any).customSizes) return realOptionValue(prop);
+  const fixed = options.filter((o) => !(o as any).customSizes);
+  if (!fixed.length) return realOptionValue(prop);
+  const chosen = new Set(Object.values(selection).flatMap((v) => String(v).toLowerCase().split(/[_\-\s]+/)));
+  const score = (o: ProductOption) => String(o.slug).toLowerCase().split(/[_\-\s]+/).filter((t) => chosen.has(t)).length;
+  return String(fixed.reduce((best, o) => (score(o) > score(best) ? o : best), fixed[0]).slug);
+}
+
 /** Size option currently applied (a single-option size is applied automatically). */
 function selectedSizeOption(props: ConfigurableProperty[], selected: Record<string, any>): ProductOption | undefined {
   const sizeProp = props.find((p) => p.slug === "size");
@@ -1020,7 +1035,7 @@ export default function ProductDetail() {
         if (priced !== undefined) { hiddenRequired[prop.slug] = priced; continue; }
         if (!prop.required) continue;
         if (pricedConfigRef.current) continue;
-        const v = realOptionValue(prop);
+        const v = prop.slug === "size" ? hiddenSizeValue(prop, cleanOptions) : realOptionValue(prop);
         if (v !== undefined) hiddenRequired[prop.slug] = v;
       }
 

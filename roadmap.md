@@ -26,4 +26,5 @@
 - [x] 5 pages lentes de l'audit OpenSEO : les 5 adresses fournies mesurées 3 fois avec Googlebot ; TTFB 0,12–0,48 s, aucune lenteur reproduite, aucune correction ni modification du Worker justifiée.
 - [x] Fiche supprimée magnetic-gift-boxes-digital retirée du sitemap produits, exclue durablement et contrôlée par un test ; Worker 4.6.3 inchangé.
 - [x] Formats sur mesure : largeur/hauteur saisies dans les bornes Print.com et transmises en mm ; vérifié en réel sur stickers holographiques et bannière de façade.
-- [ ] Devis de test réel (marqué TEST) envoyé à contact@j2lprint.fr avec un format sur mesure : vérifier enregistrement et e-mails.
+- [x] Devis de test réel DEVIS-EC47C296 envoyé à contact@j2lprint.fr (sticker holographique 30 × 20 cm) : dimensions, quantité et prix enregistrés.
+- [x] Mots-clés fournis : 50 analysés, récapitulatif dans les Fichiers ; fiche supprimée retirée de la mise à jour quotidienne Merchant ; fronton de stop-trottoir tarifé.
