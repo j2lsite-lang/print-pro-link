@@ -27,6 +27,7 @@ import {
   loadProductAttributes, productAttributePhrases, productAttributeBullets,
   type ProductAttributes,
 } from "./product-attributes";
+import { KEYWORD_COPY } from "../../src/seo/content/commercial-titles";
 import { loadProductPrices } from "./product-prices";
 import { toHostedImageUrl } from "../../src/lib/hosted-image";
 import { loadGeo } from "./geo-data";
@@ -450,9 +451,14 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       const label = twinDisplayName(sku, catalogLite.get(sku)?.name || sku);
       const source = productContent[`/products/${sku}`];
       const factualIntro = source?.intro?.[0];
+      // Fiches dotées d'un complément de mots-clés : la carte reprend la même
+      // description que la fiche, pour que liste et fiche disent la même chose.
+      const keywordDescription = KEYWORD_COPY[`/products/${sku}`]?.description;
       return {
         label,
-        description: factualIntro
+        description: keywordDescription
+          ? keywordDescription
+          : factualIntro
           ? truncate(factualIntro, 220)
           : `${label} : consultez les caractéristiques et les options réellement proposées sur sa fiche produit.`,
         icon: "FileText",

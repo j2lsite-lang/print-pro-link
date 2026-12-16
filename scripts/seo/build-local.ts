@@ -50,7 +50,7 @@ export const LOCAL_OFFERS: Offer[] = [
 
 /**
  * Requêtes fournies par le client, rattachées à l'univers local où le produit
- * existe réellement. Une phrase par offre, ajoutée à la fin du 2e paragraphe.
+ * existe réellement. Une phrase par offre, placée avant la phrase de livraison du 2e paragraphe.
  */
 export const LOCAL_KEYWORDS: Record<string, string> = {
   "impression-papier": "Carte de visite, pochette à rabats, affiche commerciale ou notes adhésives repositionnables figurent parmi les supports proposés.",
@@ -72,6 +72,12 @@ function specOf(p: SeoPage): string {
   // "Flyer à imprimer : formats A5, A4…. Tarif sur devis…" -> "formats A5, A4…"
   const m = (p.description || "").match(/:\s*(.+?)\.\s*Prix/);
   return m ? m[1].trim() : "";
+}
+
+/** Description courte d'une fiche dans une liste locale (110 caractères). */
+export function localCardDescription(p: Pick<SeoPage, "description">): string {
+  const spec = specOf(p as SeoPage);
+  return trunc(spec ? cap(spec) : p.description, 110);
 }
 
 interface Place {
@@ -167,7 +173,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         // autres produits réels de la catégorie (évite 9 760 grilles identiques).
         // Tous les produits réels rattachés à la catégorie (fil d'Ariane), à défaut la grille de la catégorie.
         const inCat = Object.values(products).filter((pp) => (pp.breadcrumb || []).some((b) => b.path === o.ref || b.path.startsWith(o.ref + "/")))
-          .map((pp) => ({ label: pp.h1, path: pp.path, icon: "FileText", description: trunc(specOf(pp) ? cap(specOf(pp)) : pp.description, 110) }) as ProductCard);
+          .map((pp) => ({ label: pp.h1, path: pp.path, icon: "FileText", description: localCardDescription(pp) }) as ProductCard);
         const all = inCat.length >= 6 ? inCat : src.productGrid?.cards || [];
         const flagship = new Set(LOCAL_OFFERS.filter((x) => x.kind === "product").map((x) => x.ref));
         const top = all.filter((c) => flagship.has(c.path));
@@ -181,10 +187,10 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         facts = spec ? `Options disponibles pour ${src.h1.toLowerCase()} : ${spec}.` : "";
         const rel = (src.internalLinks || []).find((g) => g.heading === "Produits complémentaires")?.links || [];
         cards = [
-          { label: src.h1, path: o.ref, icon: "FileText", description: trunc(spec ? cap(spec) : src.description, 110) },
+          { label: src.h1, path: o.ref, icon: "FileText", description: localCardDescription(src) },
           ...rel.slice(0, 5).map((l) => {
             const rp = products[l.path];
-            return { label: l.label, path: l.path, icon: "FileText", description: trunc(rp ? (specOf(rp) ? cap(specOf(rp)) : rp.description) : "Produit à configurer en ligne.", 110) };
+            return { label: l.label, path: l.path, icon: "FileText", description: rp ? localCardDescription(rp) : "Produit à configurer en ligne." };
           }),
         ];
         image = src.ogImage || image;
@@ -207,7 +213,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         "restaurants, hôtels et lieux d'accueil",
       ];
 
-      const intro = [pick(openers, seed), [pl.fact, facts, pick(deliver, seed, 1), LOCAL_KEYWORDS[o.slug]].filter(Boolean).join(" ")];
+      const intro = [pick(openers, seed), [pl.fact, facts, LOCAL_KEYWORDS[o.slug], pick(deliver, seed, 1)].filter(Boolean).join(" ")];
       const sections = [
         {
           heading: `Pourquoi commander ${o.possessive} en ligne ${pl.where}`,
