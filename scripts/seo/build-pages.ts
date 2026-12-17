@@ -408,6 +408,9 @@ function kakemonoPage(home: BreadcrumbItemLite, productCards: ProductCard[]): Se
   };
 }
 
+/** Cartes illustrées par sous-rubrique ; le reste est lié en texte. */
+const SUB_GRID_LIMIT = 60;
+
 export async function buildAllPages(productContent: Record<string, SeoPage> = {}): Promise<SeoPage[]> {
   const geo = loadGeo();
   const cats = await rest<{ id: string; slug: string; name: string; parent_id: string | null }>(
@@ -634,6 +637,13 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       const subEntry: SemanticEntry = (famKey && FAMILY_KEYWORDS[famKey]) || entry || CATEGORY_KEYWORDS[slug];
       const subSeed = seedFrom(sub.slug);
       const subSkus = skusByCatId.get(sub.id) || [];
+      // Au-delà des 60 cartes, les fiches dont cette sous-rubrique est le parent
+      // direct (fil d'Ariane) restent liées en texte : aucune fiche ne dépend
+      // d'un produit voisin pour être atteinte depuis sa propre rubrique.
+      const subPath = `/categorie/${slug}/${sub.slug}`;
+      const overflowLinks: LinkItem[] = subSkus.slice(SUB_GRID_LIMIT)
+        .filter((sku) => productContent[`/products/${sku}`]?.breadcrumb.slice(-2)[0]?.path === subPath)
+        .map((sku) => ({ label: twinDisplayName(sku, catalogLite.get(sku)?.name || sku), path: `/products/${sku}` }));
       const subProducts = subSkus.map((sku) => ({
         name: twinDisplayName(sku, catalogLite.get(sku)?.name || sku),
         attrs: attrMapForCategories.get(sku),
@@ -674,7 +684,7 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
         productGrid: (() => {
           // Toutes les fiches de la sous-catégorie (aucune fiche orpheline),
           // et grille affichée dès 1 produit réel rattaché.
-          const cards = realProductCards(subSkus, 60, subSeed);
+          const cards = realProductCards(subSkus, SUB_GRID_LIMIT, subSeed);
           return cards.length >= 1
             ? {
                 heading: `Produits disponibles dans « ${sub.name} »`,
@@ -687,6 +697,7 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
         cta: CATALOG_CTA,
         faq: subFaq,
         internalLinks: [
+          ...(overflowLinks.length ? [{ heading: `Autres produits « ${sub.name} »`, links: overflowLinks }] : []),
           { heading: "Catégorie", links: [{ label: content.name, path: `/categorie/${slug}` }] },
           ...(near.length ? [{ heading: "Sous-catégories proches", links: near }] : []),
           { heading: "Nos services", links: SERVICE_LINKS },

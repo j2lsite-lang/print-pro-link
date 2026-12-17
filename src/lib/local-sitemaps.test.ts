@@ -25,3 +25,20 @@ describe("pages locales", () => {
     expect(links).toContain("/ville/lyon/flyers");
   });
 });
+
+describe("maillage des fiches produits", () => {
+  it("chaque fiche est liée depuis la sous-rubrique indiquée dans son fil d'Ariane", () => {
+    const pages = JSON.parse(readFileSync("src/seo/generated/pages.json", "utf8"));
+    const products = JSON.parse(readFileSync("src/seo/generated/products.json", "utf8"));
+    const missing = Object.entries<{ breadcrumb: { path: string }[] }>(products).filter(([path, p]) => {
+      const parent = pages[p.breadcrumb[p.breadcrumb.length - 2]?.path];
+      if (!parent || parent.path.split("/").length < 4) return false;
+      const linked = [
+        ...(parent.productGrid?.cards || []),
+        ...(parent.internalLinks || []).flatMap((g: { links: { path: string }[] }) => g.links),
+      ].some((l: { path: string }) => l.path === path);
+      return !linked;
+    });
+    expect(missing.map(([path]) => path)).toEqual([]);
+  });
+});
