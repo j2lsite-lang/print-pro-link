@@ -30,3 +30,4 @@
 - [x] Mots-clés fournis : 50 analysés, récapitulatif dans les Fichiers ; fiche supprimée retirée de la mise à jour quotidienne Merchant ; fronton de stop-trottoir tarifé.
 - [x] 100 mots-clés (deux fichiers concurrents) : 15 titres, descriptions, H2, FAQ, accueil et 4 392 pages locales enrichis sur des produits réels ; marques et prestations absentes exclues ; récapitulatif dans les Fichiers ; Worker 4.6.3 inchangé.
 - [x] Fiches trop profondes : les 5 sous-rubriques de plus de 60 produits lient désormais toutes leurs fiches (128 liens ajoutés) ; toutes les fiches à 3 clics maximum de l'accueil, sans nouvelle URL ni lien sur les pages géographiques.
+- [x] Maillage global : toutes les rubriques, thèmes et fiches à 3 clics maximum de l'accueil (liens « Tout le catalogue » et « Idées par thème » ajoutés sur l'accueil, test de profondeur) ; Worker 4.6.3 inchangé.

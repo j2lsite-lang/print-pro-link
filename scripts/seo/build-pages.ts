@@ -1,7 +1,7 @@
 // Assembles the SeoPage[] for prerendering, mixing the editorial content
 // registry with live catalog/location data from the database.
 import { readFileSync, existsSync } from "fs";
-import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_FAQ } from "../../src/seo/content/home";
+import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_BROWSE, HOME_FAQ } from "../../src/seo/content/home";
 import { THEMES_TITLE, THEMES_DESCRIPTION, THEMES_H1, THEMES_INTRO, THEMES_SECTIONS, THEMES_FAQ } from "../../src/seo/content/themes-index";
 import { resolve } from "path";
 import type { SeoPage, LinkItem, ContentSection, ProductCard } from "../../src/seo/types";
@@ -500,6 +500,7 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       { heading: "Nos univers", links: CATEGORY_SLUGS.map((s) => ({ label: CATEGORY_CONTENT[s].name, path: `/categorie/${s}` })) },
       { heading: "Nos services", links: SERVICE_LINKS },
       { heading: "Supports à la une", links: HOME_POPULAR.links },
+      { heading: HOME_BROWSE.heading, links: HOME_BROWSE.links },
     ],
     // Organization JSON-LD lives once in the static index.html shell (sitewide);
     // don't re-emit it here or the homepage would carry a duplicate.

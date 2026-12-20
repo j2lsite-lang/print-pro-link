@@ -42,3 +42,29 @@ describe("maillage des fiches produits", () => {
     expect(missing.map(([path]) => path)).toEqual([]);
   });
 });
+
+describe("profondeur de clic", () => {
+  it("toutes les rubriques, thèmes et fiches sont à 3 clics maximum de l'accueil", () => {
+    const load = (f: string) => JSON.parse(readFileSync(`src/seo/generated/${f}.json`, "utf8"));
+    const all: Record<string, any> = { ...load("pages"), ...load("products"), ...load("themes") };
+    const links = (p: any): string[] => [
+      ...(p.breadcrumb || []).map((b: any) => b.path),
+      ...(p.productGrid?.cards || []).map((c: any) => c.path),
+      ...(p.internalLinks || []).flatMap((g: any) => g.links.filter((l: any) => !l.external).map((l: any) => l.path)),
+    ].map((x) => x.split("#")[0].split("?")[0]);
+    const depth: Record<string, number> = { "/": 0 };
+    const queue = ["/"];
+    while (queue.length) {
+      const current = queue.shift()!;
+      for (const target of links(all[current])) {
+        if (all[target] && depth[target] === undefined) {
+          depth[target] = depth[current] + 1;
+          queue.push(target);
+        }
+      }
+    }
+    const scope = Object.keys(all).filter((k) => /^\/(categorie|products|themes|catalogue)(\/|$)/.test(k));
+    expect(scope.length).toBeGreaterThan(1000);
+    expect(scope.filter((k) => !(depth[k] <= 3))).toEqual([]);
+  });
+});

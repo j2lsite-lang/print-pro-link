@@ -48,6 +48,15 @@ export const HOME_POPULAR = {
   ],
 };
 
+/** Entrées de navigation : rendent le catalogue complet et tous les thèmes accessibles en un clic depuis l'accueil. */
+export const HOME_BROWSE = {
+  heading: "Parcourir le catalogue",
+  links: [
+    { label: "Tout le catalogue", path: "/catalogue" },
+    { label: "Idées par thème", path: "/themes" },
+  ],
+};
+
 export const HOME_FAQ = [
   { q: "J2L Print est-elle une imprimerie en ligne ?", a: "Oui : J2L Print est une imprimerie en ligne. Vous configurez votre impression sur le site, demandez un devis, puis vos fichiers sont vérifiés avant fabrication et livraison en France." },
   { q: "Quels formats de fichiers acceptez-vous ?", a: "Nous acceptons les fichiers PDF, AI, PSD, EPS et images haute résolution (300 dpi min.)." },

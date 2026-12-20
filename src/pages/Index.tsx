@@ -23,7 +23,7 @@ import { VisualCategoryCard } from "@/components/catalog/VisualCategoryCard";
 import { categoryVisuals, catalogVisuals, cdnImage } from "@/seo/data/catalog-visuals";
 import PricingNotice from "@/components/product/PricingNotice";
 import { readQuoteOrigin, originSummary } from "@/lib/quote-origin";
-import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_FAQ } from "@/seo/content/home";
+import { HOME_TITLE, HOME_DESCRIPTION, HOME_PITCH, HOME_SERVICES, HOME_POPULAR, HOME_BROWSE, HOME_FAQ } from "@/seo/content/home";
 
 /* ─── Univers catalogue (visuels produits réels) ─── */
 const heroTiles = [
@@ -520,6 +520,14 @@ export default function Index() {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <span className="font-medium text-foreground">{HOME_BROWSE.heading} :</span>
+              {HOME_BROWSE.links.map((link) => (
+                <Link key={link.path} to={link.path} className="font-medium text-primary underline-offset-4 hover:underline">
+                  {link.label} →
+                </Link>
+              ))}
+            </p>
           </div>
         </div>
       </section>
