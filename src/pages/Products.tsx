@@ -1,3 +1,4 @@
+import { sizedImage } from "@/lib/hosted-image";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search, Loader2, ArrowUpRight } from "lucide-react";
@@ -172,7 +173,7 @@ export default function Products() {
               <div className="aspect-[4/3] overflow-hidden bg-muted/50">
                 {cat.image_url ? (
                   <img
-                    src={cat.image_url}
+                    src={sizedImage(cat.image_url)}
                     alt={cat.name}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     loading="lazy"
@@ -215,7 +216,7 @@ export default function Products() {
                 <div className="aspect-[4/3] overflow-hidden bg-muted/50">
                   {theme.image_url ? (
                     <img
-                      src={theme.image_url}
+                      src={sizedImage(theme.image_url)}
                       alt={theme.name}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                       loading="lazy"
@@ -312,7 +313,7 @@ export default function Products() {
                 >
                   {product.thumbnailUrl && (
                     <div className="aspect-[4/3] mb-3 rounded-lg overflow-hidden bg-muted">
-                      <img src={product.thumbnailUrl} alt={product.name} className="h-full w-full object-contain p-2" loading="lazy" />
+                      <img src={sizedImage(product.thumbnailUrl)} decoding="async" alt={product.name} className="h-full w-full object-contain p-2" loading="lazy" />
                     </div>
                   )}
                   <div className="flex items-start justify-between gap-4">
@@ -374,7 +375,8 @@ function ProductSection({
             <div className="aspect-[4/3] overflow-hidden bg-muted/50">
               {imageUrl ? (
                 <img
-                  src={imageUrl}
+                  src={sizedImage(imageUrl)}
+                  decoding="async"
                   alt={product.name}
                   className="h-full w-full object-contain p-3 transition-transform duration-500 group-hover:scale-110"
                   loading="lazy"

@@ -1,3 +1,4 @@
+import { sizedImage } from "@/lib/hosted-image";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Loader2, ChevronRight } from "lucide-react";
@@ -57,7 +58,7 @@ export default function Themes() {
               <div className="aspect-[4/3] overflow-hidden bg-muted/50">
                 {theme.image_url ? (
                   <img
-                    src={theme.image_url}
+                    src={sizedImage(theme.image_url)}
                     alt={theme.name}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     loading="lazy"

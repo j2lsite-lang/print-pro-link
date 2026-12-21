@@ -1,3 +1,4 @@
+import { sizedImage } from "@/lib/hosted-image";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Search, Loader2, ChevronRight, ArrowUpRight } from "lucide-react";
@@ -176,7 +177,7 @@ export default function ThemeProducts() {
                 {(cmsThumbnails[product.sku] || product.thumbnailUrl) && (
                   <div className="mb-3 aspect-[4/3] overflow-hidden rounded-lg bg-muted">
                     <img
-                      src={cmsThumbnails[product.sku] || product.thumbnailUrl || undefined}
+                      src={sizedImage(cmsThumbnails[product.sku] || product.thumbnailUrl) || undefined} decoding="async"
                       alt={product.name}
                       className="h-full w-full object-contain p-2"
                       loading="lazy"

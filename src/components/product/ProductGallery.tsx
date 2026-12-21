@@ -1,3 +1,4 @@
+import { sizedImage } from "@/lib/hosted-image";
 import { useState, useEffect } from "react";
 import { Package, X, ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,8 +32,10 @@ export default function ProductGallery({ images, productName, fallbackImage }: P
             onClick={() => setZoom(true)}
           >
             <img
-              src={currentImage}
+              src={sizedImage(currentImage, 1000)}
               alt={productName}
+              fetchPriority="high"
+              decoding="async"
               className="max-h-full max-w-full object-contain object-center"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/10 transition-colors">
@@ -57,7 +60,7 @@ export default function ProductGallery({ images, productName, fallbackImage }: P
                   i === selectedIndex ? "border-primary" : "border-border hover:border-primary/40"
                 )}
               >
-                <img src={img} alt="" className="h-full w-full object-contain object-center p-1" />
+                <img src={sizedImage(img)} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain object-center p-1" />
               </button>
             ))}
           </div>

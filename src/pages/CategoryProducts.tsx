@@ -1,3 +1,4 @@
+import { sizedImage } from "@/lib/hosted-image";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Search, Loader2, ChevronRight, ArrowUpRight } from "lucide-react";
@@ -199,7 +200,7 @@ export default function CategoryProducts() {
               <div className="aspect-[4/3] overflow-hidden bg-muted/50">
                 {sub.image_url ? (
                   <img
-                    src={sub.image_url}
+                    src={sizedImage(sub.image_url)}
                     alt={sub.name}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                     loading="lazy"
@@ -259,7 +260,7 @@ export default function CategoryProducts() {
               >
                 {(cmsThumbnails[product.sku] || product.thumbnailUrl) && (
                   <div className="aspect-[4/3] mb-3 rounded-lg overflow-hidden bg-muted">
-                    <img src={cmsThumbnails[product.sku] || product.thumbnailUrl || undefined} alt={product.name} className="h-full w-full object-contain p-2" loading="lazy" />
+                    <img src={sizedImage(cmsThumbnails[product.sku] || product.thumbnailUrl) || undefined} decoding="async" alt={product.name} className="h-full w-full object-contain p-2" loading="lazy" />
                   </div>
                 )}
                 <div className="flex items-start justify-between gap-4">
