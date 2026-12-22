@@ -701,6 +701,9 @@ export default function ProductDetail() {
   // Tracks options the user explicitly changed (so the price resolver keeps
   // their choices and only auto-adjusts hidden/auto properties when needed).
   const customQuantityRef = useRef(false);
+  const [quantityHint, setQuantityHint] = useState("");
+  const quantityHintRef = useRef("");
+  const [quantityBounds, setQuantityBounds] = useState<{ min: number; step: number } | null>(null);
   // Saisie brute (unité affichée) des dimensions d'un format sur mesure.
   const [dimensionInputs, setDimensionInputs] = useState<Record<string, string>>({});
   const touchedKeysRef = useRef<Set<string>>(new Set());
@@ -1110,7 +1113,9 @@ export default function ProductDetail() {
       setPriceResult(null);
       resolvedOptionsRef.current = {};
       const msg = err?.message || "";
-      if (msg.includes("validate") || msg.includes("required") || msg.includes("excluded")) {
+      if (msg === "excluded quantity") {
+        setPriceError(`Quantité non autorisée par le fournisseur. ${quantityHintRef.current}`.trim());
+      } else if (msg.includes("validate") || msg.includes("required") || msg.includes("excluded")) {
         setPriceError("Combinaison non proposée par le fournisseur. Modifiez vos options.");
       } else {
         setPriceError("Tarif sur devis : le prix fournisseur n'est pas disponible pour le moment.");
@@ -1137,9 +1142,20 @@ export default function ProductDetail() {
     setQuantityOptions(picks.map(value => ({ slug: String(value), name: String(value) })));
     // Free entry only when Print.com authorises more quantities than the suggested list.
     setCustomQuantityAllowed(allowed.length > picks.length);
+    // Supplier minimum and step, shown with the free entry and when a quantity is refused.
+    const step = allowed.length > 1 ? allowed[1] - allowed[0] : 0;
+    const regular = step > 0 && allowed.every((value, index) => index === 0 || value - allowed[index - 1] === step);
+    const hint = !allowed.length ? "" : regular
+      ? `Quantités acceptées par le fournisseur : de ${allowed[0]} à ${allowed[allowed.length - 1].toLocaleString("fr-FR")} exemplaires${step > 1 ? `, par paliers de ${step}` : ""}.`
+      : `Minimum fournisseur : ${allowed[0]} exemplaires, par paliers (choisissez une quantité proposée).`;
+    quantityHintRef.current = hint;
+    setQuantityHint(hint);
+    setQuantityBounds(allowed.length ? { min: allowed[0], step: regular ? step : 1 } : null);
     if (!customQuantityRef.current && (!quantity || !allowed.includes(Number(quantity)))) {
       invalidatePrice();
-      setQuantity(picks.length ? String(picks[0]) : "");
+      // Same opening rule as the first display: never an arbitrary single copy.
+      const start = startingQuantity(cp, selection, product.excludes);
+      setQuantity(start != null ? String(start) : "");
     }
   }, [product, selectedOptions, quantity, invalidatePrice]);
 
@@ -1408,8 +1424,9 @@ export default function ProductDetail() {
                 <label htmlFor="custom-copies" className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1">
                   Quantité (exemplaires) <span className="text-destructive">*</span>
                 </label>
-                <Input id="custom-copies" aria-label="Quantité (exemplaires)" type="number" min="1" step="1" value={quantity}
+                <Input id="custom-copies" aria-label="Quantité (exemplaires)" type="number" min={quantityBounds?.min ?? 1} step={quantityBounds?.step ?? 1} value={quantity}
                   onChange={event => { customQuantityRef.current = true; invalidatePrice(); setQuantity(event.target.value); }} />
+                {quantityHint && <p className="text-xs text-muted-foreground">{quantityHint}</p>}
                 <button type="button" className="text-xs text-primary underline"
                   onClick={() => { setCustomQuantityMode(false); customQuantityRef.current = false; invalidatePrice(); setQuantity(""); }}>
                   Choisir dans les quantités proposées

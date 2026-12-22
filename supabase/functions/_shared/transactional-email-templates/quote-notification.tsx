@@ -102,7 +102,7 @@ const Email = ({
                   <div key={idx} style={itemBox}>
                     <Text style={itemTitle}>{it.product_name || 'Produit'}</Text>
                     <Field label="SKU" value={it.sku || '—'} />
-                    <Field label="Quantité" value={String(it.quantity ?? '—')} />
+                    <Field label="Quantité d'impression" value={it.copies ? `${it.copies} exemplaires` : '—'} />
                     <Field label="Configuration complète" value={opts} />
                     <Field
                       label="Fichier joint"

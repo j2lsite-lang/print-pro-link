@@ -1,6 +1,7 @@
 import { Loader2, ShoppingCart, RefreshCw, Palette, Truck, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { copiesLabel, frenchValue } from "@/lib/option-labels";
 import { getResalePrice, DESIGN_FEE_BASE, PRICING_NOTICE } from "@/lib/pricing";
 
 interface OptionItem {
@@ -35,7 +36,7 @@ interface PriceSummaryProps {
 function getOptionLabel(prop: ConfigurableProp, selectedSlug: string): string {
   const match = prop.options.find((o) => String(o.slug) === selectedSlug);
   if (match?.name) return match.name;
-  return selectedSlug;
+  return frenchValue(selectedSlug);
 }
 
 export default function PriceSummary({
@@ -61,7 +62,7 @@ export default function PriceSummary({
   return (
     <div className="rounded-xl border border-border bg-card/90 backdrop-blur-sm p-5 lg:p-6 space-y-5">
       <h3 className="font-display text-lg font-bold text-foreground">Récapitulatif</h3>
-      {copies && <p className="text-sm text-muted-foreground">Quantité : {copies} exemplaires</p>}
+      {copiesLabel(copies) && <p className="text-sm text-muted-foreground">Quantité : {copiesLabel(copies)}</p>}
 
       {/* Options list — one line per option, label left, full value right */}
       {summaryItems.length > 0 && (
