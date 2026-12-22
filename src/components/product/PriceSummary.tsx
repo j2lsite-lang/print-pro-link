@@ -33,7 +33,11 @@ interface PriceSummaryProps {
   copies?: string;
 }
 
+const vatOf = (ht: number) => Math.round((ht * 0.2 + Number.EPSILON) * 100) / 100;
+
 function getOptionLabel(prop: ConfigurableProp, selectedSlug: string): string {
+  // Yes/no choices read "Oui"/"Non" whatever verb the supplier uses ("Rainer", "Optimiser"…).
+  if (selectedSlug === "yes" || selectedSlug === "no") return frenchValue(selectedSlug);
   const match = prop.options.find((o) => String(o.slug) === selectedSlug);
   if (match?.name) return match.name;
   return frenchValue(selectedSlug);
@@ -150,6 +154,10 @@ export default function PriceSummary({
               <p className="text-3xl lg:text-4xl font-bold text-foreground font-display">
                 {(getResalePrice(priceResult) + designFee).toFixed(2).replace(".", ",")} €
               </p>
+              <div className="space-y-1 pt-1 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{vatOf(getResalePrice(priceResult) + designFee).toFixed(2).replace(".", ",")} €</span></div>
+                <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{(getResalePrice(priceResult) + designFee + vatOf(getResalePrice(priceResult) + designFee)).toFixed(2).replace(".", ",")} €</span></div>
+              </div>
               <p className="text-xs text-muted-foreground">Hors livraison · estimation non contractuelle, confirmée sur devis</p>
             </div>
           </div>
@@ -160,7 +168,7 @@ export default function PriceSummary({
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} TVA et montant TTC précisés sur le devis.</p>
+      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} Livraison ajoutée dans le panier de devis selon l’adresse.</p>
 
       <Button
         onClick={onAddToCart}

@@ -35,6 +35,8 @@ describe("real supplier shipping", () => {
     const result = await calculateShipping([line], address, vi.fn().mockRejectedValue(new Error("unavailable")));
     expect(result.shippingHt).toBeNull();
     expect(quoteTotals(56.3, result.shippingHt)).toMatchObject({ shippingHt: null, estimatedTotalHt: null, vatAmount: null, estimatedTotalTtc: null });
+    // Known product prices stay visible: totals of the products alone, delivery excluded.
+    expect(quoteTotals(56.3, result.shippingHt)).toMatchObject({ productsTotalHt: 56.3, productsVat: 11.26, productsTtc: 67.56 });
   });
   it("requires actual destination and avoids a mainland tariff for overseas", async () => {
     const call = vi.fn();

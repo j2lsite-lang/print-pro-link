@@ -26,7 +26,11 @@ export function quoteTotals(productsHt: number, shippingHt: number | null, count
   // Foreign/overseas taxation is confirmed on the quote, never guessed.
   const vatRate = country === "FR" ? 0.2 : null;
   const vat = totalHt == null || vatRate == null ? null : roundMoney(totalHt * vatRate);
-  return { productsTotalHt: roundMoney(productsHt), shippingHt, estimatedTotalHt: totalHt, vatRate, vatAmount: vat, estimatedTotalTtc: totalHt == null || vat == null ? null : roundMoney(totalHt + vat) };
+  // Products alone (delivery excluded): always computable, so a known price is never hidden
+  // behind "à confirmer" just because the delivery charge is not available yet.
+  const productsVat = vatRate == null ? null : roundMoney(productsHt * vatRate);
+  return { productsTotalHt: roundMoney(productsHt), shippingHt, estimatedTotalHt: totalHt, vatRate, vatAmount: vat, estimatedTotalTtc: totalHt == null || vat == null ? null : roundMoney(totalHt + vat),
+    productsVat, productsTtc: productsVat == null ? null : roundMoney(productsHt + productsVat) };
 }
 
 export async function calculateShipping(lines: ShippingLine[], address: ShippingAddress, call: SupplierCall, method?: string) {

@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     if (!backendUrl || !serviceKey) return new Response(JSON.stringify({ error: 'Devis indisponible.' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     const admin = createClient(backendUrl, serviceKey)
-    const { data: quote, error } = await admin.from('quote_requests').select('items,products_total_ht,supplier_shipping_ht,shipping_status,estimated_total_ht,vat_amount,estimated_total_ttc').eq('reference', payload.reference).eq('email', payload.email || '').maybeSingle()
+    const { data: quote, error } = await admin.from('quote_requests').select('items,vat_rate,products_total_ht,supplier_shipping_ht,shipping_status,estimated_total_ht,vat_amount,estimated_total_ttc').eq('reference', payload.reference).eq('email', payload.email || '').maybeSingle()
     if (error || !quote) return new Response(JSON.stringify({ error: 'Devis non enregistré.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     payload.items = (quote.items || []).map((item: any) => ({
       productName: item.product_name, sku: item.sku,
@@ -57,6 +57,7 @@ Deno.serve(async (req) => {
     payload.shippingHt = quote.shipping_status === 'calculated' ? quote.supplier_shipping_ht : null
     payload.estimatedTotalHt = quote.estimated_total_ht
     payload.vatAmount = quote.vat_amount
+    payload.vatRate = quote.vat_rate
     payload.estimatedTotalTtc = quote.estimated_total_ttc
   }
 

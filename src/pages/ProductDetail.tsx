@@ -675,6 +675,10 @@ export default function ProductDetail() {
   const { sku } = useParams<{ sku: string }>();
   const { addItem, updateItem, items: cartItems } = useCart();
   const location = useLocation();
+  // Basket line being edited ("Modifier"), read once when the sheet opens.
+  const editedLineRef = useRef<{ configuration?: Record<string, unknown>; copies: number } | null>(null);
+  const editedId = (location.state as { replaceCartItem?: string } | null)?.replaceCartItem;
+  editedLineRef.current = (editedId && cartItems.find((i) => i.id === editedId && i.sku === sku)) || null;
   const [addedOpen, setAddedOpen] = useState(false);
   const [addedReplaced, setAddedReplaced] = useState(false);
 
@@ -747,7 +751,9 @@ export default function ProductDetail() {
       const prop = props.find(p => p.slug === key);
       if (!prop || hidden.has(key)) continue;
       const name = prop.options?.find(o => String(o.slug) === String(value))?.name;
-      options[translatePropertyTitle(key, prop.title)] = name || frenchValue(value);
+      // Yes/no choices read "Oui"/"Non" whatever verb the supplier uses ("Rainer", "Optimiser"…).
+      const yesNo = String(value) === "yes" || String(value) === "no";
+      options[translatePropertyTitle(key, prop.title)] = yesNo ? frenchValue(value) : name || frenchValue(value);
     }
     return options;
   };
@@ -804,20 +810,35 @@ export default function ProductDetail() {
         return fetch(`/price-configs/${encodeURIComponent(sku)}.json`)
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null)
-          .then((cfg: { options?: Record<string, string>; copies?: number } | null) => {
+          .then((reference: { options?: Record<string, string>; copies?: number } | null) => {
+            // "Modifier" from the quote basket reopens the line's own selection and
+            // quantity, never the sheet's starting configuration.
+            const editing = editedLineRef.current;
+            const lineOptions = editing?.configuration && Object.fromEntries(Object.entries(editing.configuration)
+              .filter(([k]) => k !== "copies" && k !== "width" && k !== "height").map(([k, v]) => [k, String(v)]));
+            // Custom sizes keep the sheet's own entry fields: such a line is re-entered by the shopper.
+            const lineValid = !!lineOptions && editing!.configuration!.width == null && editing!.configuration!.height == null && Object.entries(lineOptions).every(([k, v]) =>
+              allProps.find((p) => p.slug === k)?.options?.some((o) => String(o.slug) === v));
+            const cfg = lineValid ? { options: lineOptions!, copies: editing!.copies } : reference;
             const seeded = { ...defaults };
             const valid = cfg?.options && Object.entries(cfg.options).every(([k, v]) =>
               allProps.find((p) => p.slug === k)?.options?.some((o) => String(o.slug) === String(v)));
             // Opening quantity: the reference one only when Print.com both authorises
             // and proposes it, otherwise the smallest quantity Print.com proposes.
-            const start = valid ? startingQuantity(allProps.find((p) => p.slug === "copies"),
-              supplierSelection(data, cfg!.options!), data.excludes, typeof cfg?.copies === "number" ? cfg.copies : null) : null;
+            const lineCopies = lineValid && supplierQuantities(allProps.find((p) => p.slug === "copies"),
+              supplierSelection(data, cfg!.options!), data.excludes).includes(editing!.copies) ? editing!.copies : null;
+            const start = lineCopies ?? (valid ? startingQuantity(allProps.find((p) => p.slug === "copies"),
+              supplierSelection(data, cfg!.options!), data.excludes, typeof cfg?.copies === "number" ? cfg.copies : null) : null);
             if (valid && start != null && !isSupplierExcluded({ ...cfg!.options, copies: start }, data.excludes)) {
               for (const prop of allProps) delete seeded[prop.slug];
               pricedConfigRef.current = cfg!.options!;
               // Only visible properties become the shopper's selection.
               for (const [k, v] of Object.entries(cfg!.options!)) if (!hiddenSlugs.has(k)) seeded[k] = v;
               setQuantity(String(start));
+              if (lineCopies != null) {
+                // The basket quantity is kept even when it is not in the suggested list.
+                customQuantityRef.current = true;
+              }
             }
             setSelectedOptions(seeded);
           });

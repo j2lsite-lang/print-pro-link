@@ -59,6 +59,29 @@ export interface QuotePayload {
   vatAmount?: number | null
   estimatedTotalTtc?: number | null
   estimatedTotalHt?: number | null
+  /** VAT rate recorded with the quote (0.2 in mainland France, null when confirmed on the quote). */
+  vatRate?: number | null
+}
+
+/** Total lines: with delivery when it was calculated, otherwise the products alone, marked "hors livraison". */
+function totalLines(p: QuotePayload): Array<[string, string]> {
+  if (p.productsTotalHt == null) return []
+  const lines: Array<[string, string]> = [['Sous-total produits', fmtMoney(p.productsTotalHt)]]
+  lines.push(['Livraison', p.shippingHt == null ? 'Livraison calculée sur devis' : fmtMoney(p.shippingHt)])
+  if (p.estimatedTotalHt != null) {
+    lines.push(['Total estimatif HT', fmtMoney(p.estimatedTotalHt)])
+    lines.push(['TVA', p.vatAmount == null ? 'À confirmer sur devis' : `${euros(p.vatAmount)} €`])
+    lines.push(['Total estimatif TTC', p.estimatedTotalTtc == null ? 'À confirmer sur devis' : `${euros(p.estimatedTotalTtc)} € TTC`])
+    return lines
+  }
+  const rate = p.vatRate === undefined ? 0.2 : p.vatRate
+  const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+  lines.push(['Total estimatif HT (hors livraison)', fmtMoney(p.productsTotalHt)])
+  if (rate == null) { lines.push(['TVA', 'À confirmer sur devis']); return lines }
+  const vat = round(p.productsTotalHt * rate)
+  lines.push([`TVA (${Math.round(rate * 100)} %)`, `${euros(vat)} €`])
+  lines.push(['Total estimatif TTC (hors livraison)', `${euros(round(p.productsTotalHt + vat))} € TTC`])
+  return lines
 }
 
 const euros = (n: number) => n.toFixed(2).replace('.', ',')
@@ -190,15 +213,7 @@ export function buildNotificationHtml(p: QuotePayload, signed: Record<string, st
       )
   const productBlock = block(isCallback ? 'Sujet du rappel' : items.length > 1 ? `Produits demandés (${items.length})` : 'Produit demandé', productInner)
 
-  const totalsBlock =
-    p.productsTotalHt != null
-      ? block(
-          'Estimation',
-          row('Sous-total produits', fmtMoney(p.productsTotalHt) ? esc(fmtMoney(p.productsTotalHt)) : '') +
-            row('Livraison', esc(p.shippingHt == null ? 'Livraison calculée sur devis' : fmtMoney(p.shippingHt))) +
-            row('Total estimatif HT', esc(fmtMoney(p.estimatedTotalHt) || 'À confirmer sur devis')) + row('TVA', esc(p.vatAmount == null ? 'À confirmer sur devis' : `${euros(p.vatAmount)} €`)) + row('Total estimatif TTC', esc(p.estimatedTotalTtc == null ? 'À confirmer sur devis' : `${euros(p.estimatedTotalTtc)} € TTC`)),
-        )
-      : ''
+  const totalsBlock = block('Estimation', totalLines(p).map(([k, v]) => row(k, k.startsWith('Total') ? `<strong>${esc(v)}</strong>` : esc(v))).join(''))
 
   const messageBlock = has(p.message)
     ? block(
@@ -306,12 +321,7 @@ export function buildNotificationText(p: QuotePayload, signed: Record<string, st
     else if (has(p.subject)) out.push(`Objet : ${p.subject}`)
     if (publicUrl(p.pageUrl)) out.push(`Page : ${publicUrl(p.pageUrl)}`)
   }
-  if (p.productsTotalHt != null) {
-    out.push('', 'ESTIMATION')
-    if (p.productsTotalHt != null) out.push(`Sous-total produits : ${fmtMoney(p.productsTotalHt)}`)
-    out.push(`Livraison : ${fmtMoney(p.shippingHt) || 'Livraison calculée sur devis'}`)
-    out.push(`Total estimatif HT : ${fmtMoney(p.estimatedTotalHt) || 'À confirmer sur devis'}`, `TVA : ${p.vatAmount == null ? 'À confirmer sur devis' : euros(p.vatAmount) + ' €'}`, `Total estimatif TTC : ${p.estimatedTotalTtc == null ? 'À confirmer sur devis' : euros(p.estimatedTotalTtc) + ' € TTC'}`)
-  }
+  if (p.productsTotalHt != null) out.push('', 'ESTIMATION', ...totalLines(p).map(([k, v]) => `${k} : ${v}`))
   if (has(p.message)) out.push('', 'MESSAGE DU CLIENT', String(p.message))
   return out.map((l) => l.replace(/[ \t]+$/g, '')).join('\n')
 }
@@ -336,18 +346,11 @@ function clientItem(it: QuoteItem) {
 
 export function buildConfirmationHtml(p: QuotePayload, firstName: string) {
   const items = normalizeItems(p)
-  const subtotal = fmtMoney(p.productsTotalHt)
-  const shipping = fmtMoney(p.shippingHt) || (p.productsTotalHt != null ? 'Livraison calculée sur devis' : '')
-  const total = fmtMoney(p.estimatedTotalHt)
   const hasFile = items.some((i) => has(i.fileName) || has(i.fileUrl))
 
   const recapInner =
     (items.length ? items.map(clientItem).join('') : clientRow('Produit', has(p.product) ? String(p.product) : '')) +
-    clientRow('Sous-total produits', subtotal) +
-    clientRow('Livraison', shipping) +
-    clientTotalRow('Total estimatif HT', total || (p.productsTotalHt != null ? 'À confirmer sur devis' : '')) +
-    clientRow('TVA', p.vatAmount == null ? (p.productsTotalHt != null ? 'À confirmer sur devis' : '') : `${euros(p.vatAmount)} €`) +
-    clientTotalRow('Total estimatif TTC', p.estimatedTotalTtc == null ? (p.productsTotalHt != null ? 'À confirmer sur devis' : '') : `${euros(p.estimatedTotalTtc)} € TTC`) +
+    totalLines(p).map(([k, v]) => clientRow(k, v, k.startsWith('Total'))).join('') +
     (hasFile ? clientRow('Fichier transmis', 'Oui') : '')
   const recapBlock = recapInner
     ? `<tr><td style="padding:0 16px 20px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${DARK};border-radius:6px;border-left:4px solid ${YELLOW};"><tr><td style="padding:12px 16px 4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:bold;letter-spacing:1px;color:${YELLOW};text-transform:uppercase;">Récapitulatif</td></tr><tr><td style="padding:6px 16px 14px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${recapInner}</table></td></tr></table></td></tr>`
@@ -387,18 +390,13 @@ export function confirmationText(p: QuotePayload, firstName: string) {
   const out: string[] = []
   out.push(has(firstName) ? `Bonjour ${firstName},` : 'Bonjour,')
   out.push('', 'Merci pour votre demande. Elle a bien été enregistrée par notre équipe.')
-  const subtotal = fmtMoney(p.productsTotalHt)
-  const shipping = fmtMoney(p.shippingHt) || (p.productsTotalHt != null ? 'Livraison calculée sur devis' : '')
-  const total = fmtMoney(p.estimatedTotalHt)
   const recap: string[] = []
   if (!items.length && has(p.product)) recap.push(`* Produit : ${p.product}`)
   for (const it of items) {
     recap.push(`* ${it.productName || 'Produit'}${quantityLabel(it) ? ` — ${quantityLabel(it)}` : ''}${fmtMoney(it.lineTotalHt) ? ` — ${fmtMoney(it.lineTotalHt)}` : ''}`)
     for (const [k, v] of readableOptions(it.options)) recap.push(`    ${k} : ${v}`)
   }
-  if (has(subtotal)) recap.push(`* Sous-total produits : ${subtotal}`)
-  if (has(shipping)) recap.push(`* Livraison : ${shipping}`)
-  if (p.productsTotalHt != null) recap.push(`* Total estimatif HT : ${total || 'À confirmer sur devis'}`, `* TVA : ${p.vatAmount == null ? 'À confirmer sur devis' : euros(p.vatAmount) + ' €'}`, `* Total estimatif TTC : ${p.estimatedTotalTtc == null ? 'À confirmer sur devis' : euros(p.estimatedTotalTtc) + ' € TTC'}`)
+  for (const [k2, v] of totalLines(p)) recap.push(`* ${k2} : ${v}`)
   if (hasFile) recap.push('* Fichier transmis : Oui')
   if (recap.length) out.push('', 'Récapitulatif :', ...recap)
   out.push(

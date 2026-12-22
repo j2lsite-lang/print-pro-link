@@ -56,6 +56,18 @@ describe('origine des demandes de devis', () => {
     expect(client).toContain('Tarif estimatif : 31,50 € HT');
     expect(client).not.toMatch(/sheet_size|indigo/);
   });
+  it('affiche les totaux HT, TVA et TTC hors livraison quand le transport reste sur devis', () => {
+    const payload = { type: 'devis' as const, items: [{ sku: 'flyers', productName: 'Flyer', copies: 10, lineTotalHt: 29.1 }], productsTotalHt: 47.1, shippingHt: null, estimatedTotalHt: null, vatAmount: null, estimatedTotalTtc: null, vatRate: 0.2 };
+    for (const out of [buildNotificationHtml(payload, {}), buildConfirmationHtml(payload, 'Léa')]) {
+      expect(out).toContain('Total estimatif HT (hors livraison)');
+      expect(out).toContain('9,42 €');
+      expect(out).toContain('56,52 € TTC');
+      expect(out).toContain('Livraison calculée sur devis');
+    }
+    const withShipping = buildNotificationHtml({ ...payload, shippingHt: 9.14, estimatedTotalHt: 56.24, vatAmount: 11.25, estimatedTotalTtc: 67.49 }, {});
+    expect(withShipping).toContain('67,49 € TTC');
+    expect(withShipping).not.toContain('hors livraison');
+  });
   it("n'écrit jamais une adresse locale ou de prévisualisation dans un e-mail", () => {
     expect(publicUrl('http://localhost:8080/products/flyers?__lovable_token=x&a=1')).toBe('https://j2lprint.fr/products/flyers?a=1');
     const html = buildNotificationHtml({ type: 'callback', name: 'Test', phone: '0600000000', pageUrl: 'http://localhost:8080/cart' }, {});
