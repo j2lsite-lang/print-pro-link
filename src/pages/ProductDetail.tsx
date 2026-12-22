@@ -1589,7 +1589,7 @@ export default function ProductDetail() {
             ) : priceError ? (
               <p className="text-sm text-destructive">Erreur prix</p>
             ) : priceResult ? (
-              <div><p className="text-xs text-muted-foreground">Estimation HT · hors livraison</p><p className="text-xl font-bold text-foreground font-display">
+              <div><p className="text-xs text-muted-foreground">Prix HT · hors livraison</p><p className="text-xl font-bold text-foreground font-display">
                 {(getResalePrice(priceResult) + (includeDesignFee ? DESIGN_FEE_BASE : 0)).toFixed(2).replace(".", ",")} € HT
               </p></div>
             ) : (

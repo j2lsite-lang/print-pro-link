@@ -110,7 +110,7 @@ export default function Cart() {
             <ShippingFields address={deliveryAddress} onChange={setDeliveryAddress} method={shippingMethod} onMethod={setShippingMethod} choices={shipping.choices} loading={shipping.loading} />
           </section>
           <div className="mt-5 border-t border-border pt-4">
-            <QuoteTotals productsHt={total} shippingHt={shipping.shippingHt} fullyPriced={fullyPriced} country={deliveryAddress.country} postalCode={deliveryAddress.postalCode} />
+            <QuoteTotals productsHt={total} shippingHt={shipping.shippingHt} fullyPriced={fullyPriced} country={deliveryAddress.country} postalCode={deliveryAddress.postalCode} loading={shipping.loading} />
           </div>
           <Button asChild className="mt-6 w-full" size="lg">
             <Link to="/checkout">

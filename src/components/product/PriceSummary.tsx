@@ -130,7 +130,7 @@ export default function PriceSummary({
               </div>
               {priceResult?.deliveryDays && (
                 <p className="text-xs text-muted-foreground">
-                  Délai estimé : {priceResult.deliveryDays} jours ouvrés
+                  Délai : {priceResult.deliveryDays} jours ouvrés
                 </p>
               )}
               {includeDesignFee && (
@@ -141,25 +141,28 @@ export default function PriceSummary({
                   <span className="text-foreground font-medium">{DESIGN_FEE_BASE.toFixed(2)} €</span>
                 </div>
               )}
-
-              {/* Shipping */}
-              <p className="text-xs text-muted-foreground flex items-start gap-1">
-                <Truck className="h-3 w-3 shrink-0" /> {shippingLoading ? "Calcul de la livraison…" : shippingOptions.length ? `Livraison estimée France dès ${shippingOptions[0].cost.toFixed(2).replace(".", ",")} € HT · recalculée selon le panier et l’adresse.` : "Livraison calculée sur devis"}
-              </p>
             </div>
 
-            {/* Total */}
-            <div className="border-t border-border pt-3 space-y-1">
-              <p className="text-xs text-muted-foreground">Prix HT estimé pour cette configuration</p>
-              <p className="text-3xl lg:text-4xl font-bold text-foreground font-display">
-                {(getResalePrice(priceResult) + designFee).toFixed(2).replace(".", ",")} €
-              </p>
-              <div className="space-y-1 pt-1 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{vatOf(getResalePrice(priceResult) + designFee).toFixed(2).replace(".", ",")} €</span></div>
-                <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{(getResalePrice(priceResult) + designFee + vatOf(getResalePrice(priceResult) + designFee)).toFixed(2).replace(".", ",")} €</span></div>
-              </div>
-              <p className="text-xs text-muted-foreground">Hors livraison · estimation non contractuelle, confirmée sur devis</p>
-            </div>
+            {/* Totals: same figures as the quote basket for this configuration delivered in France */}
+            {(() => {
+              const productsHt = getResalePrice(priceResult) + designFee;
+              const shippingHt = shippingOptions.length ? shippingOptions[0].cost : null;
+              const totalHt = productsHt + (shippingHt ?? 0);
+              const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+              return (
+                <div className="border-t border-border pt-3 space-y-1">
+                  <p className="text-xs text-muted-foreground">Prix HT pour cette configuration</p>
+                  <p className="text-3xl lg:text-4xl font-bold text-foreground font-display">{eur(productsHt)}</p>
+                  <div className="space-y-1 pt-1 text-sm">
+                    <div className="flex justify-between"><span className="text-muted-foreground flex items-center gap-1"><Truck className="h-3 w-3 shrink-0" /> Livraison HT (France)</span><span className="text-foreground" data-testid="price-shipping">{shippingLoading ? "Calcul…" : shippingHt != null ? eur(shippingHt) : "Calculée dans le panier"}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Total HT</span><span className="text-foreground" data-testid="price-total-ht">{shippingLoading ? "Calcul…" : eur(totalHt)}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{shippingLoading ? "Calcul…" : eur(vatOf(totalHt))}</span></div>
+                    <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{shippingLoading ? "Calcul…" : eur(totalHt + vatOf(totalHt))}</span></div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Livraison recalculée dans le panier selon l’adresse et les produits.</p>
+                </div>
+              );
+            })()}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground py-2">

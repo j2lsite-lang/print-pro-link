@@ -48,6 +48,6 @@ export function originSummary(origin: QuoteOrigin | null): string {
     `Fiche produit : ${productUrlFor(origin.sku, origin.productUrl)}`,
     origin.copies != null ? `Quantité d'impression : ${copiesLabel(origin.copies) || origin.copies}` : '',
     ...readableOptions(origin.options).map(([k, v]) => `${k} : ${v}`),
-    typeof origin.priceHt === 'number' ? `Estimation relevée sur la fiche : ${origin.priceHt.toFixed(2).replace('.', ',')} € HT` : '',
+    typeof origin.priceHt === 'number' ? `Tarif relevé sur la fiche : ${origin.priceHt.toFixed(2).replace('.', ',')} € HT` : '',
   ].filter(Boolean).join('\n');
 }

@@ -23,13 +23,18 @@ describe("real supplier shipping", () => {
     expect(result.shippingHt).toBe(13.29);
     expect(call).toHaveBeenCalledWith("POST", "/shipping/shipping-possibilities", { address, item: { sku: "bureau-calendar", options: { copies: 1, size: "a5_landscape_tipi" } } });
   });
-  it("does not invent or sum fees for a multi-product cart without a confirmed grouping", async () => {
-    const call = vi.fn();
-    expect((await calculateShipping([line, { ...line, sku: "flyers" }], address, call)).shippingHt).toBeNull();
-    expect(call).not.toHaveBeenCalled();
+  it("prices every line of a multi-product cart with its real supplier transport, summed", async () => {
+    const call = vi.fn().mockResolvedValue({ ok: true, data: response });
+    const one = (await calculateShipping([line], address, call)).shippingHt!;
+    const two = await calculateShipping([line, { ...line, sku: "flyers" }], address, call);
+    expect(two.status).toBe("calculated");
+    expect(two.shippingHt).toBe(Math.round(one * 2 * 100) / 100);
+    expect(call).toHaveBeenCalledTimes(3);
   });
-  it("does not silently convert repeated lots into a different print run", async () => {
-    expect((await calculateShipping([{ ...line, quantity: 2 }], address, vi.fn())).shippingHt).toBeNull();
+  it("counts the transport of each repeated lot and never a flat rate", async () => {
+    const call = vi.fn().mockResolvedValue({ ok: true, data: response });
+    const one = (await calculateShipping([line], address, call)).shippingHt!;
+    expect((await calculateShipping([{ ...line, quantity: 2 }], address, call)).shippingHt).toBe(Math.round(one * 2 * 100) / 100);
   });
   it("returns unknown transport and complete totals on provider failure, never 11.90 or zero", async () => {
     const result = await calculateShipping([line], address, vi.fn().mockRejectedValue(new Error("unavailable")));
@@ -38,14 +43,19 @@ describe("real supplier shipping", () => {
     // Known product prices stay visible: totals of the products alone, delivery excluded.
     expect(quoteTotals(56.3, result.shippingHt)).toMatchObject({ productsTotalHt: 56.3, productsVat: 11.26, productsTtc: 67.56 });
   });
-  it("requires actual destination and avoids a mainland tariff for overseas", async () => {
-    const call = vi.fn();
-    expect((await calculateShipping([line], { country: "FR" }, call)).shippingHt).toBeNull();
+  it("prices the destination country before the address is known and avoids a mainland tariff for overseas", async () => {
+    const call = vi.fn().mockResolvedValue({ ok: true, data: response });
+    expect((await calculateShipping([line], { country: "FR" }, call)).shippingHt).toBeGreaterThan(0);
+    expect(call.mock.calls[0][2].address).toEqual({ country: "FR" });
+    call.mockClear();
     expect((await calculateShipping([line], { ...address, postalCode: "97100" }, call)).shippingHt).toBeNull();
     expect(call).not.toHaveBeenCalled();
   });
   it("invalid transport mode and invalid cost never produce a invented amount", async () => {
-    expect((await calculateShipping([line], address, vi.fn().mockResolvedValue({ ok: true, data: response }), "FAKE")).shippingHt).toBeNull();
+    // An unknown mode falls back to the cheapest real supplier service, never to an invented amount.
+    const cheapest = (await calculateShipping([line], address, vi.fn().mockResolvedValue({ ok: true, data: response }))).shippingHt;
+    expect((await calculateShipping([line], address, vi.fn().mockResolvedValue({ ok: true, data: response }), "FAKE")).shippingHt).toBe(cheapest);
+    expect((await calculateShipping([line], address, vi.fn().mockResolvedValue({ ok: true, data: { results: [] } }))).shippingHt).toBeNull();
     expect(shippingChoices({ results: [{ possibilities: [{ method: "UPS", price: { cost: -1 } }, { method: "UPS", price: { cost: "9.14" } }] }] })).toEqual([]);
   });
   it("does not guess foreign VAT", () => {

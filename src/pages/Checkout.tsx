@@ -261,7 +261,7 @@ export default function Checkout() {
         <ShippingFields address={deliveryAddress} onChange={setDeliveryAddress} method={shippingMethod} onMethod={setShippingMethod} choices={shipping.choices} loading={shipping.loading} />
       </section>
       <div className="mt-10 rounded-xl border border-border bg-card p-6">
-        <div className="mb-4"><QuoteTotals productsHt={productsTotalHt} shippingHt={shipping.shippingHt} fullyPriced={fullyPriced} country={deliveryAddress.country} postalCode={deliveryAddress.postalCode} /></div>
+        <div className="mb-4"><QuoteTotals productsHt={productsTotalHt} shippingHt={shipping.shippingHt} fullyPriced={fullyPriced} country={deliveryAddress.country} postalCode={deliveryAddress.postalCode} loading={shipping.loading} /></div>
         <Button size="lg" className="w-full" onClick={handleSubmitQuote} disabled={submitting || shipping.loading}>
           {submitting ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

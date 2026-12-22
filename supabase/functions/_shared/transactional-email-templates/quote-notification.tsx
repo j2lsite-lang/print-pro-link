@@ -125,13 +125,13 @@ const Email = ({
             </Row>
             <Row style={totalRow}>
               <Column><Text style={label}>Livraison HT</Text></Column>
-              <Column align="right"><Text style={value}>{shippingHt == null ? 'Livraison calculée sur devis' : fmt(shippingHt)}</Text></Column>
+              <Column align="right"><Text style={value}>{shippingHt == null ? 'Non disponible pour cette destination' : fmt(shippingHt)}</Text></Column>
             </Row>
-            <Field label="TVA" value={vatAmount == null ? 'À confirmer sur devis' : fmt(vatAmount)} />
-            <Field label="Total estimatif TTC" value={estimatedTotalTtc == null ? 'À confirmer sur devis' : fmt(estimatedTotalTtc)} />
+            <Field label="TVA" value={vatAmount == null ? 'Selon le pays de livraison' : fmt(vatAmount)} />
+            <Field label="Total TTC" value={estimatedTotalTtc == null ? '—' : fmt(estimatedTotalTtc)} />
             <Hr style={hr} />
             <Row style={totalRow}>
-              <Column><Text style={totalLabel}>Total estimatif HT</Text></Column>
+              <Column><Text style={totalLabel}>Total HT</Text></Column>
               <Column align="right"><Text style={totalValue}>{fmt(estimatedTotalHt)}</Text></Column>
             </Row>
           </Section>

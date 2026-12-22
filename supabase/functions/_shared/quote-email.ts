@@ -63,24 +63,19 @@ export interface QuotePayload {
   vatRate?: number | null
 }
 
-/** Total lines: with delivery when it was calculated, otherwise the products alone, marked "hors livraison". */
+/** Total lines: every amount in figures; without a supplier transport amount the products alone are totalled. */
 function totalLines(p: QuotePayload): Array<[string, string]> {
   if (p.productsTotalHt == null) return []
   const lines: Array<[string, string]> = [['Sous-total produits', fmtMoney(p.productsTotalHt)]]
-  lines.push(['Livraison', p.shippingHt == null ? 'Livraison calculée sur devis' : fmtMoney(p.shippingHt)])
-  if (p.estimatedTotalHt != null) {
-    lines.push(['Total estimatif HT', fmtMoney(p.estimatedTotalHt)])
-    lines.push(['TVA', p.vatAmount == null ? 'À confirmer sur devis' : `${euros(p.vatAmount)} €`])
-    lines.push(['Total estimatif TTC', p.estimatedTotalTtc == null ? 'À confirmer sur devis' : `${euros(p.estimatedTotalTtc)} € TTC`])
-    return lines
-  }
   const rate = p.vatRate === undefined ? 0.2 : p.vatRate
   const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
-  lines.push(['Total estimatif HT (hors livraison)', fmtMoney(p.productsTotalHt)])
-  if (rate == null) { lines.push(['TVA', 'À confirmer sur devis']); return lines }
-  const vat = round(p.productsTotalHt * rate)
-  lines.push([`TVA (${Math.round(rate * 100)} %)`, `${euros(vat)} €`])
-  lines.push(['Total estimatif TTC (hors livraison)', `${euros(round(p.productsTotalHt + vat))} € TTC`])
+  lines.push(['Livraison', p.shippingHt == null ? 'Non disponible pour cette destination' : fmtMoney(p.shippingHt)])
+  const totalHt = p.estimatedTotalHt ?? round(p.productsTotalHt + (p.shippingHt ?? 0))
+  lines.push(['Total HT', fmtMoney(totalHt)])
+  const vat = p.vatAmount ?? (rate == null ? null : round(totalHt * rate))
+  if (vat == null) { lines.push(['TVA', 'Selon le pays de livraison']); return lines }
+  lines.push([rate == null ? 'TVA' : `TVA (${Math.round(rate * 100)} %)`, `${euros(vat)} €`])
+  lines.push(['Total TTC', `${euros(p.estimatedTotalTtc ?? round(totalHt + vat))} € TTC`])
   return lines
 }
 
@@ -96,7 +91,7 @@ function quantityLabel(it: QuoteItem) {
   return has(it.quantity) && !has(it.sku) ? String(it.quantity) : ''
 }
 const linePrice = (it: QuoteItem) =>
-  fmtMoney(it.lineTotalHt) || (fmtMoney(it.priceHt) ? `${fmtMoney(it.priceHt)} (estimation relevée sur la fiche)` : '')
+  fmtMoney(it.lineTotalHt) || (fmtMoney(it.priceHt) ? `${fmtMoney(it.priceHt)} (tarif relevé sur la fiche)` : '')
 
 const FONT = 'font-family:Arial,Helvetica,sans-serif;'
 const WRAP = 'word-break:break-word;overflow-wrap:anywhere;'
@@ -152,7 +147,7 @@ function itemsHtml(items: QuoteItem[], signed: Record<string, string>) {
         row("Quantité d'impression", quantityLabel(it) ? `<strong>${esc(quantityLabel(it))}</strong>` : '') +
         row('Caractéristiques sélectionnées', optionRows) +
         row('Format / dimensions', has(it.dimensions) ? esc(it.dimensions) : '') +
-        row('Tarif estimatif', linePrice(it) ? `<strong>${esc(linePrice(it))}</strong>` : '') +
+        row('Tarif HT', linePrice(it) ? `<strong>${esc(linePrice(it))}</strong>` : '') +
         row('Référence', has(it.sku) ? esc(it.sku) : '') +
         row('Fiche produit', url ? `<a href="${esc(url)}" style="color:${DARK};">${esc(url)}</a>` : '') +
         row('Fichier joint', file)
@@ -213,7 +208,7 @@ export function buildNotificationHtml(p: QuotePayload, signed: Record<string, st
       )
   const productBlock = block(isCallback ? 'Sujet du rappel' : items.length > 1 ? `Produits demandés (${items.length})` : 'Produit demandé', productInner)
 
-  const totalsBlock = block('Estimation', totalLines(p).map(([k, v]) => row(k, k.startsWith('Total') ? `<strong>${esc(v)}</strong>` : esc(v))).join(''))
+  const totalsBlock = block('Chiffrage', totalLines(p).map(([k, v]) => row(k, k.startsWith('Total') ? `<strong>${esc(v)}</strong>` : esc(v))).join(''))
 
   const messageBlock = has(p.message)
     ? block(
@@ -306,7 +301,7 @@ export function buildNotificationText(p: QuotePayload, signed: Record<string, st
       if (quantityLabel(it)) out.push(`  Quantite d'impression : ${quantityLabel(it)}`)
       for (const [k, v] of readableOptions(it.options)) out.push(`  ${k} : ${v}`)
       if (has(it.dimensions)) out.push(`  Format : ${it.dimensions}`)
-      if (linePrice(it)) out.push(`  Tarif estimatif : ${linePrice(it)}`)
+      if (linePrice(it)) out.push(`  Tarif : ${linePrice(it)}`)
       if (has(it.sku)) out.push(`  Reference : ${it.sku}`)
       const url = productUrlFor(it.sku, it.productUrl)
       if (url) out.push(`  Fiche : ${url}`)
@@ -321,7 +316,7 @@ export function buildNotificationText(p: QuotePayload, signed: Record<string, st
     else if (has(p.subject)) out.push(`Objet : ${p.subject}`)
     if (publicUrl(p.pageUrl)) out.push(`Page : ${publicUrl(p.pageUrl)}`)
   }
-  if (p.productsTotalHt != null) out.push('', 'ESTIMATION', ...totalLines(p).map(([k, v]) => `${k} : ${v}`))
+  if (p.productsTotalHt != null) out.push('', 'CHIFFRAGE', ...totalLines(p).map(([k, v]) => `${k} : ${v}`))
   if (has(p.message)) out.push('', 'MESSAGE DU CLIENT', String(p.message))
   return out.map((l) => l.replace(/[ \t]+$/g, '')).join('\n')
 }
@@ -338,7 +333,7 @@ function clientItem(it: QuoteItem) {
   const lines = [
     quantityLabel(it) ? `Quantité : ${quantityLabel(it)}` : '',
     ...readableOptions(it.options).map(([k, v]) => `${k} : ${v}`),
-    fmtMoney(it.lineTotalHt) ? `Tarif estimatif : ${fmtMoney(it.lineTotalHt)}` : '',
+    fmtMoney(it.lineTotalHt) ? `Tarif : ${fmtMoney(it.lineTotalHt)}` : '',
   ].filter(Boolean)
   if (!has(it.productName) && !lines.length) return ''
   return `<tr><td style="padding:0 0 12px;${FONT}font-size:13px;line-height:1.5;color:#dddddd;${WRAP}"><span style="display:block;font-size:15px;font-weight:bold;color:#ffffff;">${esc(it.productName || 'Produit')}</span>${lines.map(esc).join('<br />')}</td></tr>`

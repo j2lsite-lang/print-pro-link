@@ -3,7 +3,8 @@ export type ShippingChoice = { method: string; carrier: string; cost: number; de
 export type ShippingLine = { sku: string; quantity: number; copies: number; configuration: Record<string, unknown> };
 export type ShippingAddress = { country: string; postalCode?: string; city?: string; street?: string; houseNumber?: string };
 export type SupplierCall = (method: string, path: string, body?: unknown) => Promise<{ ok: boolean; data: any }>;
-export const SHIPPING_ON_QUOTE = "Livraison calculée sur devis";
+// Shown only when the supplier returns no transport amount at all (e.g. overseas destinations).
+export const SHIPPING_ON_QUOTE = "Non disponible pour cette destination";
 export const roundMoney = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
 export function shippingChoices(data: any): ShippingChoice[] {
@@ -35,22 +36,31 @@ export function quoteTotals(productsHt: number, shippingHt: number | null, count
 
 export async function calculateShipping(lines: ShippingLine[], address: ShippingAddress, call: SupplierCall, method?: string) {
   const unavailable = { status: "on_quote" as const, shippingHt: null, choices: [] as ShippingChoice[], selectedMethod: null as string | null };
-  // No country-only amount advertised as an address-confirmed cart total.
-  if (!address.country || !address.postalCode || !address.city || !lines.length) return unavailable;
-  if (address.country === "FR" && /^(97|98)/.test(address.postalCode)) return unavailable;
+  if (!address.country || !lines.length) return unavailable;
+  if (address.country === "FR" && /^(97|98)/.test(address.postalCode || "")) return unavailable;
+  // Without a complete address the supplier prices the destination country, as on the product sheet.
+  const destination = address.postalCode && address.city ? address : { country: address.country };
   try {
-    // Repeated lots are not converted to a different print configuration.
-    // Without a verified combined-shipment quote they must be quoted manually.
-    if (lines.length !== 1 || lines[0].quantity !== 1) return unavailable;
-    const line = lines[0];
-    const { urgency: _urgency, ...options } = line.configuration;
-    const response = await call("POST", "/shipping/shipping-possibilities", {
-      address, item: { sku: line.sku, options: { ...options, copies: line.copies } },
-    });
-    if (!response.ok) return unavailable;
-    const choices = shippingChoices(response.data);
-    const selected = method ? choices.find(c => c.method === method) : choices[0];
-    if (!selected) return { ...unavailable, choices };
-    return { status: "calculated" as const, shippingHt: selected.cost, choices, selectedMethod: selected.method };
+    // The supplier prices and ships each configured item on its own: every line gets
+    // its real transport amount (repeated lots counted once each), never a flat rate.
+    const perLine: { quantity: number; choices: ShippingChoice[] }[] = [];
+    for (const line of lines) {
+      const { urgency: _urgency, ...options } = line.configuration;
+      const response = await call("POST", "/shipping/shipping-possibilities", {
+        address: destination, item: { sku: line.sku, options: { ...options, copies: line.copies } },
+      });
+      if (!response.ok) return unavailable;
+      const choices = shippingChoices(response.data);
+      if (!choices.length) return unavailable;
+      perLine.push({ quantity: line.quantity, choices });
+    }
+    // Services every line can use, with their summed real amounts.
+    const common = perLine[0].choices.filter(c => perLine.every(l => l.choices.some(o => o.method === c.method))).map(c => ({
+      ...c, cost: roundMoney(perLine.reduce((sum, l) => sum + l.choices.find(o => o.method === c.method)!.cost * l.quantity, 0)),
+    })).sort((a, b) => a.cost - b.cost);
+    const selected = (method ? common.find(c => c.method === method) : undefined) ?? common[0];
+    if (selected) return { status: "calculated" as const, shippingHt: selected.cost, choices: common, selectedMethod: selected.method };
+    // No shared service: each line travels with its own cheapest one.
+    return { status: "calculated" as const, shippingHt: roundMoney(perLine.reduce((sum, l) => sum + l.choices[0].cost * l.quantity, 0)), choices: [] as ShippingChoice[], selectedMethod: null as string | null };
   } catch { return unavailable; }
 }

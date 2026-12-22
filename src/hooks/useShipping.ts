@@ -5,7 +5,8 @@ import type { ShippingAddress, ShippingChoice } from "@/lib/shipping";
 export function useShipping(items: CartItem[], address: ShippingAddress, method: string) {
   const [result, setResult] = useState<{ key: string; shippingHt: number | null; choices: ShippingChoice[]; selectedMethod: string | null }>();
   const key = JSON.stringify({ items: items.map(i => ({ sku: i.sku, quantity: i.quantity, copies: i.copies, configuration: i.configuration })), address, method });
-  const ready = items.length > 0 && !!address.postalCode && !!address.city;
+  // Country alone is enough for a real supplier amount; a complete address refines it.
+  const ready = items.length > 0 && !!address.country;
   useEffect(() => {
     let current = true;
     if (!ready) return;
