@@ -71,21 +71,33 @@ export function suggestedQuantities(property: QuantityProperty | undefined, sele
 }
 
 /**
- * Quantity a product sheet opens on: the preferred one only when Print.com both
- * authorises and proposes it, otherwise the smallest quantity Print.com proposes
- * (never an arbitrary single copy), otherwise the supplier minimum.
+ * Print.com's own quantity selector for the chosen printing method: its explicit
+ * options and the summary of that method's range set, restricted to authorised
+ * quantities. Its wider summary list is used only when that selector is empty.
  */
-export function startingQuantity(property: QuantityProperty | undefined, selection: Record<string, unknown>, excludes: SupplierExclusions = [], preferred?: number | null): number | null {
-  const allowed = supplierQuantities(property, selection, excludes);
-  if (!allowed.length) return null;
-  // Print.com's own selector for the printing method (explicit options and range
-  // summaries) comes first; its wider summary list is used only when that is empty.
+export function proposedQuantities(property: QuantityProperty | undefined, selection: Record<string, unknown>, excludes: SupplierExclusions = []): number[] {
+  if (!property) return [];
+  const allowed = new Set(supplierQuantities(property, selection, excludes));
   const method = String(selection.printingmethod ?? "");
   const selector = [
-    ...(property?.options ?? []).filter(o => !o.type || o.type === method).map(o => Number(o.slug)),
-    ...(property?.rangeSets ?? []).filter(s => !s.printingmethod || s.printingmethod === method).flatMap(s => s.summary ?? []),
-  ].filter(v => allowed.includes(v)).sort((a, b) => a - b);
-  const suggested = selector.length ? selector : suggestedQuantities(property, selection, excludes);
-  if (preferred != null && allowed.includes(preferred) && (!suggested.length || suggested.includes(preferred))) return preferred;
-  return suggested[0] ?? allowed[0];
+    ...(property.options ?? []).filter(o => !o.type || o.type === method).map(o => Number(o.slug)),
+    ...(property.rangeSets ?? []).filter(s => !s.printingmethod || s.printingmethod === method).flatMap(s => s.summary ?? []),
+  ].filter(v => allowed.has(v));
+  const wide = suggestedQuantities(property, selection, excludes);
+  if (!selector.length) return wide;
+  // Other quantities Print.com lists stay on offer above the selector's first one;
+  // lower authorised quantities are entered freely and priced by the supplier.
+  const first = Math.min(...selector);
+  return [...new Set([...selector, ...wide.filter(v => v > first)])].sort((a, b) => a - b);
+}
+
+/**
+ * Quantity a product sheet opens on: always the first quantity Print.com proposes
+ * for the configuration, otherwise the supplier minimum. No other source (stored
+ * reference, feed, single copy) can override it.
+ */
+export function startingQuantity(property: QuantityProperty | undefined, selection: Record<string, unknown>, excludes: SupplierExclusions = []): number | null {
+  const allowed = supplierQuantities(property, selection, excludes);
+  if (!allowed.length) return null;
+  return proposedQuantities(property, selection, excludes)[0] ?? allowed[0];
 }

@@ -15,7 +15,7 @@ import { shippingChoices } from "@/lib/shipping";
 import { supabase } from "@/integrations/supabase/client";
 import { getResalePrice, getSupplierPrice, hasSupplierPrice, DESIGN_FEE_BASE } from "@/lib/pricing";
 import PricingNotice from "@/components/product/PricingNotice";
-import { supplierQuantities, supplierSelection, nextSuggestedQuantity, isSupplierExcluded, suggestedQuantities, startingQuantity } from "@/lib/supplier-quantities";
+import { supplierQuantities, supplierSelection, nextSuggestedQuantity, isSupplierExcluded, proposedQuantities, startingQuantity } from "@/lib/supplier-quantities";
 import { frenchValue } from "@/lib/option-labels";
 import { translatePropertyTitle } from "@/lib/slug-translations";
 import { openCallback } from "@/lib/callback";
@@ -805,8 +805,8 @@ export default function ProductDetail() {
           }
         }
         const defaults = buildValidDefaults(allProps, data.excludes, hiddenSlugs);
-        // Start from the exact configuration priced for the catalogue/Merchant
-        // feed when it is still valid for the live product definition.
+        // Start from the supplier's default options as Print.com resolved them
+        // (stored per product), only while the live product definition still offers them.
         return fetch(`/price-configs/${encodeURIComponent(sku)}.json`)
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null)
@@ -823,12 +823,12 @@ export default function ProductDetail() {
             const seeded = { ...defaults };
             const valid = cfg?.options && Object.entries(cfg.options).every(([k, v]) =>
               allProps.find((p) => p.slug === k)?.options?.some((o) => String(o.slug) === String(v)));
-            // Opening quantity: the reference one only when Print.com both authorises
-            // and proposes it, otherwise the smallest quantity Print.com proposes.
+            // Opening quantity: always the first quantity Print.com proposes for these
+            // options; the stored configuration never dictates it.
             const lineCopies = lineValid && supplierQuantities(allProps.find((p) => p.slug === "copies"),
               supplierSelection(data, cfg!.options!), data.excludes).includes(editing!.copies) ? editing!.copies : null;
             const start = lineCopies ?? (valid ? startingQuantity(allProps.find((p) => p.slug === "copies"),
-              supplierSelection(data, cfg!.options!), data.excludes, typeof cfg?.copies === "number" ? cfg.copies : null) : null);
+              supplierSelection(data, cfg!.options!), data.excludes) : null);
             if (valid && start != null && !isSupplierExcluded({ ...cfg!.options, copies: start }, data.excludes)) {
               for (const prop of allProps) delete seeded[prop.slug];
               pricedConfigRef.current = cfg!.options!;
@@ -1154,7 +1154,7 @@ export default function ProductDetail() {
     const selection = supplierSelection(product, { ...selectedOptions, printingmethod: method });
     const allowed = supplierQuantities(props.find(p => p.slug === "copies"), selection, product.excludes);
     const cp = props.find(p => p.slug === "copies");
-    const picks = suggestedQuantities(cp, selection, product.excludes);
+    const picks = proposedQuantities(cp, selection, product.excludes);
     if (!picks.length && allowed.length) picks.push(allowed[0]);
     if (quantity && allowed.includes(Number(quantity)) && !picks.includes(Number(quantity))) {
       picks.push(Number(quantity));
