@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { readQuoteOrigin, saveQuoteOrigin, productUrlFor, originSummary } from './quote-origin';
-import { buildNotificationHtml, buildNotificationText } from '../../supabase/functions/_shared/quote-email';
+import { readQuoteOrigin, saveQuoteOrigin, productUrlFor, originSummary, publicUrl } from './quote-origin';
+import { buildNotificationHtml, buildNotificationText, buildConfirmationHtml } from '../../supabase/functions/_shared/quote-email';
 
 const origin = {
   sku: 'garden-signs', productName: 'Panneaux de jardin',
@@ -16,7 +16,8 @@ describe('origine des demandes de devis', () => {
     window.history.replaceState({}, '', '/#devis');
     expect(readQuoteOrigin()).toEqual(origin);
     expect(originSummary(readQuoteOrigin())).toContain('Fiche produit : https://j2lprint.fr/products/garden-signs');
-    expect(originSummary(readQuoteOrigin())).toContain('Exemplaires : 50');
+    expect(originSummary(readQuoteOrigin())).toContain("Quantité d'impression : 50 exemplaires");
+    expect(originSummary(readQuoteOrigin())).not.toContain('{');
   });
   it('rend le vrai lien produit cliquable dans le contenu envoyé par e-mail', () => {
     const payload = { type: 'devis' as const, pageUrl: origin.productUrl, items: [origin] };
@@ -25,10 +26,12 @@ describe('origine des demandes de devis', () => {
     expect(html).toContain('href="https://j2lprint.fr/products/garden-signs"');
     expect(html).not.toContain('/#devis');
     expect(text).toContain('Fiche : https://j2lprint.fr/products/garden-signs');
-    expect(text).toContain('SKU : garden-signs');
-    expect(text).toContain('Exemplaires : 50');
+    expect(text).toContain('Reference : garden-signs');
+    expect(text).toContain("Quantite d'impression : 50 exemplaires");
+    expect(html).toContain('50 exemplaires');
     for (const value of Object.values(origin.options)) expect(text).toContain(value);
-    expect(text).toContain(JSON.stringify(origin.configuration));
+    // La configuration technique du fournisseur n'apparaît jamais dans un e-mail.
+    for (const out of [html, text]) { expect(out).not.toContain('600x400'); expect(out).not.toContain('"copies"'); }
   });
   it('garde un lien distinct pour chaque produit du panier', () => {
     const html = buildNotificationHtml({ items: [origin, { sku: 'flyers', productName: 'Flyers', copies: 100 }] }, {});
@@ -39,6 +42,28 @@ describe('origine des demandes de devis', () => {
     expect(productUrlFor('garden-signs', 'https://j2lprint.fr/#devis')).toBe(origin.productUrl);
     expect(productUrlFor('garden-signs', 'https://example.com/products/garden-signs')).toBe(origin.productUrl);
     expect(productUrlFor(undefined, 'javascript:alert(1)')).toBe('');
+  });
+  it('traduit ou retire les options techniques et affiche le tarif enregistré', () => {
+    const item = { sku: 'businesscards', productName: 'Carte de visite', quantity: 1, copies: 250, lineTotalHt: 31.5,
+      options: { Format: '85 x 55 mm', 'Coins arrondis': 'yes', sheet_size: 'indigo_320w_460h', plano_delivery: 'yes', Exemplaires: '250' } };
+    const html = buildNotificationHtml({ type: 'devis', items: [item] }, {});
+    expect(html).toContain('Coins arrondis : <strong>Oui</strong>');
+    expect(html).toContain('250 exemplaires');
+    expect(html).toContain('31,50 € HT');
+    expect(html).not.toMatch(/sheet_size|indigo|plano_delivery/);
+    const client = buildConfirmationHtml({ type: 'devis', items: [item], productsTotalHt: 31.5 }, 'Léa');
+    expect(client).toContain('Quantité : 250 exemplaires');
+    expect(client).toContain('Tarif estimatif : 31,50 € HT');
+    expect(client).not.toMatch(/sheet_size|indigo/);
+  });
+  it("n'écrit jamais une adresse locale ou de prévisualisation dans un e-mail", () => {
+    expect(publicUrl('http://localhost:8080/products/flyers?__lovable_token=x&a=1')).toBe('https://j2lprint.fr/products/flyers?a=1');
+    const html = buildNotificationHtml({ type: 'callback', name: 'Test', phone: '0600000000', pageUrl: 'http://localhost:8080/cart' }, {});
+    expect(html).toContain('https://j2lprint.fr/cart');
+    expect(html).not.toContain('localhost');
+    expect(html).toContain('NOUVELLE DEMANDE DE RAPPEL');
+    // Mise en page mobile : aucune largeur fixe ni colonne de libellés.
+    expect(html).not.toMatch(/[^-]width:640px|width:150px/);
   });
   it('ne fabrique pas de produit pour un formulaire général sans origine', () => {
     expect(readQuoteOrigin()).toBeNull();

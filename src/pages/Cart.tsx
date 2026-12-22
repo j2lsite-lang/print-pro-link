@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Trash2, ShoppingBag, ArrowRight, Truck, Pencil } from "lucide-react";
 import { cartEditPath } from "@/lib/cart-edit";
+import { readableOptions, copiesLabel } from "@/lib/option-labels";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { useShipping } from "@/hooks/useShipping";
@@ -35,9 +36,7 @@ export default function Cart() {
           {items.map((item) => {
             const price = item.unitPrice ? item.unitPrice * item.quantity : null;
             // Filter out internal/technical options
-            const displayOptions = Object.entries(item.options).filter(
-              ([k]) => !["article_number", "copies"].includes(k)
-            );
+            const displayOptions = readableOptions(item.options);
 
             return (
               <div key={item.id} className="rounded-xl border border-border bg-card p-5 shadow-card">
@@ -50,7 +49,7 @@ export default function Cart() {
                       <div>
                         <h3 className="font-display font-semibold text-card-foreground">{item.productName}</h3>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          Réf: {item.sku} · {item.copies} exemplaire{item.copies > 1 ? "s" : ""}
+                          Réf : {item.sku} · <span className="font-semibold text-foreground">{copiesLabel(item.copies)}</span>
                         </p>
                       </div>
                       <div className="text-right shrink-0">
@@ -66,19 +65,14 @@ export default function Cart() {
 
                     {displayOptions.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {displayOptions.slice(0, 8).map(([k, v]) => {
-                          const label = typeof v === "object" && v !== null
-                            ? (v as any).name || (v as any).slug || JSON.stringify(v)
-                            : String(v);
-                          return (
-                            <span
-                              key={k}
-                              className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
-                            >
-                              <span className="font-medium text-foreground">{k}:</span> {label}
-                            </span>
-                          );
-                        })}
+                        {displayOptions.map(([k, label]) => (
+                          <span
+                            key={k}
+                            className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground"
+                          >
+                            <span className="font-medium text-foreground">{k} :</span> {label}
+                          </span>
+                        ))}
                       </div>
                     )}
                   </div>

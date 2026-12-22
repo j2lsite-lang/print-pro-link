@@ -41,3 +41,32 @@ describe("nextSuggestedQuantity", () => {
     expect(nextSuggestedQuantity(prop, { printingmethod: "digital" }, [], 100)).toBeNull();
   });
 });
+
+import { startingQuantity, suggestedQuantities } from "./supplier-quantities";
+describe("startingQuantity", () => {
+  // Real Print.com rule for business cards (digital): any quantity from 1, proposed from 10.
+  const cards = { slug: "copies", options: [{ slug: 25, type: "digital" }, { slug: 50, type: "digital" }], optionsInSummary: [10, 50, 100],
+    rangeSets: [{ printingmethod: "digital", summary: [10, 50, 100, 250], options: [{ min: 1, max: 1000, steps: 1 }] },
+      { printingmethod: "offset", summary: [250, 500], options: [{ min: 250, max: 500, steps: 250 }] }] };
+  it("never opens on a single copy the supplier does not propose", () => {
+    expect(suggestedQuantities(cards, { printingmethod: "digital" })).toEqual([10, 25, 50, 100, 250]);
+    expect(startingQuantity(cards, { printingmethod: "digital" }, [], 1)).toBe(10);
+    expect(startingQuantity(cards, { printingmethod: "digital" }, [], 50)).toBe(50);
+  });
+  it("respects the supplier minimum and steps of the printing method", () => {
+    expect(startingQuantity(cards, { printingmethod: "offset" }, [], 1)).toBe(250);
+    expect(startingQuantity(cards, { printingmethod: "offset" }, [], 300)).toBe(250);
+    // Scented candles: minimum 16 by steps of 8, the stored 12 is refused.
+    const candles = { slug: "copies", rangeSets: [{ summary: [16, 32, 64], options: [{ min: 16, max: 512, steps: 8 }] }] };
+    expect(startingQuantity(candles, {}, [], 12)).toBe(16);
+  });
+  it("keeps one copy when the supplier itself proposes it, and returns nothing without supplier data", () => {
+    const board = { slug: "copies", optionsInSummary: [1, 2, 3], rangeSets: [{ summary: [1, 2, 3], options: [{ min: 1, max: 1000, steps: 1 }] }] };
+    expect(startingQuantity(board, {}, [], 1)).toBe(1);
+    // Flyers: 1 appears only in the wide summary list, the selector starts at 10.
+    const flyers = { slug: "copies", options: [{ slug: 10, type: "digital" }, { slug: 50, type: "digital" }], optionsInSummary: [1, 10, 50],
+      rangeSets: [{ printingmethod: "digital", summary: [10, 50, 100], options: [{ min: 1, max: 40000, steps: 1 }] }] };
+    expect(startingQuantity(flyers, { printingmethod: "digital" }, [], 1)).toBe(10);
+    expect(startingQuantity(undefined, {}, [], 1)).toBeNull();
+  });
+});

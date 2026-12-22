@@ -15,7 +15,10 @@ import { shippingChoices } from "@/lib/shipping";
 import { supabase } from "@/integrations/supabase/client";
 import { getResalePrice, getSupplierPrice, hasSupplierPrice, DESIGN_FEE_BASE } from "@/lib/pricing";
 import PricingNotice from "@/components/product/PricingNotice";
-import { supplierQuantities, supplierSelection, nextSuggestedQuantity, isSupplierExcluded } from "@/lib/supplier-quantities";
+import { supplierQuantities, supplierSelection, nextSuggestedQuantity, isSupplierExcluded, suggestedQuantities, startingQuantity } from "@/lib/supplier-quantities";
+import { frenchValue } from "@/lib/option-labels";
+import { translatePropertyTitle } from "@/lib/slug-translations";
+import { openCallback } from "@/lib/callback";
 import { useCart } from "@/hooks/useCart";
 import OptionSelector from "@/components/product/OptionSelector";
 import PriceSummary from "@/components/product/PriceSummary";
@@ -729,18 +732,29 @@ export default function ProductDetail() {
     trackedProductRef.current = sku;
     trackViewItem({ item_id: sku, item_name: productName });
   }, [sku, product, productName]);
+  /** Selected characteristics in French, without the supplier's hidden technical identifiers. */
+  const describeSelection = (configuration: Record<string, unknown>): Record<string, string> => {
+    const props = product?.properties || product?.configurableProperties || [];
+    const hidden = new Set<string>((product?.propertyGroups || [])
+      .filter((group) => group.columnWidth?.reseller === "hidden").flatMap((group) => group.properties));
+    const options: Record<string, string> = {};
+    for (const [key, value] of Object.entries(configuration)) {
+      if (key === "copies" || key === "summary_image" || key === "article_number") continue;
+      if (key === "width" || key === "height") { options[`${DIMENSION_LABELS[key]} (mm)`] = String(value); continue; }
+      const prop = props.find(p => p.slug === key);
+      if (!prop || hidden.has(key)) continue;
+      const name = prop.options?.find(o => String(o.slug) === String(value))?.name;
+      options[translatePropertyTitle(key, prop.title)] = name || frenchValue(value);
+    }
+    return options;
+  };
   useEffect(() => {
     if (!sku || !product) return;
-    const props = product.properties || product.configurableProperties || [];
     const configuration = { ...resolvedOptionsRef.current, ...selectedOptions, ...(quantity ? { copies: quantity } : {}) };
-    const options: Record<string, unknown> = {};
-    for (const [key, value] of Object.entries(configuration)) {
-      const prop = props.find(p => p.slug === key);
-      const label = key === "width" || key === "height" ? `${DIMENSION_LABELS[key]} (mm)` : prop?.title || key;
-      options[label] = prop?.options?.find(o => o.slug === String(value))?.name || value;
-    }
-    saveQuoteOrigin({ sku, productName, productUrl: productUrlFor(sku, `https://j2lprint.fr${window.location.pathname}${window.location.search}`), quantity: 1, copies: quantity || undefined, options, configuration });
-  }, [sku, product, productName, selectedOptions, quantity, priceResult]);
+    const options = describeSelection(configuration);
+    const priceHt = hasSupplierPrice(priceResult) ? getResalePrice(priceResult) + (includeDesignFee ? DESIGN_FEE_BASE : 0) : undefined;
+    saveQuoteOrigin({ sku, productName, productUrl: productUrlFor(sku, `https://j2lprint.fr${window.location.pathname}${window.location.search}`), quantity: 1, copies: quantity || undefined, options, configuration, priceHt });
+  }, [sku, product, productName, selectedOptions, quantity, priceResult, includeDesignFee]);
   // Sur une page prérendue, conserver exactement le titre et la description
   // transmis à Google au lieu de les remplacer après chargement.
   const prerendered = initialHead && initialHead.path === window.location.pathname && initialHead.title ? initialHead : null;
@@ -791,14 +805,16 @@ export default function ProductDetail() {
             const seeded = { ...defaults };
             const valid = cfg?.options && Object.entries(cfg.options).every(([k, v]) =>
               allProps.find((p) => p.slug === k)?.options?.some((o) => String(o.slug) === String(v)));
-            const copiesOk = valid && typeof cfg?.copies === "number" && supplierQuantities(
-              allProps.find((p) => p.slug === "copies"), supplierSelection(data, cfg!.options!), data.excludes).includes(cfg!.copies!);
-            if (valid && copiesOk && !isSupplierExcluded({ ...cfg!.options, copies: cfg!.copies }, data.excludes)) {
+            // Opening quantity: the reference one only when Print.com both authorises
+            // and proposes it, otherwise the smallest quantity Print.com proposes.
+            const start = valid ? startingQuantity(allProps.find((p) => p.slug === "copies"),
+              supplierSelection(data, cfg!.options!), data.excludes, typeof cfg?.copies === "number" ? cfg.copies : null) : null;
+            if (valid && start != null && !isSupplierExcluded({ ...cfg!.options, copies: start }, data.excludes)) {
               for (const prop of allProps) delete seeded[prop.slug];
               pricedConfigRef.current = cfg!.options!;
               // Only visible properties become the shopper's selection.
               for (const [k, v] of Object.entries(cfg!.options!)) if (!hiddenSlugs.has(k)) seeded[k] = v;
-              setQuantity(String(cfg!.copies));
+              setQuantity(String(start));
             }
             setSelectedOptions(seeded);
           });
@@ -1112,10 +1128,7 @@ export default function ProductDetail() {
     const selection = supplierSelection(product, { ...selectedOptions, printingmethod: method });
     const allowed = supplierQuantities(props.find(p => p.slug === "copies"), selection, product.excludes);
     const cp = props.find(p => p.slug === "copies");
-    const suggestions = [...(cp?.options ?? []).map(o => Number(o.slug)), ...(cp?.rangeSets ?? [])
-      .filter(set => !set.printingmethod || set.printingmethod === method).flatMap(set => set.summary ?? []),
-      ...(cp?.optionsInSummary ?? [])];
-    const picks = [...new Set(suggestions)].filter(value => allowed.includes(value)).sort((a,b) => a-b);
+    const picks = suggestedQuantities(cp, selection, product.excludes);
     if (!picks.length && allowed.length) picks.push(allowed[0]);
     if (quantity && allowed.includes(Number(quantity)) && !picks.includes(Number(quantity))) {
       picks.push(Number(quantity));
@@ -1234,20 +1247,7 @@ export default function ProductDetail() {
     const props = product.properties || product.configurableProperties || [];
     if (!supplierQuantities(props.find(p => p.slug === "copies"), supplierSelection(product, resolvedOptionsRef.current), product.excludes).includes(copies)) return;
 
-    // Build human-readable options for display in cart
-    const readableOptions: Record<string, string> = {};
-    for (const [key, value] of Object.entries(resolvedOptionsRef.current)) {
-      const prop = configurableProps.find((p) => p.slug === key);
-      if (prop) {
-        const opt = prop.options.find((o) => o.slug === value);
-        readableOptions[prop.title] = opt?.name || value;
-      } else if (key === "width" || key === "height") {
-        readableOptions[`${DIMENSION_LABELS[key]} (mm)`] = String(value);
-      } else {
-        readableOptions[key] = String(value);
-      }
-    }
-    readableOptions["Exemplaires"] = String(copies);
+    const readableOptions = describeSelection(resolvedOptionsRef.current);
 
     const line = {
       sku,
@@ -1327,6 +1327,7 @@ export default function ProductDetail() {
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link to="/#devis" className="pill font-semibold text-sm">Demander un devis</Link>
+          <button type="button" className="pill text-sm font-semibold" onClick={() => openCallback(productName)}>Être rappelé</button>
           <button type="button" className="pill text-sm" onClick={() => window.location.reload()}>
             Réessayer
           </button>
@@ -1513,6 +1514,7 @@ export default function ProductDetail() {
               priceLoading={priceLoading}
               priceError={priceError}
               onAddToCart={handleAddToCart}
+              onCallback={() => openCallback(productName)}
               onRetryPrice={fetchPrice}
               disabled={priceLoading || !hasSupplierPrice(priceResult)}
               selectedOptions={selectedOptions}

@@ -1,3 +1,4 @@
+import { openCallback } from "@/lib/callback";
 import { Link } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -63,28 +64,17 @@ const faqItems = HOME_FAQ;
 /* ─── Component ─── */
 export default function Index() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [callbackOpen, setCallbackOpen] = useState(false);
-  const [callbackSent, setCallbackSent] = useState(false);
   const [devisLoading, setDevisLoading] = useState(false);
-  const [callbackLoading, setCallbackLoading] = useState(false);
   const { toast } = useToast();
   const devisFormRef = useRef<HTMLFormElement>(null);
-  const callbackFormRef = useRef<HTMLFormElement>(null);
   // Verrous d'envoi en cours (anti double soumission / double e-mail).
   const devisSendingRef = useRef(false);
-  const callbackSendingRef = useRef(false);
 
   useSEO({
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     canonical: "https://j2lprint.fr/",
   });
-
-  useEffect(() => {
-    const handler = () => setCallbackOpen(true);
-    window.addEventListener('open-callback', handler);
-    return () => window.removeEventListener('open-callback', handler);
-  }, []);
 
   const handleDevisSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,65 +152,6 @@ export default function Index() {
       form.reset();
     }
   };
-
-  const handleCallbackSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (callbackSendingRef.current) return;
-    callbackSendingRef.current = true;
-    setCallbackLoading(true);
-    const form = callbackFormRef.current;
-    if (!form) { callbackSendingRef.current = false; setCallbackLoading(false); return; }
-    const formData = new FormData(form);
-    const name = formData.get("cb_name") as string;
-    const phone = formData.get("cb_phone") as string;
-    const timeSlot = (formData.get("cb_slot") as string) || null;
-    const subject = (formData.get("cb_subject") as string) || null;
-    const message = (formData.get("cb_message") as string) || null;
-    const storedCb = readQuoteOrigin();
-    const origin = !subject?.trim() || subject.trim() === storedCb?.productName.trim() ? storedCb : null;
-    const { supabase } = await import("@/integrations/supabase/client");
-    const { error } = await supabase.from("callback_requests").insert({
-      name,
-      phone,
-      time_slot: timeSlot,
-      subject: subject || origin?.productName || null,
-      message: [message, originSummary(origin)].filter(Boolean).join("\n\n") || null,
-    });
-    if (!error) {
-      try {
-        await supabase.functions.invoke("send-quote-smtp", {
-          body: {
-            type: "callback",
-            name,
-            firstName: name ? name.split(" ")[0] : "",
-            phone,
-            timeSlot,
-            subject,
-            product: subject,
-            message,
-            pageUrl: origin?.productUrl || window.location.href,
-            productUrl: origin?.productUrl,
-            items: origin ? [origin] : undefined,
-          },
-        });
-      } catch (mailErr) {
-        console.error("Notification rappel non envoyée:", mailErr);
-      }
-    }
-    callbackSendingRef.current = false;
-    setCallbackLoading(false);
-    if (error) {
-      toast({ title: "Erreur", description: "Impossible d'envoyer la demande. Veuillez réessayer.", variant: "destructive" });
-    } else {
-      trackGenerateLead("rappel_telephonique");
-      setCallbackSent(true);
-      setTimeout(() => {
-        setCallbackOpen(false);
-        setCallbackSent(false);
-      }, 2500);
-    }
-  };
-
 
   return (
     <>
@@ -606,8 +537,8 @@ export default function Index() {
               <a href="mailto:contact@j2lprint.fr" className="pill font-semibold">
                 <Mail className="h-4 w-4 mr-1.5" /> Email
               </a>
-              <button onClick={() => setCallbackOpen(true)} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:brightness-95 transition">
-                Rappelez-moi
+              <button onClick={() => openCallback()} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:brightness-95 transition">
+                Être rappelé
               </button>
             </div>
           </div>
@@ -644,74 +575,6 @@ export default function Index() {
           </div>
         </div>
       </section>
-
-      {/* ─── CALLBACK MODAL ─── */}
-      {callbackOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4">
-          <div className="w-full max-w-lg glass-card p-5">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="font-display text-lg font-bold text-foreground">Rappelez-moi</h3>
-                <p className="text-xs text-muted-foreground">Laissez vos infos, on vous recontacte rapidement.</p>
-              </div>
-              <button onClick={() => setCallbackOpen(false)} className="pill px-2 py-1">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {callbackSent ? (
-              <div className="text-center py-8">
-                <CheckCircle className="h-10 w-10 text-primary mx-auto mb-3" />
-                <p className="text-foreground font-semibold">Merci ! Nous vous rappelons bientôt.</p>
-              </div>
-            ) : (
-              <form ref={callbackFormRef} onSubmit={handleCallbackSubmit} className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label>Nom</Label>
-                    <Input name="cb_name" placeholder="Votre nom" required />
-                  </div>
-                  <div>
-                    <Label>Téléphone</Label>
-                    <Input name="cb_phone" type="tel" placeholder="06 12 34 56 78" required />
-                  </div>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div>
-                    <Label>Créneau souhaité</Label>
-                    <select name="cb_slot" className="flex w-full rounded-xl border border-border bg-background/25 px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary/55">
-                      <option>Matin</option>
-                      <option>Après-midi</option>
-                      <option>Soir</option>
-                    </select>
-                  </div>
-                  <div>
-                    <Label>Sujet</Label>
-                    <Input name="cb_subject" placeholder="Ex : devis bâche" />
-                  </div>
-                </div>
-                <div>
-                  <Label>Message</Label>
-                  <textarea
-                    name="cb_message"
-                    className="flex w-full rounded-xl border border-border bg-background/25 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/55"
-                    placeholder="Détails..."
-                    rows={3}
-                  />
-                </div>
-                <div className="flex gap-3">
-                  <Button type="submit" disabled={callbackLoading} className="rounded-xl bg-primary text-primary-foreground font-bold hover:brightness-95">
-                    {callbackLoading ? "Envoi…" : "Envoyer"}
-                  </Button>
-                  <button type="button" onClick={() => setCallbackOpen(false)} className="pill font-semibold">
-                    Annuler
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Header from "./Header";
 import Footer from "./Footer";
 import FloatingContact from "./FloatingContact";
+import CallbackDialog from "./CallbackDialog";
 import PricingNotice from "@/components/product/PricingNotice";
 
 export default function AppLayout() {
@@ -36,6 +37,7 @@ export default function AppLayout() {
       </main>
       <Footer />
       <FloatingContact />
+      <CallbackDialog />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { openCallback } from "@/lib/callback";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCart, Menu, X, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -234,6 +235,9 @@ export default function Header() {
             <Link to="/cart" onClick={() => setMobileOpen(false)} className="pill text-sm">
               Panier de devis ({itemCount})
             </Link>
+            <button type="button" onClick={() => { setMobileOpen(false); openCallback(); }} className="pill text-left text-sm font-semibold">
+              Être rappelé
+            </button>
           </nav>
         </div>
       )}

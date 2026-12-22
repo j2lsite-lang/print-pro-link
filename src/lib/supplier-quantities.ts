@@ -56,3 +56,36 @@ export function nextSuggestedQuantity(property: QuantityProperty | undefined, se
   ].filter(v => Number.isSafeInteger(v) && v > current && allowed.has(v)).sort((a, b) => a - b);
   return suggested[0] ?? null;
 }
+
+/** Quantities Print.com itself proposes (explicit options and summaries) among those its rules authorise. */
+export function suggestedQuantities(property: QuantityProperty | undefined, selection: Record<string, unknown>, excludes: SupplierExclusions = []): number[] {
+  if (!property) return [];
+  const method = String(selection.printingmethod ?? "");
+  const allowed = new Set(supplierQuantities(property, selection, excludes));
+  const suggested = [
+    ...(property.options ?? []).map(o => Number(o.slug)),
+    ...(property.rangeSets ?? []).filter(s => !s.printingmethod || s.printingmethod === method).flatMap(s => s.summary ?? []),
+    ...(property.optionsInSummary ?? []).map(Number),
+  ];
+  return [...new Set(suggested)].filter(v => allowed.has(v)).sort((a, b) => a - b);
+}
+
+/**
+ * Quantity a product sheet opens on: the preferred one only when Print.com both
+ * authorises and proposes it, otherwise the smallest quantity Print.com proposes
+ * (never an arbitrary single copy), otherwise the supplier minimum.
+ */
+export function startingQuantity(property: QuantityProperty | undefined, selection: Record<string, unknown>, excludes: SupplierExclusions = [], preferred?: number | null): number | null {
+  const allowed = supplierQuantities(property, selection, excludes);
+  if (!allowed.length) return null;
+  // Print.com's own selector for the printing method (explicit options and range
+  // summaries) comes first; its wider summary list is used only when that is empty.
+  const method = String(selection.printingmethod ?? "");
+  const selector = [
+    ...(property?.options ?? []).filter(o => !o.type || o.type === method).map(o => Number(o.slug)),
+    ...(property?.rangeSets ?? []).filter(s => !s.printingmethod || s.printingmethod === method).flatMap(s => s.summary ?? []),
+  ].filter(v => allowed.includes(v)).sort((a, b) => a - b);
+  const suggested = selector.length ? selector : suggestedQuantities(property, selection, excludes);
+  if (preferred != null && allowed.includes(preferred) && (!suggested.length || suggested.includes(preferred))) return preferred;
+  return suggested[0] ?? allowed[0];
+}

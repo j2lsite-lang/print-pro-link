@@ -1,5 +1,5 @@
 import { productUrlFor, type QuoteOrigin } from '../../supabase/functions/_shared/quote-origin';
-export { productUrlFor, originSummary } from '../../supabase/functions/_shared/quote-origin';
+export { productUrlFor, originSummary, publicUrl } from '../../supabase/functions/_shared/quote-origin';
 export type { QuoteOrigin } from '../../supabase/functions/_shared/quote-origin';
 
 const KEY = 'j2l-quote-origin';

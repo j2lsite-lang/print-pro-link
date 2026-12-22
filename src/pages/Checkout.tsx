@@ -14,6 +14,7 @@ import { useShipping } from "@/hooks/useShipping";
 import { ShippingFields } from "@/components/cart/ShippingFields";
 import { QuoteTotals } from "@/components/cart/QuoteTotals";
 import { productUrlFor } from "@/lib/quote-origin";
+import { copiesLabel } from "@/lib/option-labels";
 
 export default function Checkout() {
   const { items, total, clearCart, deliveryAddress, setDeliveryAddress, shippingMethod, setShippingMethod } = useCart();
@@ -229,6 +230,10 @@ export default function Checkout() {
           {items.map(item => (
             <div key={item.id} className="rounded-lg border border-border bg-card p-4">
               <p className="font-medium text-card-foreground">{item.productName}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {copiesLabel(item.copies)}
+                {item.unitPrice != null && item.unitPrice > 0 ? ` · ${(item.unitPrice * item.quantity).toFixed(2).replace(".", ",")} € HT` : ""}
+              </p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input px-4 py-2 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors">
                   <Upload className="h-4 w-4" />

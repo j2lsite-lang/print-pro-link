@@ -49,6 +49,7 @@ Deno.serve(async (req) => {
       productName: item.product_name, sku: item.sku,
       productUrl: productUrlFor(item.sku, item.product_url),
       quantity: item.quantity, copies: item.copies, options: item.options,
+      lineTotalHt: typeof item.line_total === 'number' ? item.line_total : null,
       configuration: item.configuration, fileUrl: item.file_url, fileName: item.file_name,
     }))
     payload.pageUrl = payload.items?.[0]?.productUrl || payload.pageUrl
@@ -57,6 +58,15 @@ Deno.serve(async (req) => {
     payload.estimatedTotalHt = quote.estimated_total_ht
     payload.vatAmount = quote.vat_amount
     payload.estimatedTotalTtc = quote.estimated_total_ttc
+  }
+
+  // Displayed prices come from the recorded quote only; a general form may carry
+  // the price its product sheet showed, kept apart and labelled as such.
+  if (!(payload.reference && payload.type === 'devis')) {
+    payload.items = (payload.items || []).map((item) => ({
+      ...item, lineTotalHt: null,
+      priceHt: typeof item.priceHt === 'number' && Number.isFinite(item.priceHt) && item.priceHt > 0 ? item.priceHt : null,
+    }))
   }
 
   // ── Generate signed download links for any attached files (private bucket) ──
@@ -178,7 +188,7 @@ Deno.serve(async (req) => {
         envelope: { from: SMTP_USER, to: payload.email },
         to: payload.email,
         replyTo: EMAIL_TO,
-        subject: 'Votre demande de devis J2L Print a bien été reçue',
+        subject: payload.type === 'callback' ? 'Votre demande de rappel J2L Print a bien été reçue' : 'Votre demande de devis J2L Print a bien été reçue',
         messageId: msgId('ar'),
         date: new Date(),
         text: confirmationText(payload, firstName),

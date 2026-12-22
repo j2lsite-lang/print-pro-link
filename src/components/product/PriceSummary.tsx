@@ -1,4 +1,4 @@
-import { Loader2, ShoppingCart, RefreshCw, Palette, Truck } from "lucide-react";
+import { Loader2, ShoppingCart, RefreshCw, Palette, Truck, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getResalePrice, DESIGN_FEE_BASE, PRICING_NOTICE } from "@/lib/pricing";
@@ -20,6 +20,7 @@ interface PriceSummaryProps {
   priceLoading: boolean;
   priceError?: string | null;
   onAddToCart: () => void;
+  onCallback?: () => void;
   onRetryPrice?: () => void;
   disabled: boolean;
   selectedOptions: Record<string, string>;
@@ -42,6 +43,7 @@ export default function PriceSummary({
   priceLoading,
   priceError,
   onAddToCart,
+  onCallback,
   onRetryPrice,
   disabled,
   selectedOptions,
@@ -168,6 +170,12 @@ export default function PriceSummary({
         <ShoppingCart className="mr-2 h-4 w-4" />
         Ajouter au devis
       </Button>
+      {onCallback && (
+        <Button type="button" variant="outline" className="w-full" size="lg" onClick={onCallback}>
+          <Phone className="mr-2 h-4 w-4" />
+          Être rappelé
+        </Button>
+      )}
     </div>
   );
 }
