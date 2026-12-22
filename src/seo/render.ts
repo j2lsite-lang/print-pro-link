@@ -181,7 +181,7 @@ export function renderBody(page: SeoPage): string {
     header,
     renderVisual(page),
     `  <div class="seo-intro">${intro}</div>`,
-    `<section aria-label="Informations tarifaires"><p>Prix selon configuration</p><p>${esc(PRICING_NOTICE)}</p><p>Montants HT. Transport réel selon le panier et l’adresse, sinon livraison calculée sur devis. Conception de maquette en option à partir de ${DESIGN_FEE_BASE} € HT. TVA et montant TTC précisés sur le devis.</p></section>`,
+    `<section aria-label="Informations tarifaires"><p>Prix selon configuration</p><p>${esc(PRICING_NOTICE)}</p><p>Montants HT. Livraison calculée automatiquement selon le panier et l’adresse. Conception de maquette en option à partir de ${DESIGN_FEE_BASE} € HT. Total HT, TVA et total TTC chiffrés dans le panier.</p></section>`,
     sections,
     renderProductGrid(page),
     renderCta(page),
