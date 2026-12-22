@@ -1,7 +1,8 @@
 import { initialHead } from "@/lib/seo-head";
 import { hostedImage } from "@/lib/hosted-image";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link, Navigate, useLocation } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { sizeRules, toMillimetres, dimensionError, rangeLabel, DIMENSION_LABELS, type DimensionKey } from "@/lib/custom-size";
 import { getSlugRedirect, isUnavailableSku } from "@/config/excluded-products";
 import { Loader2, ChevronRight, CheckCircle } from "lucide-react";
@@ -16,7 +17,6 @@ import { getResalePrice, getSupplierPrice, hasSupplierPrice, DESIGN_FEE_BASE } f
 import PricingNotice from "@/components/product/PricingNotice";
 import { supplierQuantities, supplierSelection, nextSuggestedQuantity, isSupplierExcluded } from "@/lib/supplier-quantities";
 import { useCart } from "@/hooks/useCart";
-import { toast } from "sonner";
 import OptionSelector from "@/components/product/OptionSelector";
 import PriceSummary from "@/components/product/PriceSummary";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -670,7 +670,10 @@ function buildValidDefaults(
 
 export default function ProductDetail() {
   const { sku } = useParams<{ sku: string }>();
-  const { addItem } = useCart();
+  const { addItem, updateItem, items: cartItems } = useCart();
+  const location = useLocation();
+  const [addedOpen, setAddedOpen] = useState(false);
+  const [addedReplaced, setAddedReplaced] = useState(false);
 
   const [product, setProduct] = useState<PrintComProduct | null>(null);
   const [categoryImageUrl, setCategoryImageUrl] = useState<string | null>(null);
@@ -1246,7 +1249,7 @@ export default function ProductDetail() {
     }
     readableOptions["Exemplaires"] = String(copies);
 
-    addItem({
+    const line = {
       sku,
       productName,
       productUrl: productUrlFor(sku, `https://j2lprint.fr${window.location.pathname}${window.location.search}`),
@@ -1260,8 +1263,14 @@ export default function ProductDetail() {
       currency: "EUR",
       fileUrl: null,
       originalFileName: null,
-    });
-    toast.success("Produit ajouté au panier !");
+    };
+    // "Modifier" from the quote basket: the reconfigured product replaces its line.
+    const replaceId = (location.state as { replaceCartItem?: string } | null)?.replaceCartItem;
+    const replaced = !!replaceId && cartItems.some((i) => i.id === replaceId && i.sku === sku);
+    if (replaced) updateItem(replaceId!, line);
+    else addItem(line);
+    setAddedReplaced(replaced);
+    setAddedOpen(true);
   };
 
   const images = productImages.length > 0 ? productImages : (product?.images || []);
@@ -1554,6 +1563,24 @@ export default function ProductDetail() {
       </div>
 
       <div className="h-20 lg:hidden" />
+
+      <Dialog open={addedOpen} onOpenChange={setAddedOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-primary" />
+              {addedReplaced ? "Produit modifié dans votre panier de devis" : "Produit ajouté à votre panier de devis"}
+            </DialogTitle>
+            <DialogDescription>{productName}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setAddedOpen(false)}>Continuer mes achats</Button>
+            <Button asChild>
+              <Link to="/cart">Voir mon panier de devis</Link>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ProductSEOContent
         productName={productName}

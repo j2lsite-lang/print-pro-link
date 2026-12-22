@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Trash2, ShoppingBag, ArrowRight, Truck } from "lucide-react";
+import { Trash2, ShoppingBag, ArrowRight, Truck, Pencil } from "lucide-react";
+import { cartEditPath } from "@/lib/cart-edit";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/useCart";
 import { useShipping } from "@/hooks/useShipping";
@@ -15,7 +16,7 @@ export default function Cart() {
     return (
       <div className="container flex flex-col items-center justify-center py-20">
         <ShoppingBag className="h-16 w-16 text-muted-foreground/30" />
-        <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Votre panier est vide</h2>
+        <h2 className="mt-4 font-display text-2xl font-bold text-foreground">Votre panier de devis est vide</h2>
         <p className="mt-2 text-muted-foreground">Ajoutez des produits depuis notre catalogue.</p>
         <Button asChild className="mt-6">
           <Link to="/products">Voir le catalogue</Link>
@@ -25,8 +26,8 @@ export default function Cart() {
   }
 
   return (
-    <div className="container py-10">
-      <h1 className="font-display text-3xl font-bold text-foreground">Panier</h1>
+    <div className="container py-10 pr-[4.75rem] min-[1500px]:pr-8">
+      <h1 className="font-display text-3xl font-bold text-foreground">Panier de devis</h1>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         {/* Items */}
@@ -83,7 +84,17 @@ export default function Cart() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-end border-t border-border pt-3">
+                <div className="mt-3 flex items-center justify-end gap-5 border-t border-border pt-3">
+                  {cartEditPath(item) && (
+                    <Link
+                      to={cartEditPath(item)!}
+                      state={{ replaceCartItem: item.id }}
+                      className="flex items-center gap-1 text-xs text-foreground hover:text-primary transition-colors"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      Modifier
+                    </Link>
+                  )}
                   <button
                     onClick={() => removeItem(item.id)}
                     className="flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 transition-colors"
@@ -109,9 +120,12 @@ export default function Cart() {
           </div>
           <Button asChild className="mt-6 w-full" size="lg">
             <Link to="/checkout">
-              Demander un devis
+              Envoyer ma demande de devis
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="mt-2 w-full">
+            <Link to="/products">Continuer mes achats</Link>
           </Button>
           <Button variant="ghost" size="sm" className="mt-2 w-full text-destructive" onClick={clearCart}>
             Vider le panier

@@ -184,19 +184,25 @@ export default function Header() {
               {l.label}
             </Link>
           ))}
-          <Link to="/cart" className="pill relative px-2.5 py-1.5">
+          <Link to="/cart" aria-label={`Panier de devis (${itemCount})`} className="pill relative px-2.5 py-1.5">
             <ShoppingCart className="h-4 w-4" />
-            {itemCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground">
-                {itemCount}
-              </span>
-            )}
+            <span data-testid="cart-count" className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              {itemCount}
+            </span>
           </Link>
         </nav>
 
-        <button className="md:hidden text-foreground" onClick={() => setMobileOpen(!mobileOpen)}>
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-3 md:hidden">
+          <Link to="/cart" onClick={() => setMobileOpen(false)} aria-label={`Panier de devis (${itemCount})`} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground">
+            <ShoppingCart className="h-5 w-5" />
+            <span data-testid="cart-count-mobile" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              {itemCount}
+            </span>
+          </Link>
+          <button className="text-foreground" aria-label="Menu" onClick={() => setMobileOpen(!mobileOpen)}>
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
@@ -226,7 +232,7 @@ export default function Header() {
               </Link>
             ))}
             <Link to="/cart" onClick={() => setMobileOpen(false)} className="pill text-sm">
-              Panier ({itemCount})
+              Panier de devis ({itemCount})
             </Link>
           </nav>
         </div>

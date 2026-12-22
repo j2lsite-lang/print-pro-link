@@ -200,7 +200,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="container max-w-4xl py-10">
+    <div className="container max-w-4xl py-10 pr-[4.75rem] lg:pr-8">
       <h1 className="font-display text-3xl font-bold text-foreground">Demande de devis</h1>
       <p className="mt-2 text-muted-foreground">
         Renseignez vos coordonnées et joignez vos fichiers. Nous vous envoyons un devis personnalisé sans aucun paiement en ligne.
@@ -263,7 +263,7 @@ export default function Checkout() {
           ) : (
             <FileText className="mr-2 h-4 w-4" />
           )}
-          Demander un devis
+          Envoyer ma demande de devis
         </Button>
         <p className="text-xs text-muted-foreground text-center mt-3">
           Demande sans engagement et sans paiement en ligne. Nous vous recontactons avec votre devis personnalisé.
