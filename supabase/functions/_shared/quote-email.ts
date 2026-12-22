@@ -73,7 +73,7 @@ function quantityLabel(it: QuoteItem) {
   return has(it.quantity) && !has(it.sku) ? String(it.quantity) : ''
 }
 const linePrice = (it: QuoteItem) =>
-  fmtMoney(it.lineTotalHt) || (fmtMoney(it.priceHt) ? `${fmtMoney(it.priceHt)} (prix affiché sur la fiche)` : '')
+  fmtMoney(it.lineTotalHt) || (fmtMoney(it.priceHt) ? `${fmtMoney(it.priceHt)} (estimation relevée sur la fiche)` : '')
 
 const FONT = 'font-family:Arial,Helvetica,sans-serif;'
 const WRAP = 'word-break:break-word;overflow-wrap:anywhere;'
