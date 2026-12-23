@@ -181,7 +181,7 @@ export function renderBody(page: SeoPage): string {
     header,
     renderVisual(page),
     `  <div class="seo-intro">${intro}</div>`,
-    `<section aria-label="Informations tarifaires"><p>Prix selon configuration</p><p>${esc(PRICING_NOTICE)}</p><p>Montants HT. Livraison calculée automatiquement selon les produits et le code postal, aux tarifs Print.com sans majoration. Conception de maquette en option à partir de ${DESIGN_FEE_BASE} € HT. Total HT, TVA et total TTC chiffrés dans le panier.</p></section>`,
+    `<section aria-label="Informations tarifaires"><p>Prix selon configuration</p><p>${esc(PRICING_NOTICE)}</p><p>Montants HT. Frais de livraison précisés par J2L Print lors de la finalisation de votre devis, sans majoration. Conception de maquette en option à partir de ${DESIGN_FEE_BASE} € HT. Total HT, TVA et total TTC des produits chiffrés dans le panier de devis.</p></section>`,
     sections,
     renderProductGrid(page),
     renderCta(page),

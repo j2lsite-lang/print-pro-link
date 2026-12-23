@@ -19,7 +19,6 @@ const CategoryProducts = lazy(() => import("./pages/CategoryProducts"));
 const Themes = lazy(() => import("./pages/Themes"));
 const ThemeProducts = lazy(() => import("./pages/ThemeProducts"));
 const Cart = lazy(() => import("./pages/Cart"));
-const Checkout = lazy(() => import("./pages/Checkout"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Orders = lazy(() => import("./pages/Orders"));
 const OrderDetail = lazy(() => import("./pages/OrderDetail"));
@@ -63,7 +62,7 @@ const App = () => (
                   <Route path="/themes/:slug" element={<ThemeProducts />} />
                   <Route path="/products/:sku" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />
-                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/checkout" element={<Navigate to="/cart" replace />} />
                   <Route path="/devis" element={<Navigate to="/#devis" replace />} />
                   <Route path="/contact" element={<Navigate to="/#devis" replace />} />
                   <Route path="/auth" element={<Auth />} />

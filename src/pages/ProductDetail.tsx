@@ -10,8 +10,7 @@ import { getProductSEOData } from "@/lib/product-seo";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getCmsCatalog, getProduct, getPrice, getShippingPossibilities } from "@/lib/printcom";
-import { shippingChoices, supplierAddress } from "@/lib/shipping";
+import { getCmsCatalog, getProduct, getPrice } from "@/lib/printcom";
 import { supabase } from "@/integrations/supabase/client";
 import { getResalePrice, getSupplierPrice, hasSupplierPrice, DESIGN_FEE_BASE } from "@/lib/pricing";
 import PricingNotice from "@/components/product/PricingNotice";
@@ -697,8 +696,6 @@ export default function ProductDetail() {
   const [priceResult, setPriceResult] = useState<any>(null);
   const [priceLoading, setPriceLoading] = useState(false);
   const [priceError, setPriceError] = useState<string | null>(null);
-  const [shippingOptions, setShippingOptions] = useState<any[]>([]);
-  const [shippingLoading, setShippingLoading] = useState(false);
 
   const [productImages, setProductImages] = useState<string[]>([]);
 
@@ -717,17 +714,13 @@ export default function ProductDetail() {
   // the successful price call — reused for shipping so payloads stay consistent.
   const resolvedOptionsRef = useRef<Record<string, any>>({});
   const priceRequestRef = useRef(0);
-  const shippingRequestRef = useRef(0);
   const trackedProductRef = useRef<string | null>(null);
   const invalidatePrice = useCallback(() => {
     priceRequestRef.current += 1;
-    shippingRequestRef.current += 1;
     resolvedOptionsRef.current = {};
     setPriceResult(null);
     setPriceLoading(false);
     setPriceError(null);
-    setShippingOptions([]);
-    setShippingLoading(false);
   }, []);
 
   // Displayed name: identical to the prerendered (Googlebot) name.
@@ -956,38 +949,6 @@ export default function ProductDetail() {
     });
   }, [product]);
 
-  // Fetch shipping estimate
-  const fetchShipping = useCallback(async (copies: number) => {
-    if (!sku) return;
-    const request = ++shippingRequestRef.current;
-    setShippingLoading(true);
-    try {
-      // Reuse the exact machine options that produced a valid price (includes
-      // hidden required props like printingmethod). Falls back to the visible
-      // selection if a price hasn't resolved yet.
-      const resolved = resolvedOptionsRef.current;
-      const source =
-        resolved && Object.keys(resolved).length > 0 ? resolved : selectedOptions;
-      const cleanOptions: Record<string, any> = {};
-      for (const [key, value] of Object.entries(source)) {
-        if (value !== undefined && value !== null && value !== "") {
-          cleanOptions[key] = value;
-        }
-      }
-      const body = {
-        address: supplierAddress({ country: "FR" }),
-        item: { sku, options: { ...cleanOptions, copies } },
-      };
-      const data = await getShippingPossibilities(body);
-      if (request !== shippingRequestRef.current) return;
-      const options = shippingChoices(data);
-      setShippingOptions(options);
-    } catch {
-      if (request === shippingRequestRef.current) setShippingOptions([]);
-    } finally {
-      if (request === shippingRequestRef.current) setShippingLoading(false);
-    }
-  }, [sku, selectedOptions]);
 
 
   // Fetch price
@@ -1126,8 +1087,6 @@ export default function ProductDetail() {
       // Print.com required a higher minimum, show that real quantity.
       if (resolvedCopies !== copies) setQuantity(String(resolvedCopies));
       setPriceResult(data);
-      // Fetch shipping estimate for France with the resolved config.
-      fetchShipping(resolvedCopies);
     } catch (err: any) {
       if (request !== priceRequestRef.current) return;
       console.error("[price] error:", err?.message || err);
@@ -1187,7 +1146,6 @@ export default function ProductDetail() {
     return () => {
       clearTimeout(timer);
       priceRequestRef.current += 1;
-      shippingRequestRef.current += 1;
     };
   }, [fetchPrice]);
 
@@ -1559,8 +1517,6 @@ export default function ProductDetail() {
               configurableProps={configurableProps}
               includeDesignFee={includeDesignFee}
               onToggleDesignFee={setIncludeDesignFee}
-              shippingOptions={shippingOptions}
-              shippingLoading={shippingLoading}
               copies={quantity}
             />
           </div>

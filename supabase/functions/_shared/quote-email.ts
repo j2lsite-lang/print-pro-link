@@ -56,6 +56,8 @@ export interface QuotePayload {
   items?: QuoteItem[]
   productsTotalHt?: number
   shippingHt?: number | null
+  /** Quote sent with an e-mail address only: delivery is settled with the customer afterwards. */
+  shippingOnContact?: boolean
   vatAmount?: number | null
   estimatedTotalTtc?: number | null
   estimatedTotalHt?: number | null
@@ -69,6 +71,14 @@ function totalLines(p: QuotePayload): Array<[string, string]> {
   const lines: Array<[string, string]> = [['Sous-total produits', fmtMoney(p.productsTotalHt)]]
   const rate = p.vatRate === undefined ? 0.2 : p.vatRate
   const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+  if (p.shippingOnContact) {
+    const vat = rate == null ? null : round(p.productsTotalHt * rate)
+    return [
+      ['Total estimatif HT', fmtMoney(p.productsTotalHt)],
+      ...(vat == null ? [] : [[`TVA (${Math.round(rate! * 100)} %)`, `${euros(vat)} €`], ['Total estimatif TTC', `${euros(round(p.productsTotalHt + vat))} € TTC`]] as Array<[string, string]>),
+      ['Frais de livraison', 'Précisés par J2L Print lors de la finalisation du devis'],
+    ]
+  }
   lines.push(['Livraison', p.shippingHt == null ? 'Non disponible pour cette destination' : fmtMoney(p.shippingHt)])
   const totalHt = p.estimatedTotalHt ?? round(p.productsTotalHt + (p.shippingHt ?? 0))
   lines.push(['Total HT', fmtMoney(totalHt)])

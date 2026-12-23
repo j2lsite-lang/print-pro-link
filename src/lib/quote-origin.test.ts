@@ -67,6 +67,19 @@ describe('origine des demandes de devis', () => {
       expect(out).not.toMatch(/estimat|calculée sur devis|confirmer sur devis/i);
     }
   });
+  it("demande envoyée avec le seul e-mail : totaux estimatifs des produits, livraison précisée ensuite", () => {
+    const payload = { type: 'devis' as const, email: 'client@exemple.fr', items: [{ sku: 'flyers', productName: 'Flyers', copies: 50, lineTotalHt: 72 }], productsTotalHt: 72, shippingHt: null, shippingOnContact: true, vatRate: 0.2 };
+    for (const out of [buildNotificationHtml(payload, {}), buildConfirmationHtml(payload, '')]) {
+      expect(out).toContain('Total estimatif HT');
+      expect(out).toContain('72,00 €');
+      expect(out).toContain('14,40 €');
+      expect(out).toContain('86,40 € TTC');
+      expect(out).toContain('Précisés par J2L Print lors de la finalisation du devis');
+      expect(out).not.toContain('Non disponible pour cette destination');
+    }
+    expect(buildNotificationHtml(payload, {})).toContain('client@exemple.fr');
+  });
+
   it("n'écrit jamais une adresse locale ou de prévisualisation dans un e-mail", () => {
     expect(publicUrl('http://localhost:8080/products/flyers?__lovable_token=x&a=1')).toBe('https://j2lprint.fr/products/flyers?a=1');
     const html = buildNotificationHtml({ type: 'callback', name: 'Test', phone: '0600000000', pageUrl: 'http://localhost:8080/cart' }, {});

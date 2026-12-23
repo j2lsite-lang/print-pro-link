@@ -47,7 +47,8 @@ const Body = z.object({
   reference: z.string().regex(/^DEVIS-[A-F0-9]{8}$/),
   deliveryAddress: ShippingAddressSchema.optional(),
   shippingMethod: s(100).optional(),
-  name: s(200).min(1),
+  // Only the e-mail address is mandatory: J2L Print calls the customer back for the rest.
+  name: s(200).optional(),
   company: s(200).nullable().optional(),
   email: z.string().trim().email().max(255),
   phone: s(50).nullable().optional(),
@@ -133,22 +134,28 @@ Deno.serve(async (req) => {
   }
 
   const productsTotal = Math.round(validated.reduce((t, i) => t + i.line_total, 0) * 100) / 100;
-  const destination = body.deliveryAddress || { country: "FR", postalCode: body.postal_code || undefined, city: body.city || undefined, street: body.address || undefined };
-  const shipping = await calculateShipping(validated.map(i => ({ sku: i.sku, quantity: i.quantity, copies: i.copies, configuration: i.configuration })), destination, printcom, body.shippingMethod);
-  const totals = quoteTotals(productsTotal, shipping.shippingHt, /^(97|98)/.test(destination.postalCode || "") ? "overseas" : destination.country);
+  // No delivery address in the request: the quote form asks for an e-mail only, so the
+  // products alone are totalled and delivery is settled with the customer afterwards.
+  const destination = body.deliveryAddress ?? null;
+  const shipping = destination
+    ? await calculateShipping(validated.map(i => ({ sku: i.sku, quantity: i.quantity, copies: i.copies, configuration: i.configuration })), destination, printcom, body.shippingMethod)
+    : { status: "on_contact" as const, shippingHt: null, selectedMethod: null };
+  const computed = quoteTotals(productsTotal, shipping.shippingHt, !destination ? "FR" : /^(97|98)/.test(destination.postalCode || "") ? "overseas" : destination.country);
+  const totals = destination ? computed
+    : { ...computed, estimatedTotalHt: computed.productsTotalHt, vatAmount: computed.productsVat, estimatedTotalTtc: computed.productsTtc };
   const backendUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!backendUrl || !serviceKey) return json({ error: "Enregistrement indisponible." }, 503);
   const admin = createClient(backendUrl, serviceKey);
   const { error } = await admin.from("quote_requests").insert({
     reference: body.reference,
-    name: body.name,
+    name: body.name || "",
     company: body.company ?? null,
     email: body.email,
     phone: body.phone ?? null,
-    address: [destination.houseNumber, destination.street].filter(Boolean).join(" ") || body.address || null,
-    postal_code: destination.postalCode || null,
-    city: destination.city || null,
+    address: [destination?.houseNumber, destination?.street].filter(Boolean).join(" ") || body.address || null,
+    postal_code: destination?.postalCode || body.postal_code || null,
+    city: destination?.city || body.city || null,
     message: body.message ?? null,
     items: validated,
     products_total_ht: productsTotal,

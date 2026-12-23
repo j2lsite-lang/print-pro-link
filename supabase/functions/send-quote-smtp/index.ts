@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
     payload.pageUrl = payload.items?.[0]?.productUrl || payload.pageUrl
     payload.productsTotalHt = quote.products_total_ht
     payload.shippingHt = quote.shipping_status === 'calculated' ? quote.supplier_shipping_ht : null
+    payload.shippingOnContact = quote.shipping_status === 'on_contact'
     payload.estimatedTotalHt = quote.estimated_total_ht
     payload.vatAmount = quote.vat_amount
     payload.vatRate = quote.vat_rate
@@ -115,6 +116,7 @@ Deno.serve(async (req) => {
     payload.name ||
     [payload.firstName, payload.lastName].filter(Boolean).join(' ') ||
     payload.company ||
+    payload.email ||
     'Client'
 
   const productLabel =

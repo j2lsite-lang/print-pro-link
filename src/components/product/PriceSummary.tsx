@@ -1,4 +1,4 @@
-import { Loader2, ShoppingCart, RefreshCw, Palette, Truck, Phone } from "lucide-react";
+import { Loader2, ShoppingCart, RefreshCw, Palette, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { copiesLabel, frenchValue } from "@/lib/option-labels";
@@ -28,8 +28,6 @@ interface PriceSummaryProps {
   configurableProps: ConfigurableProp[];
   includeDesignFee: boolean;
   onToggleDesignFee: (checked: boolean) => void;
-  shippingOptions?: any[];
-  shippingLoading?: boolean;
   copies?: string;
 }
 
@@ -55,8 +53,6 @@ export default function PriceSummary({
   configurableProps,
   includeDesignFee,
   onToggleDesignFee,
-  shippingOptions = [],
-  shippingLoading,
   copies,
 }: PriceSummaryProps) {
   const summaryItems = configurableProps.filter((p) => selectedOptions[p.slug]);
@@ -143,23 +139,18 @@ export default function PriceSummary({
               )}
             </div>
 
-            {/* Totals: same figures as the quote basket for this configuration delivered in France */}
+            {/* Totals of the configured product alone: delivery is settled with the customer on the quote */}
             {(() => {
               const productsHt = getResalePrice(priceResult) + designFee;
-              const shippingHt = shippingOptions.length ? shippingOptions[0].cost : null;
-              const totalHt = productsHt + (shippingHt ?? 0);
               const eur = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
               return (
                 <div className="border-t border-border pt-3 space-y-1">
                   <p className="text-xs text-muted-foreground">Prix HT pour cette configuration</p>
-                  <p className="text-3xl lg:text-4xl font-bold text-foreground font-display">{eur(productsHt)}</p>
+                  <p className="text-3xl lg:text-4xl font-bold text-foreground font-display" data-testid="price-total-ht">{eur(productsHt)}</p>
                   <div className="space-y-1 pt-1 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground flex items-center gap-1"><Truck className="h-3 w-3 shrink-0" /> Livraison HT (France)</span><span className="text-foreground" data-testid="price-shipping">{shippingLoading ? "Calcul…" : shippingHt != null ? eur(shippingHt) : "Calculée dans le panier"}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Total HT</span><span className="text-foreground" data-testid="price-total-ht">{shippingLoading ? "Calcul…" : eur(totalHt)}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{shippingLoading ? "Calcul…" : eur(vatOf(totalHt))}</span></div>
-                    <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{shippingLoading ? "Calcul…" : eur(totalHt + vatOf(totalHt))}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{eur(vatOf(productsHt))}</span></div>
+                    <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{eur(productsHt + vatOf(productsHt))}</span></div>
                   </div>
-                  <p className="text-xs text-muted-foreground">Livraison calculée automatiquement selon les produits et le code postal, sans majoration.</p>
                 </div>
               );
             })()}
@@ -171,7 +162,7 @@ export default function PriceSummary({
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} Livraison calculée automatiquement dans le panier selon les produits et le code postal, sans majoration.</p>
+      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} Frais de livraison précisés par J2L Print lors de la finalisation de votre devis, sans majoration.</p>
 
       <Button
         onClick={onAddToCart}
