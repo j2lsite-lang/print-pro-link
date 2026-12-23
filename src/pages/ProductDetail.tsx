@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getCmsCatalog, getProduct, getPrice, getShippingPossibilities } from "@/lib/printcom";
-import { shippingChoices } from "@/lib/shipping";
+import { shippingChoices, supplierAddress } from "@/lib/shipping";
 import { supabase } from "@/integrations/supabase/client";
 import { getResalePrice, getSupplierPrice, hasSupplierPrice, DESIGN_FEE_BASE } from "@/lib/pricing";
 import PricingNotice from "@/components/product/PricingNotice";
@@ -975,7 +975,7 @@ export default function ProductDetail() {
         }
       }
       const body = {
-        address: { country: "FR" },
+        address: supplierAddress({ country: "FR" }),
         item: { sku, options: { ...cleanOptions, copies } },
       };
       const data = await getShippingPossibilities(body);

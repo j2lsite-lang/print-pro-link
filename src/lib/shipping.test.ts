@@ -21,7 +21,7 @@ describe("real supplier shipping", () => {
     const call = vi.fn().mockResolvedValue({ ok: true, data: response });
     const result = await calculateShipping([line], address, call, "UPS_SAVER");
     expect(result.shippingHt).toBe(13.29);
-    expect(call).toHaveBeenCalledWith("POST", "/shipping/shipping-possibilities", { address, item: { sku: "bureau-calendar", options: { copies: 1, size: "a5_landscape_tipi" } } });
+    expect(call).toHaveBeenCalledWith("POST", "/shipping/shipping-possibilities", { address: { country: "FR", postcode: "75001" }, item: { sku: "bureau-calendar", options: { copies: 1, size: "a5_landscape_tipi" } } });
   });
   it("prices every line of a multi-product cart with its real supplier transport, summed", async () => {
     const call = vi.fn().mockResolvedValue({ ok: true, data: response });
@@ -46,7 +46,11 @@ describe("real supplier shipping", () => {
   it("prices the destination country before the address is known and avoids a mainland tariff for overseas", async () => {
     const call = vi.fn().mockResolvedValue({ ok: true, data: response });
     expect((await calculateShipping([line], { country: "FR" }, call)).shippingHt).toBeGreaterThan(0);
-    expect(call.mock.calls[0][2].address).toEqual({ country: "FR" });
+    // The supplier's field is `postcode`; without it only its dearest carriers are listed.
+    expect(call.mock.calls[0][2].address).toEqual({ country: "FR", postcode: "75001" });
+    call.mockClear();
+    await calculateShipping([line], { country: "FR", postalCode: "88000", city: "Épinal" }, call);
+    expect(call.mock.calls[0][2].address).toEqual({ country: "FR", postcode: "88000" });
     call.mockClear();
     expect((await calculateShipping([line], { ...address, postalCode: "97100" }, call)).shippingHt).toBeNull();
     expect(call).not.toHaveBeenCalled();

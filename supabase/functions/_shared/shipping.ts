@@ -7,6 +7,16 @@ export type SupplierCall = (method: string, path: string, body?: unknown) => Pro
 export const SHIPPING_ON_QUOTE = "Non disponible pour cette destination";
 export const roundMoney = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 
+// Observed 2026-12-23: the supplier only lists every carrier (and its real lowest rates)
+// when the address carries `postcode` — its documented field name. Country alone, or the
+// unknown `postalCode` key, returned UPS only (27.35 instead of 11.95 on the same item).
+// Before the customer types a postcode, mainland France is priced with a reference one.
+export const FRANCE_REFERENCE_POSTCODE = "75001";
+export function supplierAddress(address: ShippingAddress): { country: string; postcode?: string } {
+  const postcode = (address.postalCode || "").trim() || (address.country === "FR" ? FRANCE_REFERENCE_POSTCODE : "");
+  return postcode ? { country: address.country, postcode } : { country: address.country };
+}
+
 export function shippingChoices(data: any): ShippingChoice[] {
   const choices = new Map<string, ShippingChoice>();
   for (const group of Array.isArray(data?.results) ? data.results : []) {
@@ -38,8 +48,7 @@ export async function calculateShipping(lines: ShippingLine[], address: Shipping
   const unavailable = { status: "on_quote" as const, shippingHt: null, choices: [] as ShippingChoice[], selectedMethod: null as string | null };
   if (!address.country || !lines.length) return unavailable;
   if (address.country === "FR" && /^(97|98)/.test(address.postalCode || "")) return unavailable;
-  // Without a complete address the supplier prices the destination country, as on the product sheet.
-  const destination = address.postalCode && address.city ? address : { country: address.country };
+  const destination = supplierAddress(address);
   try {
     // The supplier prices and ships each configured item on its own: every line gets
     // its real transport amount (repeated lots counted once each), never a flat rate.
