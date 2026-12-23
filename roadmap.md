@@ -34,3 +34,4 @@
 - [x] Anciennes mentions de forfait supprimées : page Livraison, fiches et pages géographiques (sources + fichiers générés) ; calcul selon produits/code postal, sans majoration.
 - [x] Devis réel DEVIS-4FE6BFB4 envoyé à contact@j2lprint.fr : produits 17,90 € HT, livraison 6,95 € HT, total 24,85 € HT, TVA 4,97 €, TTC 29,82 € ; e-mail accepté, 26 tests ciblés réussis, sans publication ni déploiement.
 - [x] Panier de devis simplifié (e-mail seul, sans adresse ni livraison) et ligne « Livraison HT (France) » retirée des fiches ; envois réels DEVIS-293078CA (mobile) et DEVIS-B2BD0814 (ordinateur, 2 produits) acceptés ; sans publication.
+- [x] Thèmes « Coupe du Monde 2026 » et « Le kit du supporter » retirés de la navigation et du sitemap ; anciennes URL redirigées vers « Évènements & salons », Worker 4.6.4 préparé, tests navigateur et 23 tests ciblés réussis ; sans publication ni déploiement.

@@ -10,6 +10,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import Index from "./pages/Index";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
 import CookieConsent from "@/components/analytics/CookieConsent";
+import { THEME_REDIRECTS } from "@/config/theme-redirects";
 
 // Lazy-loaded routes — split into on-demand chunks to reduce the main bundle
 // and Total Blocking Time. The homepage (Index) stays eager for fast first paint.
@@ -59,6 +60,9 @@ const App = () => (
                   <Route path="/products" element={<Products />} />
                   <Route path="/products/category/:slug" element={<CategoryProducts />} />
                   <Route path="/themes" element={<Themes />} />
+                  {Object.entries(THEME_REDIRECTS).map(([slug, target]) => (
+                    <Route key={slug} path={`/themes/${slug}`} element={<Navigate to={target} replace />} />
+                  ))}
                   <Route path="/themes/:slug" element={<ThemeProducts />} />
                   <Route path="/products/:sku" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />

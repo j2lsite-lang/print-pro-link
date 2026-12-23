@@ -8,6 +8,7 @@ import type { SeoPage, LinkItem, ContentSection, ProductCard } from "../../src/s
 import { CATEGORY_CONTENT, CATEGORY_SLUGS } from "../../src/seo/content/categories";
 import { article } from "../../src/seo/content/fr";
 import { SERVICE_CONTENT } from "../../src/seo/content/services";
+import { isRemovedTheme } from "../../src/config/theme-redirects";
 import {
   CITY_PROFILES, DEPT_PROFILES, CITY_OFFICIAL, DEPT_OFFICIAL, CCI_GRAND_EST,
   PRODUCT_CARDS, CATEGORY_LINKS_VARIED, SERVICE_LINKS_VARIED, J2L_ECOSYSTEM,
@@ -2060,7 +2061,7 @@ export async function buildThemePages(productLabels: Record<string, string> = {}
 
   const themes = (await rest<ThemeLite & { id: string }>(
     "product_themes?select=id,slug,name,description,sort_order&order=sort_order",
-  )).filter((t) => t?.slug && t?.name);
+  )).filter((t) => t?.slug && t?.name && !isRemovedTheme(t.slug));
   if (!themes.length) return [];
 
   // Real theme ↔ product mappings so each theme page links to existing,

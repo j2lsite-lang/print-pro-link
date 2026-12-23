@@ -20,7 +20,7 @@
  *   - 13 régions (DOM, dont Guadeloupe, retirées)
  *   - 4 services
  *   - 8 catégories / 48 sous-catégories
- *   - 14 thèmes
+ *   - 12 thèmes
  *   - 947 fiches produits clientes (lookbooks/nuanciers/échantillons exclus)
  * ============================================================================
  */
@@ -31,7 +31,7 @@
 const CANONICAL_HOST  = "j2lprint.fr";
 const CANONICAL_ORIGIN = "https://j2lprint.fr";
 const ORIGIN_HOST = "print-pro-link.lovable.app";
-const WORKER_VERSION = "j2lprint-seo/4.6.3";
+const WORKER_VERSION = "j2lprint-seo/4.6.4";
 // Synced from generated SEO pages; preserves existing browsing canonicals.
 const CATALOG_CATEGORY_PATHS = {"/products/category/impression-papier":"/categorie/impression-papier","/products/category/cartes-visite-enveloppes":"/categorie/impression-papier/cartes-visite-enveloppes","/products/category/papeterie":"/categorie/impression-papier/papeterie","/products/category/catering-restaurants":"/categorie/impression-papier/catering-restaurants","/products/category/brochures-magazines":"/categorie/impression-papier/brochures-magazines","/products/category/flyers-depliants-affiches":"/categorie/impression-papier/flyers-depliants-affiches","/products/category/calendriers":"/categorie/impression-papier/calendriers","/products/category/courriers-creatifs":"/categorie/impression-papier/courriers-creatifs","/products/category/publicite-exterieure":"/categorie/publicite-exterieure","/products/category/stop-trottoirs-panneaux":"/categorie/publicite-exterieure/stop-trottoirs-panneaux","/products/category/panneaux-accessoires-ext":"/categorie/publicite-exterieure/panneaux-accessoires-ext","/products/category/tonnelles-mobilier-exterieur":"/categorie/publicite-exterieure/tonnelles-mobilier-exterieur","/products/category/drapeaux-beachflags-accessoires":"/categorie/publicite-exterieure/drapeaux-beachflags-accessoires","/products/category/bannieres-structures-fixation":"/categorie/publicite-exterieure/bannieres-structures-fixation","/products/category/publicite-interieure":"/categorie/publicite-interieure","/products/category/toiles-textiles-deco-interieure":"/categorie/publicite-interieure/toiles-textiles-deco-interieure","/products/category/presentoirs-materiel-plv":"/categorie/publicite-interieure/presentoirs-materiel-plv","/products/category/stands-materiel-expo":"/categorie/publicite-interieure/stands-materiel-expo","/products/category/mobilier-interieur":"/categorie/publicite-interieure/mobilier-interieur","/products/category/panneaux-accessoires-int":"/categorie/publicite-interieure/panneaux-accessoires-int","/products/category/roll-ups":"/categorie/publicite-interieure/roll-ups","/products/category/etiquettes-stickers":"/categorie/etiquettes-stickers","/products/category/accessoires-autocollants":"/categorie/etiquettes-stickers/accessoires-autocollants","/products/category/autocollants-grand-format":"/categorie/etiquettes-stickers/autocollants-grand-format","/products/category/rubans-adhesifs":"/categorie/etiquettes-stickers/rubans-adhesifs","/products/category/films-adhesifs-type":"/categorie/etiquettes-stickers/films-adhesifs-type","/products/category/autocollants-rouleaux":"/categorie/etiquettes-stickers/autocollants-rouleaux","/products/category/petits-autocollants":"/categorie/etiquettes-stickers/petits-autocollants","/products/category/emballages-sacs":"/categorie/emballages-sacs","/products/category/sacs-tote-bags":"/categorie/emballages-sacs/sacs-tote-bags","/products/category/emballages-alimentaires":"/categorie/emballages-sacs/emballages-alimentaires","/products/category/emballages-expedition":"/categorie/emballages-sacs/emballages-expedition","/products/category/emballages-cadeaux":"/categorie/emballages-sacs/emballages-cadeaux","/products/category/objets-publicitaires-cadeaux":"/categorie/objets-publicitaires-cadeaux","/products/category/gadgets":"/categorie/objets-publicitaires-cadeaux/gadgets","/products/category/bien-etre":"/categorie/objets-publicitaires-cadeaux/bien-etre","/products/category/saisonnalite":"/categorie/objets-publicitaires-cadeaux/saisonnalite","/products/category/nourriture-boissons":"/categorie/objets-publicitaires-cadeaux/nourriture-boissons","/products/category/articles-papeterie":"/categorie/objets-publicitaires-cadeaux/articles-papeterie","/products/category/verrerie-vaisselle-gourdes":"/categorie/objets-publicitaires-cadeaux/verrerie-vaisselle-gourdes","/products/category/general":"/categorie/objets-publicitaires-cadeaux/general","/products/category/textiles-accessoires":"/categorie/textiles-accessoires","/products/category/marquage-transferts-textiles":"/categorie/textiles-accessoires/marquage-transferts-textiles","/products/category/accessoires":"/categorie/textiles-accessoires/accessoires","/products/category/vetements":"/categorie/textiles-accessoires/vetements","/products/category/produits-bebes":"/categorie/textiles-accessoires/produits-bebes","/products/category/textiles-sport":"/categorie/textiles-accessoires/textiles-sport","/products/category/textiles-bain":"/categorie/textiles-accessoires/textiles-bain","/products/category/cuisine-sejour":"/categorie/textiles-accessoires/cuisine-sejour","/products/category/panneaux-baches-vinyles-toiles":"/categorie/panneaux-baches-vinyles-toiles","/products/category/toiles-textiles":"/categorie/panneaux-baches-vinyles-toiles/toiles-textiles","/products/category/films-adhesifs":"/categorie/panneaux-baches-vinyles-toiles/films-adhesifs","/products/category/lookbooks":"/categorie/panneaux-baches-vinyles-toiles/lookbooks","/products/category/panneaux-accessoires":"/categorie/panneaux-baches-vinyles-toiles/panneaux-accessoires","/products/category/baches-banderoles":"/categorie/panneaux-baches-vinyles-toiles/baches-banderoles","/products/category/kakemono":"/categorie/publicite-interieure/kakemono"};
  const PAGE_REDIRECTS = {
@@ -49,6 +49,9 @@ const CATALOG_CATEGORY_PATHS = {"/products/category/impression-papier":"/categor
    "/ville": "/imprimerie",
    "/theme": "/themes",
    "/collections": "/themes",
+   // Thèmes saisonniers retirés -> collection active la plus proche.
+   "/themes/coupe-du-monde-2026": "/themes/events",
+   "/themes/kit-du-supporter": "/themes/events",
  };
  
  // Anciens slugs de fiches produits (renommés / retirés) -> fiche réelle.
@@ -85,7 +88,7 @@ const REGIONS = ["auvergne-rhone-alpes","bourgogne-franche-comte","bretagne","ce
 
 // Thèmes / collections (slugs des pages /themes/:slug). Synchronisé par
 // scripts/seo/generate.ts avec les thèmes prérendus.
-const THEMES = ["coupe-du-monde-2026","easter","events","hospitality-industry","interior-and-decoration-theme","kit-du-supporter","new-and-updated","new-years-resolutions","office-theme","sale","summer-theme","sustainable","valentine","verkiezingsdrukwerk"];
+const THEMES = ["easter","events","hospitality-industry","interior-and-decoration-theme","new-and-updated","new-years-resolutions","office-theme","sale","summer-theme","sustainable","valentine","verkiezingsdrukwerk"];
 
 /* ----------------------------------------------------------------------------
  * 3. Arborescence du catalogue : services, catégories & sous-catégories

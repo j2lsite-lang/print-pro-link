@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllProductThemeMappings } from "@/lib/theme-mappings";
+import { isRemovedTheme } from "@/config/theme-redirects";
 
 export interface ProductTheme {
   id: string;
@@ -21,7 +22,7 @@ export function useThemes() {
       .select("*")
       .order("sort_order")
       .then(({ data, error }) => {
-        if (!error && data) setThemes(data);
+        if (!error && data) setThemes(data.filter((theme) => !isRemovedTheme(theme.slug)));
         setLoading(false);
       });
   }, []);

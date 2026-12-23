@@ -4,6 +4,7 @@ import worker from "../../public/cloudflare-worker-j2lprint.js";
 import pages from "../seo/generated/pages.json";
 import { catalogAliases } from "../../scripts/seo/catalog-aliases";
 import type { SeoPage } from "../seo/types";
+import { THEME_REDIRECTS } from "../config/theme-redirects";
 
 const context = { waitUntil: (_promise: Promise<unknown>) => undefined };
 const handle = (path: string, method = "GET") => worker.fetch(new Request(`https://j2lprint.fr${path}`, { method }), {}, context);
@@ -23,6 +24,12 @@ describe("routage du Worker existant", () => {
     const response = await handle(`/imprimerie/${slug}`);
     expect(response.status).toBe(301);
     expect(response.headers.get("Location")).toBe(`https://j2lprint.fr/ville/${slug}`);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it.each(Object.entries(THEME_REDIRECTS))("redirige le thème retiré %s vers sa collection active", async (slug, target) => {
+    const response = await handle(`/themes/${slug}`);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe(`https://j2lprint.fr${target}`);
     expect(fetch).not.toHaveBeenCalled();
   });
   it.each(["/adresse-totalement-inconnue", "/products/inconnu", "/products/category/inconnu", "/ville/paris/inconnue", "/imprimerie/inconnue"])("renvoie une vraie 404 pour %s", async (path) => {

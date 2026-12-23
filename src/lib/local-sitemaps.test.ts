@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "fs";
 import { isExcludedSku } from "@/config/excluded-products";
+import { THEME_REDIRECTS } from "@/config/theme-redirects";
 
 const locs = (f: string) => [...readFileSync(`public/sitemaps/${f}`, "utf8").matchAll(/<loc>https:\/\/j2lprint\.fr([^<]+)<\/loc>/g)].map((m) => m[1]);
 const localPaths = (scope: string) => readdirSync(`public/seo-local/${scope}`).flatMap((f) => Object.keys(JSON.parse(readFileSync(`public/seo-local/${scope}/${f}`, "utf8"))));
@@ -11,6 +12,20 @@ describe("sitemap produits", () => {
     expect(new Set(locs("products.xml"))).toEqual(new Set(pages));
     expect(locs("products.xml")).not.toContain("/products/magnetic-gift-boxes-digital");
     expect(isExcludedSku("magnetic-gift-boxes-digital")).toBe(true);
+  });
+});
+
+describe("thèmes retirés", () => {
+  it("ne laisse ni page, ni lien, ni URL de sitemap pour les thèmes redirigés", () => {
+    const pages = JSON.parse(readFileSync("src/seo/generated/themes.json", "utf8"));
+    const index = pages["/themes"];
+    const indexText = JSON.stringify(index);
+    for (const [slug, target] of Object.entries(THEME_REDIRECTS)) {
+      expect(pages[`/themes/${slug}`]).toBeUndefined();
+      expect(locs("themes.xml")).not.toContain(`/themes/${slug}`);
+      expect(indexText).not.toContain(`/themes/${slug}`);
+      expect(pages[target]).toBeDefined();
+    }
   });
 });
 
