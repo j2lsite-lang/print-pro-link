@@ -159,7 +159,7 @@ export default function PriceSummary({
                     <div className="flex justify-between"><span className="text-muted-foreground">TVA (20 %)</span><span className="text-foreground">{shippingLoading ? "Calcul…" : eur(vatOf(totalHt))}</span></div>
                     <div className="flex justify-between font-semibold"><span>Total TTC</span><span data-testid="price-ttc">{shippingLoading ? "Calcul…" : eur(totalHt + vatOf(totalHt))}</span></div>
                   </div>
-                  <p className="text-xs text-muted-foreground">Livraison recalculée dans le panier selon l’adresse et les produits.</p>
+                  <p className="text-xs text-muted-foreground">Livraison calculée automatiquement selon les produits et le code postal, sans majoration.</p>
                 </div>
               );
             })()}
@@ -171,7 +171,7 @@ export default function PriceSummary({
         )}
       </div>
 
-      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} Livraison ajoutée dans le panier de devis selon l’adresse.</p>
+      <p className="text-xs text-muted-foreground">{PRICING_NOTICE} Livraison calculée automatiquement dans le panier selon les produits et le code postal, sans majoration.</p>
 
       <Button
         onClick={onAddToCart}

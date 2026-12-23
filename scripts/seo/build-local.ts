@@ -205,7 +205,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         `Les commandes sont fabriquées par nos partenaires d'impression puis livrées ${pl.where}, au bureau comme sur un lieu d'événement.`,
         `La livraison se fait directement ${pl.where} ; les délais estimés s'affichent avant validation de votre demande.`,
         `Nous expédions ${pl.where} et partout en métropole, avec une estimation de livraison visible pendant la configuration.`,
-      ].map((s) => s.replace("partout en métropole", "en France métropolitaine"));
+      ].map((s) => `${s.replace("partout en métropole", "en France métropolitaine")} Les frais de livraison sont calculés automatiquement selon les produits et le code postal, à partir des tarifs Print.com, sans majoration.`);
       const audiences = [
         "commerces, artisans et professions libérales",
         "associations, clubs et collectivités",

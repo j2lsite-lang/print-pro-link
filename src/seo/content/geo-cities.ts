@@ -297,7 +297,7 @@ export function cityCopy(c: GenCity): CityCopy {
     `Vos commandes sont imprimées puis expédiées et livrées à ${c.name} (${c.cp}) et dans l'ensemble ${dep.de}. Le délai dépend du produit et des finitions choisies, indiqués lors de la configuration.`,
     `Nous livrons vos supports imprimés directement à ${c.name} (${c.cp}), à votre adresse professionnelle ou personnelle, partout ${dep.dans}.`,
     `Une fois votre fichier validé, votre commande part en production puis vous est livrée à ${c.name} (${c.cp}) ${dep.dans}, sans déplacement.`,
-    `La livraison couvre ${c.name} (${c.cp}) et tout le département : un forfait de livraison s'applique selon le support, et le délai est affiché avant validation.`,
+    `La livraison couvre ${c.name} (${c.cp}) et tout le département ; le délai est affiché avant validation.`,
     `Expédition rapide à ${c.name} (${c.cp}) et ${dep.dans} : le mode et le délai de livraison dépendent du produit et des finitions sélectionnées.`,
     `Vos supports sont livrés à ${c.name} (${c.cp}) et plus largement ${reg.dans}. Le délai varie selon le support et la finition, indiqué dès la configuration.`,
   ];
@@ -319,7 +319,7 @@ export function cityCopy(c: GenCity): CityCopy {
     },
     {
       heading: pick([`Livraison à ${c.name} et ${dep.dans}`, `Délais et livraison à ${c.name}`], s, 9),
-      paragraphs: [pick(livParas, s, 8), livraisonSecond],
+      paragraphs: [pick(livParas, s, 8), "Les frais de livraison sont calculés automatiquement selon les produits et le code postal, à partir des tarifs Print.com, sans majoration.", livraisonSecond],
     },
   ];
 
@@ -495,7 +495,7 @@ export function deptCopy(d: GenDept): DeptCopy {
   if (d.cityNames.length) {
     sections.push({
       heading: `Livraison dans les principales villes ${art.de}`,
-      paragraphs: ["Nous livrons l'ensemble du département, notamment :"],
+      paragraphs: ["Les frais de livraison sont calculés automatiquement selon les produits et le code postal, à partir des tarifs Print.com, sans majoration.", "Nous livrons l'ensemble du département, notamment :"],
       bullets: d.cityNames.slice(0, 30),
     });
   }

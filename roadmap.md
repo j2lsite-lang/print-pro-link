@@ -10,7 +10,7 @@
 - [x] Replace fixed shipping with unmarked-up real supplier shipping, invalidate on address/service changes, and use manual quote when whole-cart transport is unverified.
 - [x] Revalidate transport server-side and display HT, VAT and TTC consistently in cart and quote.
 - [x] Test single/multiple-product quotes, manipulated prices and unavailable transport without sending customer emails or publishing; delete test records.
-- [ ] Automatic multi-product transport: blocked by Print.com combined-shipment "could not determine packing suggestion"; keep "Livraison calculée sur devis" until a successful grouping contract is provided.
+- [x] Automatic multi-product transport: each line uses real unmarked-up Print.com transport, summed as approved on 23 December 2026.
 - [x] Preserve originating product URL and full selection across general forms and cart quotes; browser flow and actual email renderer verified without sending or publishing; Worker unchanged. Server changes prepared, not deployed pending publication approval.
 - [x] Correct existing Worker routing, legacy city redirects, initial catalog HTML and shared metadata without deployment.
 - [x] Check all sitemap routes against generated HTML/Worker inventories and analyze local-page similarity; preserve valid pages.
@@ -31,3 +31,5 @@
 - [x] 100 mots-clés (deux fichiers concurrents) : 15 titres, descriptions, H2, FAQ, accueil et 4 392 pages locales enrichis sur des produits réels ; marques et prestations absentes exclues ; récapitulatif dans les Fichiers ; Worker 4.6.3 inchangé.
 - [x] Fiches trop profondes : les 5 sous-rubriques de plus de 60 produits lient désormais toutes leurs fiches (128 liens ajoutés) ; toutes les fiches à 3 clics maximum de l'accueil, sans nouvelle URL ni lien sur les pages géographiques.
 - [x] Maillage global : toutes les rubriques, thèmes et fiches à 3 clics maximum de l'accueil (liens « Tout le catalogue » et « Idées par thème » ajoutés sur l'accueil, test de profondeur) ; Worker 4.6.3 inchangé.
+- [x] Anciennes mentions de forfait supprimées : page Livraison, fiches et pages géographiques (sources + fichiers générés) ; calcul selon produits/code postal, sans majoration.
+- [x] Devis réel DEVIS-4FE6BFB4 envoyé à contact@j2lprint.fr : produits 17,90 € HT, livraison 6,95 € HT, total 24,85 € HT, TVA 4,97 €, TTC 29,82 € ; e-mail accepté, 26 tests ciblés réussis, sans publication ni déploiement.

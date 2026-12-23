@@ -85,10 +85,9 @@ export default function Livraison() {
 
           <div className="glass-card p-6 space-y-3">
             <h2 className="font-display text-lg font-semibold text-foreground">Frais de livraison</h2>
-            <p>Les frais de livraison sont calculés en fonction du poids, du volume et de la destination. Ils sont indiqués sur chaque devis.</p>
+            <p>Les frais de livraison sont calculés automatiquement selon les produits et le code postal, à partir des tarifs Print.com, sans majoration. Ils sont inclus dans les totaux HT, TVA et TTC du panier et du devis.</p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-foreground">France métropolitaine :</strong> À partir de 6,90€ HT selon poids</li>
-              <li><strong className="text-foreground">Franco de port :</strong> Offert à partir de 250€ HT de commande (hors exceptions)</li>
+              <li><strong className="text-foreground">France métropolitaine :</strong> Tarif de transport calculé automatiquement selon les produits et le code postal, sans forfait ni majoration</li>
               <li><strong className="text-foreground">Enlèvement sur place :</strong> Gratuit à notre adresse à Uxegney (88)</li>
             </ul>
           </div>
