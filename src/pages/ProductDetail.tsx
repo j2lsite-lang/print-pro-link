@@ -767,6 +767,9 @@ export default function ProductDetail() {
       : `Configurez ${productName} et demandez un devis chez J2L Print. Impression professionnelle, tarif sur devis et livraison en France.`,
     ogType: "product",
     ogImage: productMetaImage,
+    // Garder l'offre, le fil d'Ariane et la FAQ transmis à Google : sans cela la
+    // fiche perd ses données produit dès que la page est chargée.
+    jsonLd: prerendered?.jsonLd.length ? prerendered.jsonLd : undefined,
   });
   useEffect(() => {
     if (!sku) return;
