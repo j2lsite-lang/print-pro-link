@@ -47,6 +47,30 @@ export interface GenCity {
   sectors?: string[];
   audiences?: string;
   events?: string;
+  /** Population officielle de la commune (geo.api.gouv.fr), quand elle est connue. */
+  population?: number;
+}
+
+/** "environ 332 000" : arrondi lisible d'une population officielle. */
+export function roundedPopulation(n: number): string {
+  const step = n >= 10000 ? 1000 : n >= 1000 ? 100 : 10;
+  return (Math.round(n / step) * step).toLocaleString("fr-FR").replace(/[\u202f\u00a0 ]/g, "\u00a0");
+}
+
+/** "L'Yonne", "Le Doubs", "Les Vosges", "Paris" : nom du territoire en début de phrase. */
+export function territorySubject(name: string): string {
+  const d = article(name).de;
+  if (d.startsWith("de l'")) return `L'${name}`;
+  if (d.startsWith("de la ")) return `La ${name}`;
+  if (d.startsWith("des ")) return `Les ${name}`;
+  if (d.startsWith("du ")) return `Le ${name}`;
+  return name;
+}
+
+/** "de l'Aube, de la Côte-d'Or et du Loiret" */
+function listOf(names: string[]): string {
+  const parts = names.map((n) => article(n).de);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} et ${parts.at(-1)}` : parts[0] || "";
 }
 
 // ── city archetypes ─────────────────────────────────────────────────────────
@@ -157,7 +181,7 @@ const WHY_ARGS = [
   "La vérification de vos fichiers avant impression (résolution, fonds perdus, CMJN).",
   "L'impression numérique et offset, selon le tirage et le rendu recherchés.",
   "Le grand format pour vos affiches, bâches, panneaux et PLV.",
-  "Un devis personnalisé lorsque votre projet le nécessite.",
+  "Un rappel téléphonique sur simple demande pour préciser votre projet.",
   "La livraison en France, directement à votre adresse.",
   "Un interlocuteur professionnel pour vous accompagner sur vos projets.",
   "Une gamme complète centralisée : papeterie, signalétique, textile, objets et emballages.",
@@ -195,7 +219,9 @@ export function cityCopy(c: GenCity): CityCopy {
   const ap = ARCHETYPE_PROFILES[arch];
   const econ =
     c.economy ||
-    `${c.name} réunit un tissu dynamique de commerces, d'artisans et d'entreprises ${dep.de}.`;
+    (c.population
+      ? `${c.name}, commune d'environ ${roundedPopulation(c.population)} habitants ${dep.de}, réunit un tissu dynamique de commerces, d'artisans et d'entreprises.`
+      : `${c.name} réunit un tissu dynamique de commerces, d'artisans et d'entreprises ${dep.de}.`);
   const audiences = c.audiences || ap.audience;
   const sectors = (c.sectors && c.sectors.length ? c.sectors : ap.sectors).slice(0, 6);
   const neigh = c.neighbors.slice(0, 6);
@@ -226,7 +252,7 @@ export function cityCopy(c: GenCity): CityCopy {
     [
       `Impression professionnelle livrée à ${c.name} (${c.cp}) : flyers, cartes de visite, affiches, banderoles et PLV. Demande de devis en ligne, livraison ${dep.dans}.`,
       `J2L Print, imprimeur en ligne livrant à ${c.name} : supports de communication, tarif sur devis et livraison ${dep.dans} sans déplacement.`,
-      `Configurez vos supports imprimés et demandez votre devis et faites-vous livrer à ${c.name} (${c.cp}) : impression, finitions et grand format livrés ${reg.dans}.`,
+      `Configurez vos supports imprimés, demandez votre devis et faites-vous livrer à ${c.name} (${c.cp}) : impression, finitions et grand format livrés ${reg.dans}.`,
     ],
     s,
     3,
@@ -407,6 +433,8 @@ export interface GenDept {
   cityNames: string[];
   economy?: string;
   sectors?: string[];
+  /** Faits officiels : préfecture, population, nombre de communes, départements limitrophes. */
+  facts?: { prefecture: string; population: number; communes: number; borderNames: string[] };
 }
 
 export interface DeptCopy {
@@ -427,9 +455,22 @@ export function deptCopy(d: GenDept): DeptCopy {
   const s = seedOf(d.slug);
   const art = article(d.name);
   const reg = article(d.region);
+  const subject = territorySubject(d.name);
+  const plural = subject.startsWith("Les ");
+  // Faits officiels propres au département : chaque page porte un texte qui lui est propre.
+  const factLine = d.facts
+    ? `${subject} (${d.code}) ${plural ? "comptent" : "compte"} environ ${roundedPopulation(d.facts.population)} habitants répartis dans ${d.facts.communes} communes, avec ${d.facts.prefecture} pour préfecture.`
+    : "";
+  const borderLine = d.facts?.borderNames.length
+    ? `Ce département est limitrophe ${listOf(d.facts.borderNames)}.`
+    : "";
   const econ =
     d.economy ||
-    `Le département ${d.name} (${d.code}) réunit un tissu varié de commerces, d'artisans, de PME et de collectivités, ${reg.dans}.`;
+    factLine ||
+    `${subject} (${d.code}) ${plural ? "réunissent" : "réunit"} un tissu varié de commerces, d'artisans, de PME et de collectivités.`;
+  // La présentation du territoire n'est écrite qu'une fois : l'introduction porte
+  // le profil, la première section les faits qui n'y figurent pas encore.
+  const lead = [d.economy ? factLine : "", borderLine].filter(Boolean).join(" ");
   const sectors = (d.sectors && d.sectors.length ? d.sectors : rotate(SECTOR_POOL, s, 5, 2)).slice(0, 5);
 
   const title = pick(
@@ -461,7 +502,7 @@ export function deptCopy(d: GenDept): DeptCopy {
   const heroEyebrow = `Imprimerie en ligne · ${d.region}`;
   const heroTagline = pick(
     [
-      `Configurez vos supports et demandez votre devis et faites-vous livrer ${art.dans}, des grandes villes aux communes rurales.`,
+      `Configurez vos supports, demandez votre devis et faites-vous livrer ${art.dans}, des grandes villes aux communes rurales.`,
       `Une imprimerie en ligne complète pour les professionnels ${art.de}, avec livraison ${reg.dans}.`,
     ],
     s,
@@ -477,7 +518,7 @@ export function deptCopy(d: GenDept): DeptCopy {
     {
       heading: `Impression professionnelle ${art.dans}`,
       paragraphs: [
-        `${econ} Pour répondre à ces besoins, J2L Print réunit en ligne toute la chaîne d'impression : papeterie, signalétique, grand format, adhésifs, textiles et objets publicitaires.`,
+        `${lead ? `${lead} ` : ""}Pour les entreprises, commerces, artisans et collectivités ${art.de}, J2L Print réunit en ligne tous les travaux d'imprimerie : papeterie, signalétique, grand format, adhésifs, textiles et objets publicitaires.`,
       ],
     },
     {

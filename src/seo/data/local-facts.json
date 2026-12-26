@@ -1,0 +1,1780 @@
+{
+"_source": "geo.api.gouv.fr (communes, départements) et contours officiels des départements ; relevé du 26/12/2026",
+"departments": {
+"01": {
+"prefecture": "Bourg-en-Bresse",
+"population": 679344,
+"communes": 391,
+"borders": [
+"38",
+"39",
+"69",
+"71",
+"73",
+"74"
+]
+},
+"02": {
+"prefecture": "Laon",
+"population": 523342,
+"communes": 797,
+"borders": [
+"08",
+"51",
+"59",
+"60",
+"77",
+"80"
+]
+},
+"03": {
+"prefecture": "Moulins",
+"population": 333298,
+"communes": 317,
+"borders": [
+"18",
+"23",
+"42",
+"58",
+"63",
+"71"
+]
+},
+"04": {
+"prefecture": "Digne-les-Bains",
+"population": 168054,
+"communes": 198,
+"borders": [
+"05",
+"06",
+"26",
+"83",
+"84"
+]
+},
+"05": {
+"prefecture": "Gap",
+"population": 143467,
+"communes": 162,
+"borders": [
+"04",
+"26",
+"38",
+"73"
+]
+},
+"06": {
+"prefecture": "Nice",
+"population": 1128418,
+"communes": 163,
+"borders": [
+"04",
+"83"
+]
+},
+"07": {
+"prefecture": "Privas",
+"population": 334231,
+"communes": 335,
+"borders": [
+"26",
+"30",
+"38",
+"42",
+"43",
+"48",
+"84"
+]
+},
+"08": {
+"prefecture": "Charleville-Mézières",
+"population": 265893,
+"communes": 447,
+"borders": [
+"02",
+"51",
+"55"
+]
+},
+"09": {
+"prefecture": "Foix",
+"population": 155722,
+"communes": 325,
+"borders": [
+"11",
+"31",
+"66"
+]
+},
+"10": {
+"prefecture": "Troyes",
+"population": 310447,
+"communes": 431,
+"borders": [
+"21",
+"51",
+"52",
+"77",
+"89"
+]
+},
+"11": {
+"prefecture": "Carcassonne",
+"population": 379648,
+"communes": 433,
+"borders": [
+"09",
+"31",
+"34",
+"66",
+"81"
+]
+},
+"12": {
+"prefecture": "Rodez",
+"population": 279609,
+"communes": 285,
+"borders": [
+"15",
+"30",
+"34",
+"46",
+"48",
+"81",
+"82"
+]
+},
+"13": {
+"prefecture": "Marseille",
+"population": 2087658,
+"communes": 119,
+"borders": [
+"30",
+"83",
+"84"
+]
+},
+"14": {
+"prefecture": "Caen",
+"population": 709441,
+"communes": 526,
+"borders": [
+"27",
+"50",
+"61"
+]
+},
+"15": {
+"prefecture": "Aurillac",
+"population": 144196,
+"communes": 250,
+"borders": [
+"12",
+"19",
+"43",
+"46",
+"48",
+"63"
+]
+},
+"16": {
+"prefecture": "Angoulême",
+"population": 352683,
+"communes": 359,
+"borders": [
+"17",
+"24",
+"79",
+"86",
+"87"
+]
+},
+"17": {
+"prefecture": "La Rochelle",
+"population": 672279,
+"communes": 462,
+"borders": [
+"16",
+"24",
+"33",
+"79",
+"85"
+]
+},
+"18": {
+"prefecture": "Bourges",
+"population": 298660,
+"communes": 286,
+"borders": [
+"03",
+"23",
+"36",
+"41",
+"45",
+"58"
+]
+},
+"19": {
+"prefecture": "Tulle",
+"population": 240826,
+"communes": 277,
+"borders": [
+"15",
+"23",
+"24",
+"46",
+"63",
+"87"
+]
+},
+"21": {
+"prefecture": "Dijon",
+"population": 540100,
+"communes": 698,
+"borders": [
+"10",
+"39",
+"52",
+"58",
+"70",
+"71",
+"89"
+]
+},
+"22": {
+"prefecture": "Saint-Brieuc",
+"population": 611859,
+"communes": 344,
+"borders": [
+"29",
+"35",
+"56"
+]
+},
+"23": {
+"prefecture": "Guéret",
+"population": 115527,
+"communes": 255,
+"borders": [
+"03",
+"18",
+"19",
+"36",
+"63",
+"87"
+]
+},
+"24": {
+"prefecture": "Périgueux",
+"population": 417614,
+"communes": 503,
+"borders": [
+"16",
+"17",
+"19",
+"33",
+"46",
+"47",
+"87"
+]
+},
+"25": {
+"prefecture": "Besançon",
+"population": 547163,
+"communes": 563,
+"borders": [
+"39",
+"70",
+"90"
+]
+},
+"26": {
+"prefecture": "Valence",
+"population": 524207,
+"communes": 362,
+"borders": [
+"04",
+"05",
+"07",
+"38",
+"84"
+]
+},
+"27": {
+"prefecture": "Évreux",
+"population": 602714,
+"communes": 585,
+"borders": [
+"14",
+"28",
+"60",
+"61",
+"76",
+"78",
+"95"
+]
+},
+"28": {
+"prefecture": "Chartres",
+"population": 433129,
+"communes": 363,
+"borders": [
+"27",
+"41",
+"45",
+"61",
+"72",
+"78",
+"91"
+]
+},
+"29": {
+"prefecture": "Quimper",
+"population": 933455,
+"communes": 277,
+"borders": [
+"22",
+"56"
+]
+},
+"2A": {
+"prefecture": "Ajaccio",
+"population": 168306,
+"communes": 124,
+"borders": [
+"2B"
+]
+},
+"2B": {
+"prefecture": "Bastia",
+"population": 187180,
+"communes": 236,
+"borders": [
+"2A"
+]
+},
+"30": {
+"prefecture": "Nîmes",
+"population": 770940,
+"communes": 350,
+"borders": [
+"07",
+"12",
+"13",
+"34",
+"48",
+"84"
+]
+},
+"31": {
+"prefecture": "Toulouse",
+"population": 1471468,
+"communes": 586,
+"borders": [
+"09",
+"11",
+"32",
+"65",
+"81",
+"82"
+]
+},
+"32": {
+"prefecture": "Auch",
+"population": 192645,
+"communes": 458,
+"borders": [
+"31",
+"40",
+"47",
+"64",
+"65",
+"82"
+]
+},
+"33": {
+"prefecture": "Bordeaux",
+"population": 1690493,
+"communes": 534,
+"borders": [
+"17",
+"24",
+"40",
+"47"
+]
+},
+"34": {
+"prefecture": "Montpellier",
+"population": 1230289,
+"communes": 341,
+"borders": [
+"11",
+"12",
+"30",
+"81"
+]
+},
+"35": {
+"prefecture": "Rennes",
+"population": 1120666,
+"communes": 332,
+"borders": [
+"22",
+"44",
+"49",
+"50",
+"53",
+"56"
+]
+},
+"36": {
+"prefecture": "Châteauroux",
+"population": 216069,
+"communes": 241,
+"borders": [
+"18",
+"23",
+"37",
+"41",
+"86",
+"87"
+]
+},
+"37": {
+"prefecture": "Tours",
+"population": 619362,
+"communes": 272,
+"borders": [
+"36",
+"41",
+"49",
+"72",
+"86"
+]
+},
+"38": {
+"prefecture": "Grenoble",
+"population": 1298990,
+"communes": 512,
+"borders": [
+"01",
+"05",
+"07",
+"26",
+"42",
+"69",
+"73"
+]
+},
+"39": {
+"prefecture": "Lons-le-Saunier",
+"population": 257973,
+"communes": 492,
+"borders": [
+"01",
+"21",
+"25",
+"70",
+"71"
+]
+},
+"40": {
+"prefecture": "Mont-de-Marsan",
+"population": 433570,
+"communes": 327,
+"borders": [
+"32",
+"33",
+"47",
+"64"
+]
+},
+"41": {
+"prefecture": "Blois",
+"population": 328543,
+"communes": 267,
+"borders": [
+"18",
+"28",
+"36",
+"37",
+"45",
+"72"
+]
+},
+"42": {
+"prefecture": "Saint-Étienne",
+"population": 774133,
+"communes": 320,
+"borders": [
+"03",
+"07",
+"38",
+"43",
+"63",
+"69",
+"71"
+]
+},
+"43": {
+"prefecture": "Le Puy-en-Velay",
+"population": 228654,
+"communes": 257,
+"borders": [
+"07",
+"15",
+"42",
+"48",
+"63"
+]
+},
+"44": {
+"prefecture": "Nantes",
+"population": 1487570,
+"communes": 207,
+"borders": [
+"35",
+"49",
+"56",
+"85"
+]
+},
+"45": {
+"prefecture": "Orléans",
+"population": 691268,
+"communes": 325,
+"borders": [
+"18",
+"28",
+"41",
+"58",
+"77",
+"89",
+"91"
+]
+},
+"46": {
+"prefecture": "Cahors",
+"population": 176473,
+"communes": 312,
+"borders": [
+"12",
+"15",
+"19",
+"24",
+"47",
+"82"
+]
+},
+"47": {
+"prefecture": "Agen",
+"population": 333602,
+"communes": 319,
+"borders": [
+"24",
+"32",
+"33",
+"40",
+"46",
+"82"
+]
+},
+"48": {
+"prefecture": "Mende",
+"population": 76486,
+"communes": 152,
+"borders": [
+"07",
+"12",
+"15",
+"30",
+"43"
+]
+},
+"49": {
+"prefecture": "Angers",
+"population": 833776,
+"communes": 176,
+"borders": [
+"35",
+"37",
+"44",
+"53",
+"72",
+"79",
+"85",
+"86"
+]
+},
+"50": {
+"prefecture": "Saint-Lô",
+"population": 497522,
+"communes": 445,
+"borders": [
+"14",
+"35",
+"53",
+"61"
+]
+},
+"51": {
+"prefecture": "Châlons-en-Champagne",
+"population": 563076,
+"communes": 610,
+"borders": [
+"02",
+"08",
+"10",
+"52",
+"55",
+"77"
+]
+},
+"52": {
+"prefecture": "Chaumont",
+"population": 168331,
+"communes": 426,
+"borders": [
+"10",
+"21",
+"51",
+"55",
+"70",
+"88"
+]
+},
+"53": {
+"prefecture": "Laval",
+"population": 305468,
+"communes": 240,
+"borders": [
+"35",
+"49",
+"50",
+"61",
+"72"
+]
+},
+"54": {
+"prefecture": "Nancy",
+"population": 732236,
+"communes": 591,
+"borders": [
+"55",
+"57",
+"67",
+"88"
+]
+},
+"55": {
+"prefecture": "Bar-le-Duc",
+"population": 180290,
+"communes": 499,
+"borders": [
+"08",
+"51",
+"52",
+"54",
+"88"
+]
+},
+"56": {
+"prefecture": "Vannes",
+"population": 783390,
+"communes": 249,
+"borders": [
+"22",
+"29",
+"35",
+"44"
+]
+},
+"57": {
+"prefecture": "Metz",
+"population": 1051309,
+"communes": 725,
+"borders": [
+"54",
+"67"
+]
+},
+"58": {
+"prefecture": "Nevers",
+"population": 201417,
+"communes": 309,
+"borders": [
+"03",
+"18",
+"21",
+"45",
+"71",
+"89"
+]
+},
+"59": {
+"prefecture": "Lille",
+"population": 2615635,
+"communes": 647,
+"borders": [
+"02",
+"62",
+"80"
+]
+},
+"60": {
+"prefecture": "Beauvais",
+"population": 829899,
+"communes": 680,
+"borders": [
+"02",
+"27",
+"76",
+"77",
+"80",
+"95"
+]
+},
+"61": {
+"prefecture": "Alençon",
+"population": 275201,
+"communes": 381,
+"borders": [
+"14",
+"27",
+"28",
+"50",
+"53",
+"72"
+]
+},
+"62": {
+"prefecture": "Arras",
+"population": 1457905,
+"communes": 887,
+"borders": [
+"59",
+"80"
+]
+},
+"63": {
+"prefecture": "Clermont-Ferrand",
+"population": 664453,
+"communes": 463,
+"borders": [
+"03",
+"15",
+"19",
+"23",
+"42",
+"43"
+]
+},
+"64": {
+"prefecture": "Pau",
+"population": 706564,
+"communes": 545,
+"borders": [
+"32",
+"40",
+"65"
+]
+},
+"65": {
+"prefecture": "Tarbes",
+"population": 231349,
+"communes": 469,
+"borders": [
+"31",
+"32",
+"64"
+]
+},
+"66": {
+"prefecture": "Perpignan",
+"population": 496855,
+"communes": 226,
+"borders": [
+"09",
+"11"
+]
+},
+"67": {
+"prefecture": "Strasbourg",
+"population": 1163810,
+"communes": 514,
+"borders": [
+"54",
+"57",
+"68",
+"88"
+]
+},
+"68": {
+"prefecture": "Colmar",
+"population": 770738,
+"communes": 366,
+"borders": [
+"67",
+"88",
+"90"
+]
+},
+"69": {
+"prefecture": "Lyon",
+"population": 1914667,
+"communes": 266,
+"borders": [
+"01",
+"38",
+"42",
+"71"
+]
+},
+"70": {
+"prefecture": "Vesoul",
+"population": 233185,
+"communes": 536,
+"borders": [
+"21",
+"25",
+"39",
+"52",
+"88",
+"90"
+]
+},
+"71": {
+"prefecture": "Mâcon",
+"population": 550310,
+"communes": 563,
+"borders": [
+"01",
+"03",
+"21",
+"39",
+"42",
+"58",
+"69"
+]
+},
+"72": {
+"prefecture": "Le Mans",
+"population": 566733,
+"communes": 352,
+"borders": [
+"28",
+"37",
+"41",
+"49",
+"53",
+"61"
+]
+},
+"73": {
+"prefecture": "Chambéry",
+"population": 448226,
+"communes": 273,
+"borders": [
+"01",
+"05",
+"38",
+"74"
+]
+},
+"74": {
+"prefecture": "Annecy",
+"population": 861158,
+"communes": 279,
+"borders": [
+"01",
+"73"
+]
+},
+"75": {
+"prefecture": "Paris",
+"population": 2103778,
+"communes": 1,
+"borders": [
+"92",
+"93",
+"94"
+]
+},
+"76": {
+"prefecture": "Rouen",
+"population": 1260964,
+"communes": 707,
+"borders": [
+"27",
+"60",
+"80"
+]
+},
+"77": {
+"prefecture": "Melun",
+"population": 1468108,
+"communes": 507,
+"borders": [
+"02",
+"10",
+"45",
+"51",
+"60",
+"89",
+"91",
+"93",
+"94",
+"95"
+]
+},
+"78": {
+"prefecture": "Versailles",
+"population": 1485086,
+"communes": 259,
+"borders": [
+"27",
+"28",
+"91",
+"92",
+"95"
+]
+},
+"79": {
+"prefecture": "Niort",
+"population": 375229,
+"communes": 252,
+"borders": [
+"16",
+"17",
+"49",
+"85",
+"86"
+]
+},
+"80": {
+"prefecture": "Amiens",
+"population": 565413,
+"communes": 771,
+"borders": [
+"02",
+"59",
+"60",
+"62",
+"76"
+]
+},
+"81": {
+"prefecture": "Albi",
+"population": 397352,
+"communes": 314,
+"borders": [
+"11",
+"12",
+"31",
+"34",
+"82"
+]
+},
+"82": {
+"prefecture": "Montauban",
+"population": 265817,
+"communes": 195,
+"borders": [
+"12",
+"31",
+"32",
+"46",
+"47",
+"81"
+]
+},
+"83": {
+"prefecture": "Toulon",
+"population": 1119307,
+"communes": 153,
+"borders": [
+"04",
+"06",
+"13",
+"84"
+]
+},
+"84": {
+"prefecture": "Avignon",
+"population": 572056,
+"communes": 151,
+"borders": [
+"04",
+"07",
+"13",
+"26",
+"30",
+"83"
+]
+},
+"85": {
+"prefecture": "La Roche-sur-Yon",
+"population": 713609,
+"communes": 253,
+"borders": [
+"17",
+"44",
+"49",
+"79"
+]
+},
+"86": {
+"prefecture": "Poitiers",
+"population": 438897,
+"communes": 265,
+"borders": [
+"16",
+"36",
+"37",
+"49",
+"79",
+"87"
+]
+},
+"87": {
+"prefecture": "Limoges",
+"population": 373167,
+"communes": 195,
+"borders": [
+"16",
+"19",
+"23",
+"24",
+"36",
+"86"
+]
+},
+"88": {
+"prefecture": "Épinal",
+"population": 357248,
+"communes": 506,
+"borders": [
+"52",
+"54",
+"55",
+"67",
+"68",
+"70",
+"90"
+]
+},
+"89": {
+"prefecture": "Auxerre",
+"population": 332267,
+"communes": 423,
+"borders": [
+"10",
+"21",
+"45",
+"58",
+"77"
+]
+},
+"90": {
+"prefecture": "Belfort",
+"population": 140255,
+"communes": 101,
+"borders": [
+"25",
+"68",
+"70",
+"88"
+]
+},
+"91": {
+"prefecture": "Évry-Courcouronnes",
+"population": 1338485,
+"communes": 194,
+"borders": [
+"28",
+"45",
+"77",
+"78",
+"92",
+"94"
+]
+},
+"92": {
+"prefecture": "Nanterre",
+"population": 1654712,
+"communes": 36,
+"borders": [
+"75",
+"78",
+"91",
+"93",
+"94",
+"95"
+]
+},
+"93": {
+"prefecture": "Bobigny",
+"population": 1704316,
+"communes": 39,
+"borders": [
+"75",
+"77",
+"92",
+"94",
+"95"
+]
+},
+"94": {
+"prefecture": "Créteil",
+"population": 1426929,
+"communes": 47,
+"borders": [
+"75",
+"77",
+"91",
+"92",
+"93"
+]
+},
+"95": {
+"prefecture": "Pontoise",
+"population": 1281653,
+"communes": 183,
+"borders": [
+"27",
+"60",
+"77",
+"78",
+"92",
+"93"
+]
+},
+"971": {
+"prefecture": "Basse-Terre",
+"population": 384160,
+"communes": 32,
+"borders": []
+},
+"972": {
+"prefecture": "Fort-de-France",
+"population": 360630,
+"communes": 34,
+"borders": []
+},
+"973": {
+"prefecture": "Cayenne",
+"population": 293996,
+"communes": 22,
+"borders": []
+},
+"974": {
+"prefecture": "Saint-Denis",
+"population": 889679,
+"communes": 24,
+"borders": []
+},
+"976": {
+"prefecture": "Mamoudzou",
+"population": 256518,
+"communes": 17,
+"borders": []
+}
+},
+"cities": {
+"abbeville": 22395,
+"agde": 29939,
+"agen": 32801,
+"aix-en-provence": 149695,
+"aix-les-bains": 32406,
+"ajaccio": 76320,
+"albert": 9521,
+"albertville": 19978,
+"albi": 51290,
+"alencon": 25490,
+"ales": 46125,
+"algrange": 5802,
+"allonnes": 10739,
+"altkirch": 5687,
+"amberieu-en-bugey": 15934,
+"amboise": 12937,
+"amiens": 136449,
+"amneville": 10875,
+"angers": 159022,
+"anglet": 43271,
+"angouleme": 41908,
+"annecy": 132117,
+"annemasse": 37628,
+"annonay": 17274,
+"antibes": 77637,
+"antony": 64263,
+"arcachon": 11092,
+"argentan": 13527,
+"argenteuil": 106130,
+"arles": 51811,
+"arras": 42875,
+"asnieres-sur-seine": 93941,
+"aubagne": 47529,
+"aubenas": 12416,
+"aubervilliers": 88365,
+"aubusson": 3018,
+"auch": 22428,
+"aulnay-sous-bois": 87599,
+"auray": 14207,
+"aureilhan": 8031,
+"aurillac": 26214,
+"autun": 13172,
+"auxerre": 35097,
+"avignon": 92188,
+"avrille": 15251,
+"ay-champagne": 5103,
+"aytre": 9746,
+"baccarat": 4089,
+"bagneres-de-bigorre": 7114,
+"bagnols-sur-ceze": 18112,
+"baie-mahault": 30924,
+"bains": 1378,
+"bandol": 8267,
+"bar-le-duc": 14607,
+"bar-sur-aube": 4665,
+"bar-sur-seine": 2858,
+"barr": 7057,
+"basse-terre": 9417,
+"bastia": 46867,
+"bayeux": 12659,
+"bayonne": 54306,
+"beaucaire": 15692,
+"beaucourt": 4966,
+"beaune": 20352,
+"beauvais": 55550,
+"behren-les-forbach": 6166,
+"belfort": 45912,
+"benfeld": 5973,
+"bergerac": 27110,
+"besancon": 118489,
+"betheny": 6975,
+"beziers": 81545,
+"biarritz": 26206,
+"biguglia": 7642,
+"biscarrosse": 15836,
+"bischheim": 18558,
+"bischwiller": 12242,
+"bitche": 4966,
+"blagnac": 27604,
+"blois": 47219,
+"bobigny": 56927,
+"bogny-sur-meuse": 4889,
+"bordeaux": 267991,
+"borgo": 10311,
+"boulay-moselle": 5434,
+"bouligny": 2507,
+"boulogne-billancourt": 119019,
+"boulogne-sur-mer": 40539,
+"bourg-en-bresse": 42372,
+"bourges": 64186,
+"bourgoin-jallieu": 30151,
+"bressuire": 19970,
+"brest": 142346,
+"briancon": 11411,
+"brioude": 6527,
+"brive-la-gaillarde": 47095,
+"brumath": 10499,
+"brunstatt-didenheim": 8259,
+"bruyeres": 2923,
+"bulgneville": 1516,
+"buxerolles": 10289,
+"caen": 109400,
+"cagnes-sur-mer": 53354,
+"cahors": 20050,
+"calais": 67571,
+"caluire-et-cuire": 43597,
+"calvi": 5788,
+"canet-en-roussillon": 13227,
+"cannes": 74350,
+"carcassonne": 46080,
+"carpentras": 31619,
+"castelnaudary": 12151,
+"castelsarrasin": 14343,
+"castres": 42505,
+"cavaillon": 25636,
+"cayenne": 62675,
+"ceret": 7521,
+"cergy": 70906,
+"cernay": 12057,
+"cesson-sevigne": 18761,
+"challans": 22943,
+"chalon-sur-saone": 45102,
+"chalons-en-champagne": 42971,
+"chamalieres": 17509,
+"chambery": 59964,
+"chamonix-mont-blanc": 8705,
+"champagney": 3647,
+"champigneulles": 6551,
+"champigny-sur-marne": 78072,
+"charleville-mezieres": 45560,
+"charmes": 4484,
+"chartres": 38324,
+"chateau-gontier-sur-mayenne": 16584,
+"chateau-salins": 2296,
+"chateaudun": 12830,
+"chateauroux": 42963,
+"chatel-sur-moselle": 1723,
+"chatellerault": 31003,
+"chatenois": 4294,
+"chaumont": 20827,
+"chelles": 54620,
+"chenove": 14244,
+"cherbourg-en-cotentin": 78258,
+"chevigny-saint-sauveur": 11108,
+"chinon": 8144,
+"cholet": 54404,
+"clermont-ferrand": 146351,
+"clichy": 64410,
+"clouange": 3824,
+"cluses": 17795,
+"cognac": 18532,
+"colmar": 66970,
+"colombes": 91053,
+"colomiers": 40882,
+"commercy": 5350,
+"compiegne": 40761,
+"concarneau": 20845,
+"condom": 6473,
+"confolens": 2730,
+"contrexeville": 2923,
+"corbeil-essonnes": 54471,
+"corcieux": 1509,
+"cormontreuil": 6534,
+"cornimont": 3027,
+"corte": 7819,
+"cosne-cours-sur-loire": 9733,
+"coulaines": 8121,
+"courbevoie": 82902,
+"cournon-d-auvergne": 19951,
+"couzeix": 10195,
+"creil": 36301,
+"creteil": 93397,
+"creutzwald": 12254,
+"darney": 1091,
+"dax": 22109,
+"decize": 4932,
+"delle": 5623,
+"descartes": 3369,
+"dieppe": 28496,
+"dieuze": 2770,
+"digne-les-bains": 17979,
+"dijon": 161830,
+"dinan": 14764,
+"dole": 23840,
+"dombasle-sur-meurthe": 9424,
+"dompaire": 1077,
+"douai": 40250,
+"draguignan": 40826,
+"drancy": 72390,
+"dreux": 31543,
+"dunkerque": 86263,
+"dzaoudzi": 17831,
+"echirolles": 37491,
+"eckbolsheim": 7157,
+"eloyes": 3138,
+"embrun": 6412,
+"ensisheim": 7306,
+"epernay": 22174,
+"epinal": 32251,
+"epinay-sur-seine": 52833,
+"erstein": 10790,
+"etain": 3375,
+"evreux": 49360,
+"evry-courcouronnes": 66919,
+"fameck": 14788,
+"faulquemont": 5109,
+"fecamp": 17313,
+"figeac": 9793,
+"firminy": 17060,
+"fismes": 5850,
+"flers": 14432,
+"fleurance": 6247,
+"fleury-les-aubrais": 21804,
+"florange": 12035,
+"foix": 9934,
+"forbach": 20493,
+"fort-de-france": 75506,
+"fougeres": 20307,
+"fraize": 2843,
+"frejus": 59719,
+"freyming-merlebach": 13266,
+"frouard": 6444,
+"fumay": 3086,
+"gaillac": 16162,
+"gap": 41293,
+"geispolsheim": 7919,
+"gerardmer": 7581,
+"givet": 6364,
+"golbey": 8832,
+"gourdon": 4206,
+"granges-aumontzey": 2529,
+"granville": 12510,
+"grasse": 50970,
+"gray": 5365,
+"grenoble": 156140,
+"guebwiller": 11243,
+"guenange": 8083,
+"gueret": 12955,
+"guilherand-granges": 11235,
+"habsheim": 5076,
+"hagondange": 9278,
+"haguenau": 36391,
+"hayange": 15806,
+"heillecourt": 5414,
+"hericourt": 10621,
+"herouville-saint-clair": 23470,
+"hoenheim": 11742,
+"homecourt": 6254,
+"honfleur": 6640,
+"hyeres": 55858,
+"illkirch-graffenstaden": 27872,
+"illzach": 14923,
+"isle": 7995,
+"issoire": 15115,
+"issoudun": 11159,
+"issy-les-moulineaux": 67669,
+"ivry-sur-seine": 65064,
+"jarville-la-malgrange": 9356,
+"joeuf": 6392,
+"joigny": 9016,
+"joinville": 2915,
+"joue-les-tours": 38423,
+"jussey": 1558,
+"kingersheim": 13354,
+"koungou": 32156,
+"kourou": 24824,
+"l-isle-jourdain": 9537,
+"la-baule-escoublac": 16912,
+"la-bresse": 3853,
+"la-chapelle-saint-luc": 12648,
+"la-fleche": 14947,
+"la-roche-sur-yon": 54849,
+"la-rochelle": 79851,
+"la-seyne-sur-mer": 63732,
+"la-souterraine": 4978,
+"lamarche": 786,
+"lamballe-armor": 17241,
+"lanester": 23263,
+"langres": 7421,
+"lannion": 20315,
+"laon": 24220,
+"laval": 49400,
+"laxou": 14771,
+"le-ban-saint-martin": 4684,
+"le-blanc": 6164,
+"le-blanc-mesnil": 62376,
+"le-creusot": 20509,
+"le-gosier": 27757,
+"le-havre": 166687,
+"le-lamentin": 39400,
+"le-mans": 146249,
+"le-puy-en-velay": 18540,
+"le-robert": 21553,
+"le-tampon": 82579,
+"le-thillot": 3167,
+"le-tholy": 1489,
+"lens": 32920,
+"les-abymes": 51055,
+"les-ponts-de-ce": 13149,
+"les-sables-d-olonne": 49603,
+"les-sables-dolonne": 49603,
+"levallois-perret": 68092,
+"libourne": 25036,
+"lievin": 30063,
+"liffol-le-grand": 2097,
+"ligny-en-barrois": 3677,
+"lille": 238246,
+"limoges": 129937,
+"lingolsheim": 20826,
+"lisieux": 19645,
+"liverdun": 5580,
+"longwy": 15679,
+"lons-le-saunier": 16618,
+"lorient": 58329,
+"loudun": 6839,
+"lourdes": 13266,
+"louviers": 18705,
+"luce": 15921,
+"ludres": 5843,
+"lunel": 26623,
+"luneville": 18262,
+"lure": 7877,
+"lutterbach": 6851,
+"luxeuil-les-bains": 6663,
+"lyon": 519127,
+"macon": 35177,
+"maizieres-les-metz": 11580,
+"mamoudzou": 71437,
+"manosque": 22718,
+"mantes-la-jolie": 43526,
+"marange-silvange": 6539,
+"marly": 11995,
+"marmande": 17328,
+"marnay": 1528,
+"marseille": 886040,
+"martigues": 48298,
+"marvejols": 4764,
+"massy": 51729,
+"matoury": 36512,
+"mauriac": 3449,
+"maxeville": 10090,
+"mayenne": 12883,
+"mayenne-ville": 12883,
+"meaux": 56905,
+"melun": 45995,
+"mende": 12464,
+"merignac": 78090,
+"metz": 122572,
+"millau": 22044,
+"mirecourt": 4700,
+"moissac": 13419,
+"molsheim": 9318,
+"monistrol-sur-loire": 8823,
+"mont-de-marsan": 31592,
+"mont-saint-martin": 9361,
+"montargis": 14825,
+"montauban": 62945,
+"montbeliard": 24672,
+"montbrison": 16123,
+"montelimar": 40595,
+"monthureux-sur-saone": 857,
+"montigny-les-metz": 21718,
+"montlucon": 33147,
+"montpellier": 310240,
+"montreuil": 111934,
+"morhange": 3308,
+"morlaix": 15194,
+"moulins": 19206,
+"mourmelon-le-grand": 4895,
+"moyeuvre-grande": 7311,
+"mulhouse": 104978,
+"mundolsheim": 5322,
+"munster": 4738,
+"muret": 26079,
+"nancy": 103671,
+"nanterre": 97783,
+"nantes": 327734,
+"narbonne": 57587,
+"neufchateau": 6732,
+"neuilly-sur-seine": 59538,
+"neuves-maisons": 6524,
+"nevers": 33085,
+"nice": 357737,
+"nimes": 151839,
+"niort": 59854,
+"nogent-haute-marne": 3550,
+"nogent-sur-seine": 5537,
+"noisy-le-grand": 72978,
+"nomexy": 1905,
+"nouzonville": 5523,
+"obernai": 12587,
+"olivet": 23507,
+"orange": 29706,
+"orleans": 116357,
+"ostwald": 13946,
+"oyonnax": 22480,
+"pamiers": 16473,
+"panazol": 11342,
+"paris": 2103778,
+"parthenay": 10140,
+"pau": 80441,
+"perigueux": 29055,
+"perpignan": 121616,
+"pessac": 67339,
+"petite-rosselle": 6171,
+"pfastatt": 10314,
+"phalsbourg": 4688,
+"plerin": 14425,
+"plombieres-les-bains": 1573,
+"pointe-a-pitre": 15040,
+"poissy": 40983,
+"poitiers": 89916,
+"pompey": 4780,
+"pont-a-mousson": 14190,
+"pont-sainte-marie": 5249,
+"pontarlier": 18067,
+"pontault-combault": 39096,
+"pontivy": 14640,
+"pontoise": 31970,
+"port-sur-saone": 2949,
+"porto-vecchio": 11198,
+"privas": 8538,
+"propriano": 3996,
+"provencheres-et-colroy": 1283,
+"quimper": 64385,
+"rambervillers": 5018,
+"raon-l-etape": 5886,
+"reichshoffen": 5418,
+"reims": 177674,
+"remiremont": 7388,
+"rennes": 230890,
+"rethel": 7444,
+"revin": 5716,
+"reze": 43556,
+"ribeauville": 4685,
+"riedisheim": 12200,
+"riom": 18820,
+"rioz": 2398,
+"rixheim": 14380,
+"roanne": 35409,
+"rochefort": 23460,
+"rodez": 23981,
+"romans-sur-isere": 33464,
+"rombas": 9371,
+"romilly-sur-seine": 14959,
+"romorantin-lanthenay": 18373,
+"roubaix": 98286,
+"rouen": 117662,
+"royan": 19425,
+"rueil-malmaison": 82874,
+"sable-sur-sarthe": 12326,
+"saint-amand-montrond": 9899,
+"saint-andre-les-vergers": 12806,
+"saint-avold": 14755,
+"saint-brieuc": 44364,
+"saint-chamond": 35646,
+"saint-chely-d-apcher": 3955,
+"saint-claude": 8386,
+"saint-cyr-sur-loire": 17029,
+"saint-denis": 149077,
+"saint-denis-reunion": 155634,
+"saint-die-des-vosges": 19251,
+"saint-dizier": 22858,
+"saint-esteve": 11630,
+"saint-etienne": 173136,
+"saint-etienne-du-rouvray": 29518,
+"saint-flour": 6391,
+"saint-germain-en-laye": 45931,
+"saint-girons": 6008,
+"saint-herblain": 50973,
+"saint-jean-de-la-ruelle": 16768,
+"saint-junien": 11415,
+"saint-laurent-du-maroni": 54429,
+"saint-lo": 19471,
+"saint-louis": 22805,
+"saint-loup-sur-semouse": 2814,
+"saint-malo": 47439,
+"saint-martin-d-heres": 37695,
+"saint-maur-des-fosses": 76572,
+"saint-max": 9913,
+"saint-mihiel": 3772,
+"saint-nazaire": 74568,
+"saint-nicolas-de-port": 7359,
+"saint-paul": 108088,
+"saint-paul-reunion": 108088,
+"saint-pierre": 85038,
+"saint-pierre-des-corps": 15898,
+"saint-pierre-reunion": 85038,
+"saint-priest": 49229,
+"saint-quentin": 52813,
+"saint-raphael": 37113,
+"saint-sebastien-sur-loire": 28596,
+"sainte-marie-aux-mines": 4851,
+"sainte-menehould": 4146,
+"sainte-savine": 10289,
+"saintes": 25363,
+"salon-de-provence": 44194,
+"sanary-sur-mer": 18538,
+"sarcelles": 59173,
+"sarlat-la-caneda": 8763,
+"sarrebourg": 12170,
+"sarreguemines": 20143,
+"sartene": 3742,
+"sartrouville": 52763,
+"saulxures-sur-moselotte": 2566,
+"saumur": 26241,
+"sausheim": 5666,
+"saverne": 11460,
+"savigny-sur-orge": 37601,
+"schiltigheim": 34708,
+"schoelcher": 19478,
+"sedan": 16667,
+"selestat": 19589,
+"senlis": 15157,
+"senones": 2205,
+"sens": 27106,
+"sete": 45337,
+"sezanne": 4576,
+"sisteron": 7850,
+"soissons": 28046,
+"sotteville-les-rouen": 29003,
+"souffelweyersheim": 8239,
+"soultz-haut-rhin": 7012,
+"soyaux": 10087,
+"stenay": 2403,
+"stiring-wendel": 10956,
+"strasbourg": 293771,
+"talange": 8120,
+"talant": 11896,
+"talence": 46338,
+"tarbes": 44399,
+"thann": 7762,
+"thaon-les-vosges": 8547,
+"thionville": 42658,
+"thonon-les-bains": 37928,
+"thouars": 13891,
+"tinqueux": 10771,
+"tomblaine": 9117,
+"toul": 15768,
+"toulon": 179116,
+"toulouse": 514819,
+"tourcoing": 98772,
+"tournefeuille": 30168,
+"tours": 139259,
+"troyes": 62088,
+"tulle": 13401,
+"uckange": 7021,
+"ussel": 9187,
+"vagney": 3843,
+"valdoie": 5175,
+"valence": 64458,
+"valenciennes": 43468,
+"vandoeuvre-les-nancy": 29942,
+"vannes": 55790,
+"varennes-vauzelles": 9146,
+"vaucouleurs": 1906,
+"vaulx-en-velin": 53069,
+"vendenheim": 6137,
+"vendome": 15758,
+"venissieux": 65502,
+"ventron": 805,
+"verdun": 16890,
+"vernon": 25290,
+"versailles": 84095,
+"vesoul": 15078,
+"vichy": 25115,
+"vienne": 31778,
+"vierzon": 25068,
+"villefranche-de-rouergue": 11271,
+"villejuif": 60183,
+"villenave-d-ornon": 42545,
+"villeneuve-d-ascq": 62868,
+"villeneuve-les-avignon": 13148,
+"villeneuve-sur-lot": 22350,
+"villers-les-nancy": 14718,
+"villerupt": 10102,
+"villeurbanne": 163684,
+"vincey": 2053,
+"vitre": 19365,
+"vitry-le-francois": 10996,
+"vitry-sur-seine": 93963,
+"vittel": 4780,
+"voiron": 21847,
+"vouziers": 3825,
+"vrigne-aux-bois": 3518,
+"wasselonne": 5780,
+"wassy": 2771,
+"wintzenheim": 8059,
+"wissembourg": 7566,
+"wittelsheim": 10645,
+"wittenheim": 15553,
+"woippy": 14967,
+"xertigny": 2589,
+"yssingeaux": 7415,
+"yutz": 17391
+}
+}

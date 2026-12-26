@@ -3,6 +3,7 @@
 // truth for the city / department / region SEO pages and the sitemaps.
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import localFacts from "../../src/seo/data/local-facts.json";
 
 export interface GeoCity {
   name: string;
@@ -135,6 +136,7 @@ export function loadGeo(): GeoData {
 
   const validSlugs = new Set(cities.map((c) => c.slug));
   const validDeptSlugs = new Set(departmentsKept.map((d) => d.slug));
+  const slugByCode = new Map(departmentsKept.map((d) => [d.code, d.slug]));
   cache = {
     cities: cities.map((c) => ({
       ...c,
@@ -147,9 +149,11 @@ export function loadGeo(): GeoData {
       citySlugs: (d.citySlugs || [])
         .map((s) => CITY_SLUG_REDIRECTS[s] || s)
         .filter((s, i, arr) => validSlugs.has(s) && arr.indexOf(s) === i),
-      neighborDepartmentSlugs: (d.neighborDepartmentSlugs || []).filter((s) =>
-        validDeptSlugs.has(s),
-      ),
+      // Départements réellement limitrophes (contours officiels), jamais la
+      // simple liste des départements de la même région.
+      neighborDepartmentSlugs: ((localFacts.departments as Record<string, { borders: string[] }>)[d.code]?.borders || [])
+        .map((code) => slugByCode.get(code) || "")
+        .filter((s) => validDeptSlugs.has(s)),
     })),
     regions: regions.map((r) => ({
       ...r,

@@ -279,7 +279,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         internalLinks: [
           { heading: "Le catalogue", links: catLink },
           { heading: "Votre territoire", links: pl.up },
-          ...(siblings.length ? [{ heading: pl.scope === "ville" ? "Villes proches" : "Départements voisins", links: siblings }] : []),
+          ...(siblings.length ? [{ heading: pl.scope === "ville" ? "Villes proches" : "Départements limitrophes", links: siblings }] : []),
           ...(pl.served.length ? [{ heading: pl.scope === "departement" ? `${o.label} dans les villes desservies` : `${o.label} par département`, links: pl.served.map((z) => ({ label: `${o.label} ${z.scope === "ville" ? `à ${z.name}` : article(z.name).dans}`, path: `/${z.scope}/${z.slug}/${o.slug}` })) }] : []),
           { heading: `Autres impressions ${pl.where}`, links: otherOffers },
         ],

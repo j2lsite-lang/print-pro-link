@@ -471,8 +471,8 @@ export const CCI_GRAND_EST: LinkItem = {
 // Shared catalogue of the most-requested supports. The H3 set required by the
 // brief; cards link only to existing /categorie/* pages.
 export const PRODUCT_CARDS: ProductCard[] = [
-  { label: "Flyers et dépliants", path: "/categorie/impression-papier", icon: "FileText", description: "Prospection et boîtage, du tirage unitaire aux grandes séries." },
-  { label: "Cartes de visite", path: "/categorie/impression-papier", icon: "CreditCard", description: "Papiers et finitions premium pour une première impression soignée." },
+  { label: "Flyers et dépliants", path: "/categorie/impression-papier/flyers-depliants-affiches", icon: "FileText", description: "Prospection et boîtage, du tirage unitaire aux grandes séries." },
+  { label: "Cartes de visite", path: "/categorie/impression-papier/cartes-visite-enveloppes", icon: "CreditCard", description: "Papiers et finitions premium pour une première impression soignée." },
   { label: "Affiches et panneaux", path: "/categorie/panneaux-baches-vinyles-toiles", icon: "Image", description: "De l'affiche A0 au panneau rigide pour vitrines et chantiers." },
   { label: "Bâches et banderoles", path: "/categorie/publicite-exterieure", icon: "Flag", description: "Grand format résistant pour façades, événements et extérieurs." },
   { label: "Objets publicitaires", path: "/categorie/objets-publicitaires-cadeaux", icon: "Gift", description: "Goodies et cadeaux d'affaires personnalisés à votre image." },
@@ -483,7 +483,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
 
 // All categories the brief requires linking to, with varied natural anchors.
 export const CATEGORY_LINKS_VARIED: { anchor: string; path: string }[] = [
-  { anchor: "découvrir nos flyers personnalisés", path: "/categorie/impression-papier" },
+  { anchor: "découvrir l'impression papier", path: "/categorie/impression-papier" },
   { anchor: "voir les panneaux et bâches", path: "/categorie/panneaux-baches-vinyles-toiles" },
   { anchor: "consulter la publicité extérieure", path: "/categorie/publicite-exterieure" },
   { anchor: "explorer la publicité intérieure et la PLV", path: "/categorie/publicite-interieure" },

@@ -32,6 +32,7 @@ import { KEYWORD_COPY } from "../../src/seo/content/commercial-titles";
 import { loadProductPrices } from "./product-prices";
 import { toHostedImageUrl } from "../../src/lib/hosted-image";
 import { loadGeo } from "./geo-data";
+import localFacts from "../../src/seo/data/local-facts.json";
 import {
   SITE_KEYWORDS, cityKeywords, deptKeywords, regionKeywords,
   categoryKeywords, subcategoryKeywords, productKeywords,
@@ -730,6 +731,13 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
   // ── Geographic pages (599 cities / 101 departments / 18 regions) ──
   const cityBySlug = new Map(geo.cities.map((c) => [c.slug, c]));
   const deptBySlug = new Map(geo.departments.map((d) => [d.slug, d]));
+  const deptNameByCode = new Map(geo.departments.map((d) => [d.code, d.name]));
+  /** Faits officiels d'un département (préfecture, population, communes, limitrophes). */
+  const deptFacts = (code: string) => {
+    const f = (localFacts.departments as Record<string, { prefecture: string; population: number; communes: number; borders: string[] }>)[code];
+    return f && { prefecture: f.prefecture, population: f.population, communes: f.communes,
+      borderNames: f.borders.map((c) => deptNameByCode.get(c) || "").filter(Boolean) };
+  };
   const variedCats = () => CATEGORY_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
   const variedServices = () => SERVICE_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
   const actionLinks = [
@@ -862,6 +870,7 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       region: gc.regionName,
       regionSlug: gc.regionSlug,
       neighbors,
+      population: (localFacts.cities as Record<string, number>)[gc.slug],
       economy: profile?.economy,
       sectors: profile?.sectors,
       audiences: profile?.audiences,
@@ -954,6 +963,7 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       cityNames: cityLinks.map((l) => l.label),
       economy: dp?.economy,
       sectors: dp?.sectors,
+      facts: deptFacts(gd.code),
     };
     const copy = deptCopy(gen);
     const hero = heroAt(deptHeroIndex(seedOf(gd.slug)));
@@ -967,6 +977,10 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       .filter((s) => deptBySlug.has(s))
       .map((s) => ({ label: deptBySlug.get(s)!.name, path: `/departement/${s}` }));
     const reg = article(gd.regionName);
+    // Les autres départements de la région sont listés à part : ils ne sont pas tous limitrophes.
+    const otherRegionDepts = geo.departments
+      .filter((o) => o.regionSlug === gd.regionSlug && o.slug !== gd.slug && !(gd.neighborDepartmentSlugs || []).includes(o.slug))
+      .map((o) => ({ label: o.name, path: `/departement/${o.slug}` }));
     const official = DEPT_OFFICIAL[gd.slug];
     const ext: LinkItem[] = [];
     if (official) ext.push({ label: official.label, path: official.url, external: true });
@@ -1003,7 +1017,8 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       faq: copy.faq,
       internalLinks: [
         ...(cityLinks.length ? [{ heading: "Villes du département", links: cityLinks }] : []),
-        ...(neighborDepts.length ? [{ heading: "Départements voisins", links: neighborDepts }] : []),
+        ...(neighborDepts.length ? [{ heading: "Départements limitrophes", links: neighborDepts }] : []),
+        ...(otherRegionDepts.length ? [{ heading: `Autres départements ${reg.de}`, links: otherRegionDepts }] : []),
         { heading: "Votre région", links: [{ label: `Impression ${reg.dans}`, path: `/region/${gd.regionSlug}` }] },
         { heading: "Nos univers d'impression", links: variedCats() },
         { heading: "Nos services", links: variedServices() },

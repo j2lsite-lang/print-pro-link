@@ -1,6 +1,6 @@
 import { fullTitle as withSiteName } from "@/seo/title";
 import { useEffect } from "react";
-import { uniqueHeadElement } from "@/lib/seo-head";
+import { initialHead, uniqueHeadElement } from "@/lib/seo-head";
 
 interface SEOProps {
   title: string;
@@ -28,7 +28,7 @@ const JSON_LD_ID = "page-json-ld";
  * - Open Graph tags
  * - Optional JSON-LD structured data
  */
-export function useSEO({ title, description, canonical, ogTitle, ogDescription, ogType, ogImage, noindex = false, jsonLd }: SEOProps) {
+export function useSEO({ title, description, canonical, ogTitle, ogDescription, ogType, ogImage, noindex = false, jsonLd: pageJsonLd }: SEOProps) {
   useEffect(() => {
     // Title
     const fullTitle = withSiteName(title);
@@ -87,6 +87,10 @@ export function useSEO({ title, description, canonical, ogTitle, ogDescription, 
     // JSON-LD (page-specific)
     document.querySelectorAll('script[data-prerendered-ldjson]').forEach((el) => el.remove());
     let jsonLdEl = document.getElementById(JSON_LD_ID) as HTMLScriptElement | null;
+    // Sur la page d'arrivée, les données structurées restent celles servies à Google :
+    // une page qui n'en redéclare pas (ou pas toutes) ne doit pas les faire disparaître.
+    const served = initialHead && initialHead.path === window.location.pathname && initialHead.jsonLd.length ? initialHead.jsonLd : null;
+    const jsonLd = served || pageJsonLd;
     if (jsonLd) {
       if (!jsonLdEl) {
         jsonLdEl = document.createElement("script");
@@ -104,5 +108,5 @@ export function useSEO({ title, description, canonical, ogTitle, ogDescription, 
       const existing = document.getElementById(JSON_LD_ID);
       if (existing) existing.remove();
     };
-  }, [title, description, canonical, ogTitle, ogDescription, ogType, ogImage, noindex, jsonLd]);
+  }, [title, description, canonical, ogTitle, ogDescription, ogType, ogImage, noindex, pageJsonLd]);
 }

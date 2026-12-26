@@ -44,7 +44,7 @@ const WHY_ARGS = [
   "La vérification de vos fichiers avant impression (résolution, fonds perdus, CMJN).",
   "L'impression numérique et offset, selon le tirage et le rendu recherchés.",
   "Le grand format pour vos affiches, bâches, panneaux et PLV.",
-  "Un devis personnalisé lorsque votre projet le nécessite.",
+  "Un rappel téléphonique sur simple demande pour préciser votre projet.",
   "La livraison en France, directement à votre adresse.",
   "Une gamme complète centralisée : papeterie, signalétique, textile, objets et emballages.",
 ];
@@ -91,7 +91,7 @@ export function regionCopy(r: GenRegion): RegionCopy {
   const heroEyebrow = "Imprimerie en ligne · Région";
   const heroTagline = pick(
     [
-      `Configurez vos supports et demandez votre devis et faites-vous livrer ${art.dans}, dans chacun de ses départements.`,
+      `Configurez vos supports, demandez votre devis et faites-vous livrer ${art.dans}, dans chacun de ses départements.`,
       `Une imprimerie en ligne complète au service des professionnels ${art.de}.`,
     ],
     s,
