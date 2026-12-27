@@ -80,6 +80,9 @@ export function localCardDescription(p: Pick<SeoPage, "description">): string {
   return trunc(spec ? cap(spec) : p.description, 110);
 }
 
+import localFacts from "../../src/seo/data/local-facts.json";
+import { roundedPopulation, territorySubject } from "../../src/seo/content/geo-cities";
+
 interface Place {
   scope: LocalScope; slug: string; name: string;
   where: string;          // "à Saint-Lô" | "dans la Manche" | "en Normandie"
@@ -137,6 +140,11 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       ],
       siblings: (d.neighborDepartmentSlugs || []).filter((s) => deptBySlug.has(s)).slice(0, 5).map((s) => ({ slug: s, name: deptBySlug.get(s)!.name })),
       served: d.citySlugs.filter((s) => cityBySlug.has(s)).map((s) => ({ slug: s, name: cityBySlug.get(s)!.name, scope: "ville" as LocalScope })),
+      fact: (() => {
+        const f = (localFacts.departments as Record<string, { prefecture: string; population: number; communes: number }>)[d.code];
+        const subject = territorySubject(d.name);
+        return f ? `${subject} (${d.code}) ${subject.startsWith("Les ") ? "comptent" : "compte"} environ ${roundedPopulation(f.population)} habitants dans ${f.communes} commune${f.communes > 1 ? "s" : ""}. La préfecture est ${f.prefecture}.` : undefined;
+      })(),
     });
   }
   for (const r of geo.regions) {
@@ -148,6 +156,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
         ...r.departmentSlugs.filter((s) => deptBySlug.has(s)).slice(0, 4).map((s) => ({ label: `Impression ${article(deptBySlug.get(s)!.name).dans}`, path: `/departement/${s}` })),
       ],
       siblings: geo.regions.filter((x) => x.slug !== r.slug).slice(0, 0).map((x) => ({ slug: x.slug, name: x.name })),
+      fact: `${r.name} comprend ${r.departmentSlugs.length} départements : ${r.departmentSlugs.map((slug) => deptBySlug.get(slug)?.name).filter(Boolean).join(", ")}.`,
       served: r.departmentSlugs.filter((s) => deptBySlug.has(s)).map((s) => ({ slug: s, name: deptBySlug.get(s)!.name, scope: "departement" as LocalScope })),
     });
   }
@@ -216,7 +225,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       const intro = [pick(openers, seed), [pl.fact, facts, LOCAL_KEYWORDS[o.slug], pick(deliver, seed, 1)].filter(Boolean).join(" ")];
       const sections = [
         {
-          heading: `Pourquoi commander ${o.possessive} en ligne ${pl.where}`,
+          heading: `Pourquoi demander un devis pour ${o.possessive} ${pl.where}`,
           bullets: [
             "Tarif définitif communiqué sur devis",
             "Contrôle de vos fichiers avant impression",
@@ -225,7 +234,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
           ],
         },
         {
-          heading: `Comment se passe une commande ${pl.from}`,
+          heading: `Comment demander un devis ${pl.from}`,
           paragraphs: [
             `Ouvrez la fiche ${o.kind === "cat" ? "d'un produit de l'univers" : "produit"}, sélectionnez vos options puis ajoutez-la à votre demande. Notre équipe vérifie la configuration et vos fichiers, puis vous répond sous 48 heures ouvrées.`,
           ],
@@ -234,7 +243,7 @@ export function buildLocalPages(pages: Record<string, SeoPage>, products: Record
       const faq: FaqItem[] = [
         { q: `Livrez-vous ${o.definite} ${pl.where} ?`, a: `Oui, nous livrons ${pl.where}. Le délai estimé s'affiche pendant la configuration, selon les options choisies.` },
         { q: `Comment connaître le prix de ${o.possessive} ?`, a: `Configurez votre produit en ligne puis demandez votre devis : le tarif définitif vous est communiqué selon la configuration et la quantité choisies.` },
-        { q: `Puis-je envoyer mon propre fichier ?`, a: `Oui. Vous pouvez joindre votre fichier à la demande ; il est vérifié avant impression. Une conception de maquette est aussi proposée.` },
+        { q: `Puis-je envoyer mon propre fichier ?`, a: `Oui. Après votre demande de devis, notre équipe vous contacte pour récupérer et vérifier votre fichier avant impression. Une conception de maquette est aussi proposée.` },
       ];
 
       const siblings: LinkItem[] = pl.siblings.map((s) => ({ label: `${o.label} ${pl.scope === "ville" ? `à ${s.name}` : article(s.name).dans}`, path: `/${pl.scope}/${s.slug}/${o.slug}` }));

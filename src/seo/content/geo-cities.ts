@@ -459,7 +459,7 @@ export function deptCopy(d: GenDept): DeptCopy {
   const plural = subject.startsWith("Les ");
   // Faits officiels propres au département : chaque page porte un texte qui lui est propre.
   const factLine = d.facts
-    ? `${subject} (${d.code}) ${plural ? "comptent" : "compte"} environ ${roundedPopulation(d.facts.population)} habitants répartis dans ${d.facts.communes} communes, avec ${d.facts.prefecture} pour préfecture.`
+    ? `${subject} (${d.code}) ${plural ? "comptent" : "compte"} environ ${roundedPopulation(d.facts.population)} habitants répartis dans ${d.facts.communes} commune${d.facts.communes > 1 ? "s" : ""}, avec ${d.facts.prefecture} pour préfecture.`
     : "";
   const borderLine = d.facts?.borderNames.length
     ? `Ce département est limitrophe ${listOf(d.facts.borderNames)}.`
