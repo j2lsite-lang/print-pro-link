@@ -5668,4 +5668,11 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url><loc>https://j2lprint.fr/products/sign-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/banners-sign-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/wall-coverings-sign-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/rigid-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/paper-sign-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/print-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://j2lprint.fr/products/special-print-lookbook</loc><priority>0.8</priority><changefreq>monthly</changefreq></url>
 </urlset>

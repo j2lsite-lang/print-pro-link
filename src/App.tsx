@@ -10,6 +10,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import Index from "./pages/Index";
 import PageViewTracker from "@/components/analytics/PageViewTracker";
 import CookieConsent from "@/components/analytics/CookieConsent";
+import { RETIRED_PRODUCT_REDIRECTS } from "@/config/retired-product-redirects";
 import { THEME_REDIRECTS } from "@/config/theme-redirects";
 
 // Lazy-loaded routes — split into on-demand chunks to reduce the main bundle
@@ -64,6 +65,9 @@ const App = () => (
                     <Route key={slug} path={`/themes/${slug}`} element={<Navigate to={target} replace />} />
                   ))}
                   <Route path="/themes/:slug" element={<ThemeProducts />} />
+                  {Object.entries(RETIRED_PRODUCT_REDIRECTS).map(([slug, target]) => (
+                    <Route key={slug} path={`/products/${slug}`} element={<Navigate to={target} replace />} />
+                  ))}
                   <Route path="/products/:sku" element={<ProductDetail />} />
                   <Route path="/cart" element={<Cart />} />
                   <Route path="/checkout" element={<Navigate to="/cart" replace />} />

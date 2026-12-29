@@ -28,6 +28,7 @@ import {
   loadProductAttributes, productAttributePhrases, productAttributeBullets,
   type ProductAttributes,
 } from "./product-attributes";
+import { unmappedSamplePages, SAMPLE_CATEGORIES } from "../../src/seo/unmapped-samples";
 import { KEYWORD_COPY } from "../../src/seo/content/commercial-titles";
 import { loadProductPrices } from "./product-prices";
 import { toHostedImageUrl } from "../../src/lib/hosted-image";
@@ -1214,6 +1215,16 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
 
   // Dernier garde-fou SERP : meta description <= 158 caractères, coupée sur une
   // phrase complète (jamais en plein mot) et sans jamais créer de doublon.
+  // Known active Print.com sample sheets previously omitted for lack of mappings.
+  for (const [sku, category] of Object.entries(SAMPLE_CATEGORIES)) {
+    const product = productContent[`/products/${sku}`];
+    const parent = pages.find(p => p.path === category);
+    if (product && parent) {
+      let group = parent.internalLinks?.find(g => g.heading === "Échantillons du catalogue");
+      if (!group) { group = { heading: "Échantillons du catalogue", links: [] }; (parent.internalLinks ||= []).push(group); }
+      group.links.push({ label: product.h1, path: product.path });
+    }
+  }
   const seenDesc = new Set(pages.map((p) => p.description));
   for (const p of pages) {
     if (p.description.length <= 158) continue;
@@ -2051,6 +2062,7 @@ export async function buildProductPages(): Promise<SeoPage[]> {
     });
   }
 
+  pages.push(...unmappedSamplePages(catalog, pages));
   return pages;
 }
 
