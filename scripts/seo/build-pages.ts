@@ -1223,6 +1223,12 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
       let group = parent.internalLinks?.find(g => g.heading === "Échantillons du catalogue");
       if (!group) { group = { heading: "Échantillons du catalogue", links: [] }; (parent.internalLinks ||= []).push(group); }
       group.links.push({ label: product.h1, path: product.path });
+      if (category.endsWith("/lookbooks")) {
+        parent.intro = ["Consultez les lookbooks et échantillons actifs du catalogue Print.com pour préparer votre choix de support. Ouvrez une fiche pour voir les options disponibles et demander votre devis."];
+        parent.sections = [{ heading: "Guide de choix", paragraphs: ["Consultez les références d'échantillons ci-dessus pour comparer les supports. Les options proposées et le prix disponible sont ceux du configurateur Print.com ; ajoutez votre sélection au panier de devis pour être recontacté par J2L Print."] }];
+        parent.faq = [];
+        parent.jsonLd = parent.jsonLd.filter(block => block["@type"] !== "FAQPage");
+      }
     }
   }
   const seenDesc = new Set(pages.map((p) => p.description));

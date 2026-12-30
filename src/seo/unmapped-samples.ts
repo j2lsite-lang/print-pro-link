@@ -3,13 +3,13 @@ import { breadcrumbLd, webPageLd } from "./schema";
 
 /** Existing Print.com sample URLs found in Search Console, active but without category mappings. */
 export const SAMPLE_CATEGORIES: Record<string, string> = {
-  "sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles",
-  "banners-sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles/baches-banderoles",
-  "wall-coverings-sign-lookbook": "/categorie/publicite-interieure/toiles-textiles-deco-interieure",
-  "rigid-lookbook": "/categorie/panneaux-baches-vinyles-toiles/panneaux-accessoires",
-  "paper-sign-lookbook": "/categorie/impression-papier",
-  "print-lookbook": "/categorie/impression-papier",
-  "special-print-lookbook": "/categorie/impression-papier/papeterie",
+  "sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "banners-sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "wall-coverings-sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "rigid-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "paper-sign-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "print-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
+  "special-print-lookbook": "/categorie/panneaux-baches-vinyles-toiles/lookbooks",
 };
 
 /** Restore only already-known sample URLs; no price, review or characteristic is fabricated. */
