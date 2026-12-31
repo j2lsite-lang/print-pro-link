@@ -32,7 +32,7 @@ export default function Products() {
 
   useSEO({
     title: "Catalogue produits – Impression en ligne",
-    description: "Parcourez notre catalogue d'impression : flyers, cartes de visite, affiches, bâches, adhésifs, textiles, objets publicitaires. Demandez votre devis en ligne, livraison en France.",
+    description: "Catalogue J2L Print : flyers, cartes de visite, affiches, bâches, textiles et objets publicitaires. Configurez vos produits et demandez un devis.",
   });
 
   const [products, setProducts] = useState<Product[]>([]);
