@@ -26,7 +26,6 @@ beforeEach(() => {
   window.gtag = undefined;
   window.__gaInitialized = undefined;
   window.__gaLoading = undefined;
-  window.__gaFranceApproved = undefined;
   window.__gaContactClicks = undefined;
 });
 
@@ -35,7 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("GA4 — consentement et France", () => {
+describe("GA4 — consentement sans filtre géographique", () => {
   it("ne charge rien sans consentement", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -57,24 +56,27 @@ describe("GA4 — consentement et France", () => {
     expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).toBeNull();
   });
 
-  it("bloque un visiteur hors France", async () => {
+  it("mesure un visiteur hors France après consentement", async () => {
     consent("granted");
     const fetchMock = vi.fn().mockResolvedValue(trace("ip=203.0.113.1\nloc=BE\n"));
     vi.stubGlobal("fetch", fetchMock);
     const { initAnalytics, trackEvent } = await loadAnalytics();
     await initAnalytics();
     trackEvent("search", { search_term: "flyers" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).toBeNull();
-    expect(calls()).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).not.toBeNull();
+    expect(calls().find((call) => call[0] === "event" && call[1] === "search")?.[2])
+      .toMatchObject({ search_term: "flyers" });
   });
 
-  it("bloque aussi un pays indéterminable", async () => {
+  it("mesure aussi un pays indéterminable après consentement", async () => {
     consent("granted");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(trace("<html>accueil</html>")));
+    const fetchMock = vi.fn().mockRejectedValue(new Error("Pays indéterminable"));
+    vi.stubGlobal("fetch", fetchMock);
     const { initAnalytics } = await loadAnalytics();
     await initAnalytics();
-    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).not.toBeNull();
   });
 
   it("utilise l’identifiant existant une seule fois pour un visiteur français consentant", async () => {
@@ -87,7 +89,7 @@ describe("GA4 — consentement et France", () => {
     const scripts = document.querySelectorAll('script[src*="googletagmanager.com/gtag/js"]');
     expect(scripts).toHaveLength(1);
     expect(scripts[0].getAttribute("src")).toContain("G-5LKVKFMSJR");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
     const configCalls = calls().filter((call) => call[0] === "config");
     expect(configCalls).toHaveLength(1);
     expect(configCalls[0][1]).toBe("G-5LKVKFMSJR");
@@ -108,10 +110,10 @@ describe("GA4 — consentement et France", () => {
 });
 
 describe("GA4 — première page de la visite", () => {
-  it("conserve les vues produit, liste et page locale pendant la validation France", async () => {
+  it("envoie les vues de la première page sans attendre de validation du pays", async () => {
     consent("granted");
-    let resolveTrace!: (response: Response) => void;
-    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>((resolve) => { resolveTrace = resolve; })));
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
     const analytics = await loadAnalytics();
     const initialization = analytics.initAnalytics();
 
@@ -122,26 +124,10 @@ describe("GA4 — première page de la visite", () => {
       cards: [{ label: "Cartes de visite", path: "/products/businesscards" }],
     });
     analytics.trackSeoContentPage({ path: "/ville/paris/flyers", name: "Impression de flyers à Paris" });
-    expect(calls().filter((call) => call[0] === "event")).toHaveLength(0);
-
-    resolveTrace(trace("loc=FR\n"));
     await initialization;
+    expect(fetchMock).not.toHaveBeenCalled();
     const events = calls().filter((call) => call[0] === "event").map((call) => call[1]);
     expect(events).toEqual(["view_item", "view_item_list", "view_local_page"]);
-  });
-
-  it("abandonne les vues en attente si le visiteur n’est pas en France", async () => {
-    consent("granted");
-    let resolveTrace!: (response: Response) => void;
-    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise<Response>((resolve) => { resolveTrace = resolve; })));
-    const analytics = await loadAnalytics();
-    const initialization = analytics.initAnalytics();
-    analytics.trackViewItem({ item_id: "businesscards", item_name: "Cartes de visite" });
-
-    resolveTrace(trace("loc=BE\n"));
-    await initialization;
-    expect(calls().filter((call) => call[0] === "event")).toHaveLength(0);
-    expect(document.querySelector('script[src*="googletagmanager.com/gtag/js"]')).toBeNull();
   });
 });
 

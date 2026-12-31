@@ -1,11 +1,10 @@
-// Google Analytics 4 — consentement préalable, visiteurs situés en France uniquement.
+// Google Analytics 4 — consentement préalable, visiteurs de tous les pays.
 const MEASUREMENT_ID =
   (import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY as string | undefined) ||
   "G-5LKVKFMSJR";
 
 const CONSENT_KEY = "j2l_analytics_consent_v1";
 const CONSENT_MAX_AGE_MS = 183 * 24 * 60 * 60 * 1000;
-const GEO_TIMEOUT_MS = 5000;
 
 export const ANALYTICS_OPEN_EVENT = "j2l:open-analytics-preferences";
 export const ANALYTICS_CONSENT_EVENT = "j2l:analytics-consent";
@@ -25,7 +24,6 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     __gaInitialized?: boolean;
     __gaLoading?: boolean;
-    __gaFranceApproved?: boolean;
     __gaContactClicks?: boolean;
   }
 }
@@ -64,7 +62,6 @@ function disableMeasurement() {
   if (typeof window === "undefined") return;
   pendingEvents.length = 0;
   (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = true;
-  window.__gaFranceApproved = false;
   if (window.__gaInitialized) {
     gtag("consent", "update", {
       analytics_storage: "denied",
@@ -95,41 +92,10 @@ export function setAnalyticsConsent(choice: Exclude<AnalyticsConsent, null>) {
   else void initAnalytics();
 }
 
-/** Le pays est fourni par Cloudflare, sans service externe ni conservation de l'adresse IP. */
-export async function isFrenchVisitor(fetchImpl: typeof fetch = fetch): Promise<boolean> {
-  if (typeof window === "undefined") return false;
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), GEO_TIMEOUT_MS);
-  try {
-    const response = await fetchImpl("/cdn-cgi/trace", {
-      cache: "no-store",
-      credentials: "omit",
-      signal: controller.signal,
-    });
-    if (!response.ok) return false;
-    const trace = await response.text();
-    return /^loc=FR$/m.test(trace);
-  } catch {
-    // En cas de pays indéterminable, aucune mesure n'est déclenchée.
-    return false;
-  } finally {
-    window.clearTimeout(timeout);
-  }
-}
-
 export async function initAnalytics() {
   if (typeof window === "undefined" || !MEASUREMENT_ID) return;
   if (getAnalyticsConsent() !== "granted" || window.__gaInitialized || window.__gaLoading) return;
 
-  window.__gaLoading = true;
-  const approved = await isFrenchVisitor();
-  window.__gaLoading = false;
-  if (!approved || getAnalyticsConsent() !== "granted") {
-    pendingEvents.length = 0;
-    return;
-  }
-
-  window.__gaFranceApproved = true;
   window.__gaInitialized = true;
   (window as unknown as Record<string, unknown>)[`ga-disable-${MEASUREMENT_ID}`] = false;
   window.dataLayer = window.dataLayer || [];
@@ -164,8 +130,7 @@ export async function initAnalytics() {
     cookie_update: true,
   });
 
-  // Les vues de la page d'arrivée ont pu être demandées pendant le contrôle
-  // Cloudflare : elles ne partent qu'après consentement et validation France.
+  // Les événements en attente ne partent qu'après consentement.
   const queuedEvents = pendingEvents.splice(0);
   for (const event of queuedEvents) {
     gtag("event", event.name, { ...event.params, send_to: MEASUREMENT_ID });
@@ -174,7 +139,7 @@ export async function initAnalytics() {
 
 function canTrack() {
   return typeof window !== "undefined" && !!MEASUREMENT_ID &&
-    window.__gaInitialized === true && window.__gaFranceApproved === true &&
+    window.__gaInitialized === true &&
     getAnalyticsConsent() === "granted";
 }
 
@@ -196,7 +161,7 @@ export function trackPageView(path: string) {
   });
 }
 
-/** Envoi d'un événement GA4 uniquement après consentement et validation France. */
+/** Envoi d'un événement GA4 uniquement après consentement. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (canTrack()) {
     gtag("event", name, { ...cleanParams(params), send_to: MEASUREMENT_ID });
