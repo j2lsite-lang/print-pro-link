@@ -37,4 +37,7 @@
   <sitemap>
     <loc>https://j2lprint.fr/sitemaps/local-regions.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://j2lprint.fr/sitemaps/local-villes-3.xml</loc>
+  </sitemap>
 </sitemapindex>

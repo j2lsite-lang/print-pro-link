@@ -476,9 +476,6 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
 
   const pages: SeoPage[] = [];
   const home: BreadcrumbItemLite = { name: "Accueil", path: "/" };
-  // Remove consecutive identical labels (e.g. city == department: Paris > Paris).
-  const dedupeCrumb = <T extends { name: string }>(items: T[]): T[] =>
-    items.filter((it, i) => i === 0 || it.name.trim().toLowerCase() !== items[i - 1].name.trim().toLowerCase());
 
   // ── Homepage ──
   pages.push({
@@ -729,388 +726,10 @@ export async function buildAllPages(productContent: Record<string, SeoPage> = {}
   );
   pages.push(kakemonoPage(home, kakemonoCards));
 
-  // ── Geographic pages (599 cities / 101 departments / 18 regions) ──
+  pages.push(...buildGeographicPages());
+  // Maps also supply the global metadata uniqueness guard below.
   const cityBySlug = new Map(geo.cities.map((c) => [c.slug, c]));
   const deptBySlug = new Map(geo.departments.map((d) => [d.slug, d]));
-  const deptNameByCode = new Map(geo.departments.map((d) => [d.code, d.name]));
-  /** Faits officiels d'un département (préfecture, population, communes, limitrophes). */
-  const deptFacts = (code: string) => {
-    const f = (localFacts.departments as Record<string, { prefecture: string; population: number; communes: number; borders: string[] }>)[code];
-    return f && { prefecture: f.prefecture, population: f.population, communes: f.communes,
-      borderNames: f.borders.map((c) => deptNameByCode.get(c) || "").filter(Boolean) };
-  };
-  const variedCats = () => CATEGORY_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
-  const variedServices = () => SERVICE_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
-  const actionLinks = [
-    { label: "demander un devis personnalisé", path: "/#devis" },
-    { label: "voir tout le catalogue", path: "/catalogue" },
-  ];
-
-  // ── J2L ecosystem links (deterministic subset per page) ──
-  // villes : 1 à 2 liens · départements : 2 à 3 · régions : les 4.
-  const ecoLinks = (seed: number, n: number): LinkItem[] => {
-    const out: LinkItem[] = [];
-    const start = seed % J2L_ECOSYSTEM.length;
-    for (let i = 0; i < Math.min(n, J2L_ECOSYSTEM.length); i++) {
-      out.push(J2L_ECOSYSTEM[(start + i) % J2L_ECOSYSTEM.length]);
-    }
-    return out;
-  };
-  const ecoGroup = (seed: number, n: number) => ({
-    heading: "L'écosystème J2L",
-    links: ecoLinks(seed, n),
-  });
-
-  // ── Hero assignment with neighbour avoidance ──
-  // Deterministic base index (archetype + seed) then, if a neighbouring city
-  // already uses the same hero, shift to the next free one so two adjacent
-  // cities rarely share the exact same visual.
-  const cityHero = new Map<string, number>();
-  for (const gc of geo.cities) {
-    const arch = cityArchetype({
-      name: gc.name, slug: gc.slug, cp: gc.postalCodes[0] || "",
-      department: gc.departmentName, departmentSlug: gc.departmentSlug,
-      region: gc.regionName, regionSlug: gc.regionSlug, neighbors: [],
-      economy: CITY_PROFILES[gc.slug]?.economy, audiences: CITY_PROFILES[gc.slug]?.audiences,
-    });
-    let idx = cityHeroIndex(arch, seedOf(gc.slug));
-    const usedByNeighbors = new Set<number>();
-    for (const ns of gc.nearbyCitySlugs || []) {
-      if (cityHero.has(ns)) usedByNeighbors.add(cityHero.get(ns)!);
-    }
-    for (let step = 0; step < HERO_BANK.length && usedByNeighbors.has(idx); step++) {
-      idx = (idx + 1) % HERO_BANK.length;
-    }
-    cityHero.set(gc.slug, idx);
-  }
-
-  // ── Zones desservies (/imprimerie) ──
-  // Véritable annuaire des zones couvertes : il sert de parent de fil d'Ariane
-  // aux 488 pages ville/département/région, qui pointaient jusqu'ici vers une
-  // URL inexistante (404). Contenu factuel, uniquement des liens réels.
-  {
-    const zoneCrumb = [home, { name: "Zones desservies", path: "/imprimerie" }];
-    const regionGroups = geo.regions
-      .slice()
-      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
-      .map((r) => {
-        const deps = geo.departments
-          .filter((d) => d.regionSlug === r.slug)
-          .sort((a, b) => a.code.localeCompare(b.code, "fr"));
-        const cities = geo.cities
-          .filter((c) => c.regionSlug === r.slug)
-          .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-        return {
-          heading: r.name,
-          links: [
-            { label: `Imprimerie en ${r.name}`, path: `/region/${r.slug}` },
-            ...deps.map((d) => ({ label: `${d.name} (${d.code})`, path: `/departement/${d.slug}` })),
-            ...cities.map((c) => ({ label: `Imprimerie ${c.name}`, path: `/ville/${c.slug}` })),
-          ],
-        };
-      });
-    pages.push({
-      path: "/imprimerie",
-      title: "Zones desservies – Imprimerie en ligne en France",
-      description:
-        `J2L Print imprime et livre en France : ${geo.regions.length} régions, ${geo.departments.length} départements et ${geo.cities.length} villes avec une page dédiée.`,
-      h1: "Zones desservies par J2L Print",
-      intro: [
-        `J2L Print est une imprimerie en ligne : votre commande se configure sur le site, se fabrique chez nos imprimeurs partenaires et se livre à l'adresse de votre choix, en France métropolitaine.`,
-        `Cet annuaire regroupe l'ensemble des zones pour lesquelles nous avons préparé une page dédiée : ${geo.regions.length} régions, ${geo.departments.length} départements et ${geo.cities.length} villes. Votre commune ne figure pas dans la liste ? Nous livrons malgré tout l'ensemble du territoire : demandez un devis.`,
-      ],
-      breadcrumb: zoneCrumb,
-      visual: {
-        image: "/seo/hero-livraison.jpg",
-        imageAlt: "Livraison des commandes J2L Print en France",
-        keywords: ["imprimerie en ligne France", "impression livrée en France", "imprimeur en ligne"],
-      },
-      sections: [
-        {
-          heading: "Comment fonctionne la livraison",
-          bullets: [
-            "Configuration et demande de devis en ligne, sans déplacement.",
-            "Fabrication chez nos imprimeurs partenaires selon le support choisi.",
-            "Livraison à l'adresse de votre choix en France métropolitaine.",
-            "Délai indiqué pendant la configuration, avant validation de la commande.",
-          ],
-        },
-      ],
-      cta: { label: "Demander un devis", path: "/#devis" },
-      internalLinks: [
-        { heading: "Nos univers", links: CATEGORY_SLUGS.map((s) => ({ label: CATEGORY_CONTENT[s].name, path: `/categorie/${s}` })) },
-        ...regionGroups,
-      ],
-      jsonLd: [
-        breadcrumbLd(zoneCrumb),
-        collectionPageLd({
-          name: "Zones desservies par J2L Print",
-          description: "Régions, départements et villes couverts par l'imprimerie en ligne J2L Print.",
-          path: "/imprimerie",
-          items: geo.regions.map((r) => ({ name: r.name, path: `/region/${r.slug}` })),
-        }),
-      ],
-      ogType: "website",
-      keywords: SITE_KEYWORDS,
-    });
-  }
-
-  // ── Cities ──
-  for (const gc of geo.cities) {
-    const profile = CITY_PROFILES[gc.slug];
-    const neighbors: NeighborRef[] = (gc.nearbyCitySlugs || [])
-      .filter((s) => cityBySlug.has(s))
-      .slice(0, 6)
-      .map((s) => ({ name: cityBySlug.get(s)!.name, slug: s }));
-    const gen: GenCity = {
-      name: gc.name,
-      slug: gc.slug,
-      cp: gc.postalCodes[0] || "",
-      department: gc.departmentName,
-      departmentSlug: gc.departmentSlug,
-      region: gc.regionName,
-      regionSlug: gc.regionSlug,
-      neighbors,
-      population: (localFacts.cities as Record<string, number>)[gc.slug],
-      economy: profile?.economy,
-      sectors: profile?.sectors,
-      audiences: profile?.audiences,
-      events: profile?.events,
-    };
-    const copy = cityCopy(gen);
-    const hero = heroAt(cityHero.get(gc.slug) ?? cityHeroIndex(cityArchetype(gen), seedOf(gc.slug)));
-    const crumb = dedupeCrumb([
-      home,
-      { name: "Zones desservies", path: "/imprimerie" },
-      { name: gc.regionName, path: `/region/${gc.regionSlug}` },
-      { name: gc.departmentName, path: `/departement/${gc.departmentSlug}` },
-      { name: gc.name, path: `/ville/${gc.slug}` },
-    ]);
-    const dep = article(gc.departmentName);
-    const reg = article(gc.regionName);
-    const official = CITY_OFFICIAL[gc.slug];
-    const ext: LinkItem[] = [];
-    if (official) ext.push({ label: official.label, path: official.url, external: true });
-    if (gc.regionSlug === "grand-est") ext.push(CCI_GRAND_EST);
-
-    pages.push({
-      path: `/ville/${gc.slug}`,
-      title: fitTitle(gc.name, [
-        copy.title,
-        `Imprimeur en ligne à ${gc.name}${gen.cp ? ` (${gen.cp})` : ""} | J2L Print`,
-        `Impression à ${gc.name}${gen.cp ? ` (${gen.cp})` : ""} | J2L Print`,
-      ], 60),
-      description: copy.description,
-      h1: copy.h1,
-      hero: {
-        image: hero.file,
-        imageAlt: `${hero.alt} — livraison à ${gc.name}`,
-        eyebrow: copy.heroEyebrow,
-        tagline: copy.heroTagline,
-        ctas: [
-          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
-          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
-        ],
-      },
-      intro: copy.intro,
-      breadcrumb: crumb,
-      sections: [
-        ...copy.sections,
-        { heading: `Professionnels accompagnés à ${gc.name}${gc.departmentCode ? ` (${gc.departmentName}, ${gc.departmentCode})` : ""}`, bullets: geoSectorBullets(gc.name, seedOf(gc.slug), 8) },
-        { heading: `Occasions fréquentes à ${gc.name}`, bullets: geoEventBullets(gc.name, seedOf(gc.slug), 5) },
-      ],
-      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
-      cta: { label: copy.ctaLabel, path: "/catalogue" },
-      faq: copy.faq,
-      internalLinks: [
-        ...(neighbors.length
-          ? [{ heading: "Villes proches desservies", links: neighbors.map((n) => ({ label: n.name, path: `/ville/${n.slug}` })) }]
-          : []),
-        { heading: "Nos univers d'impression", links: variedCats() },
-        { heading: "Nos services", links: variedServices() },
-        {
-          heading: "Votre territoire",
-          links: [
-            { label: `Impression ${dep.dans}`, path: `/departement/${gc.departmentSlug}` },
-            { label: `Impression ${reg.dans}`, path: `/region/${gc.regionSlug}` },
-          ],
-        },
-        ecoGroup(seedOf(gc.slug), 2),
-        { heading: "Passez à l'action", links: actionLinks },
-      ],
-      ...(ext.length ? { externalLinks: ext } : {}),
-      jsonLd: [
-        breadcrumbLd(crumb),
-        webPageLd({ name: `Impression à ${gc.name}`, description: `Impression en ligne livrée à ${gc.name}.`, path: `/ville/${gc.slug}` }),
-        serviceLd({ name: `Impression pour les professionnels à ${gc.name}`, description: `Impression en ligne avec livraison à ${gc.name} et ${dep.dans}.`, areaServed: gc.name }),
-        faqLd(copy.faq),
-      ],
-      keywords: cityKeywords(gc.name, { department: gc.departmentName, code: (gc as any).departmentCode, region: gc.regionName }),
-    });
-  }
-
-  // ── Departments ──
-  for (const gd of geo.departments) {
-    const dp = DEPT_PROFILES[gd.slug];
-    const cityLinks = gd.citySlugs
-      .filter((s) => cityBySlug.has(s))
-      .map((s) => ({ label: cityBySlug.get(s)!.name, path: `/ville/${s}` }));
-    const gen: GenDept = {
-      name: gd.name,
-      slug: gd.slug,
-      code: gd.code,
-      region: gd.regionName,
-      regionSlug: gd.regionSlug,
-      cityNames: cityLinks.map((l) => l.label),
-      economy: dp?.economy,
-      sectors: dp?.sectors,
-      facts: deptFacts(gd.code),
-    };
-    const copy = deptCopy(gen);
-    const hero = heroAt(deptHeroIndex(seedOf(gd.slug)));
-    const crumb = [
-      home,
-      { name: "Zones desservies", path: "/imprimerie" },
-      { name: gd.regionName, path: `/region/${gd.regionSlug}` },
-      { name: gd.name, path: `/departement/${gd.slug}` },
-    ];
-    const neighborDepts = (gd.neighborDepartmentSlugs || [])
-      .filter((s) => deptBySlug.has(s))
-      .map((s) => ({ label: deptBySlug.get(s)!.name, path: `/departement/${s}` }));
-    const reg = article(gd.regionName);
-    // Les autres départements de la région sont listés à part : ils ne sont pas tous limitrophes.
-    const otherRegionDepts = geo.departments
-      .filter((o) => o.regionSlug === gd.regionSlug && o.slug !== gd.slug && !(gd.neighborDepartmentSlugs || []).includes(o.slug))
-      .map((o) => ({ label: o.name, path: `/departement/${o.slug}` }));
-    const official = DEPT_OFFICIAL[gd.slug];
-    const ext: LinkItem[] = [];
-    if (official) ext.push({ label: official.label, path: official.url, external: true });
-    if (gd.regionSlug === "grand-est") ext.push(CCI_GRAND_EST);
-
-    pages.push({
-      path: `/departement/${gd.slug}`,
-      title: fitTitle(gd.name, [
-        copy.title,
-        `Imprimeur ${gd.code ? `(${gd.code}) ` : ""}${gd.name} | J2L Print`,
-        `Impression ${gd.name} | J2L Print`,
-      ], 60),
-      description: copy.description,
-      h1: copy.h1,
-      hero: {
-        image: hero.file,
-        imageAlt: `${hero.alt} — livraison ${article(gd.name).dans}`,
-        eyebrow: copy.heroEyebrow,
-        tagline: copy.heroTagline,
-        ctas: [
-          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
-          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
-        ],
-      },
-      intro: copy.intro,
-      breadcrumb: crumb,
-      sections: [
-        ...copy.sections,
-        { heading: `Professionnels accompagnés ${article(gd.name).dans}${gd.code ? ` (${gd.code})` : ""}`, bullets: zoneSectorBullets(article(gd.name).dans, seedOf(gd.slug), 8) },
-        { heading: `Occasions fréquentes ${article(gd.name).dans}`, bullets: zoneEventBullets(article(gd.name).dans, seedOf(gd.slug), 5) },
-      ],
-      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
-      cta: { label: copy.ctaLabel, path: "/catalogue" },
-      faq: copy.faq,
-      internalLinks: [
-        ...(cityLinks.length ? [{ heading: "Villes du département", links: cityLinks }] : []),
-        ...(neighborDepts.length ? [{ heading: "Départements limitrophes", links: neighborDepts }] : []),
-        ...(otherRegionDepts.length ? [{ heading: `Autres départements ${reg.de}`, links: otherRegionDepts }] : []),
-        { heading: "Votre région", links: [{ label: `Impression ${reg.dans}`, path: `/region/${gd.regionSlug}` }] },
-        { heading: "Nos univers d'impression", links: variedCats() },
-        { heading: "Nos services", links: variedServices() },
-        ecoGroup(seedOf(gd.slug), 3),
-        { heading: "Passez à l'action", links: actionLinks },
-      ],
-      ...(ext.length ? { externalLinks: ext } : {}),
-      jsonLd: [
-        breadcrumbLd(crumb),
-        webPageLd({ name: `Impression ${article(gd.name).dans}`, description: `Impression en ligne livrée ${article(gd.name).dans}.`, path: `/departement/${gd.slug}` }),
-        serviceLd({ name: `Impression ${article(gd.name).dans}`, description: `Impression en ligne avec livraison ${article(gd.name).dans}.`, areaServed: gd.name }),
-        faqLd(copy.faq),
-      ],
-      keywords: deptKeywords(gd.name, article(gd.name).dans, gd.code),
-    });
-  }
-
-  // ── Regions ──
-  for (const gr of geo.regions) {
-    const deptLinks = gr.departmentSlugs
-      .filter((s) => deptBySlug.has(s))
-      .map((s) => ({ label: deptBySlug.get(s)!.name, path: `/departement/${s}` }));
-    const regionCities = geo.cities.filter((c) => c.regionSlug === gr.slug);
-    const cityLinks = regionCities.slice(0, 24).map((c) => ({ label: c.name, path: `/ville/${c.slug}` }));
-    const gen: GenRegion = {
-      name: gr.name,
-      slug: gr.slug,
-      departmentNames: deptLinks.map((l) => l.label),
-      cityNames: regionCities.map((c) => c.name),
-    };
-    const copy = regionCopy(gen);
-    const hero = heroAt(regionHeroIndex(seedOf(gr.slug)));
-    const art = article(gr.name);
-    const crumb = [
-      home,
-      { name: "Zones desservies", path: "/imprimerie" },
-      { name: gr.name, path: `/region/${gr.slug}` },
-    ];
-
-    pages.push({
-      path: `/region/${gr.slug}`,
-      title: fitTitle(gr.name, [
-        copy.title,
-        `Imprimeur en ligne ${gr.name} | J2L Print`,
-        `Impression ${gr.name} | J2L Print`,
-      ], 60),
-      description: copy.description,
-      h1: copy.h1,
-      hero: {
-        image: hero.file,
-        imageAlt: `${hero.alt} — livraison ${art.dans}`,
-        eyebrow: copy.heroEyebrow,
-        tagline: copy.heroTagline,
-        ctas: [
-          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
-          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
-        ],
-      },
-      intro: copy.intro,
-      breadcrumb: crumb,
-      sections: [
-        ...copy.sections,
-        { heading: `Professionnels accompagnés ${art.dans}`, bullets: zoneSectorBullets(art.dans, seedOf(gr.slug), 8) },
-        { heading: `Occasions fréquentes ${art.dans}`, bullets: zoneEventBullets(art.dans, seedOf(gr.slug), 5) },
-      ],
-      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
-      cta: { label: copy.ctaLabel, path: "/catalogue" },
-      faq: copy.faq,
-      internalLinks: [
-        ...(deptLinks.length ? [{ heading: "Départements de la région", links: deptLinks }] : []),
-        ...(cityLinks.length ? [{ heading: "Villes desservies", links: cityLinks }] : []),
-        { heading: "Nos univers d'impression", links: variedCats() },
-        { heading: "Nos services", links: variedServices() },
-        ecoGroup(seedOf(gr.slug), J2L_ECOSYSTEM.length),
-        { heading: "Passez à l'action", links: actionLinks },
-      ],
-      jsonLd: [
-        breadcrumbLd(crumb),
-        collectionPageLd({
-          name: `Impression ${art.dans}`,
-          description: copy.description,
-          path: `/region/${gr.slug}`,
-          items: deptLinks.map((l) => ({ name: l.label, path: l.path })),
-        }),
-        serviceLd({ name: `Impression ${art.dans}`, description: `Impression en ligne avec livraison ${art.dans}.`, areaServed: gr.name }),
-        faqLd(copy.faq),
-      ],
-      keywords: regionKeywords(gr.name, art.dans),
-    });
-  }
-
 
   // ── Service landing pages (4) ──
   // Mirror the published React routes so the prerendered HTML carries the
@@ -2234,4 +1853,399 @@ export function slugify(s: string): string {
   return s
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Pure geographic projection, also used for scoped restoration without
+ * catalogue requests, product repricing or regeneration of other pages. */
+export function buildGeographicPages(): SeoPage[] {
+  const geo = loadGeo();
+  const pages: SeoPage[] = [];
+  const home = { name: "Accueil", path: "/" };
+  // Remove consecutive identical labels (e.g. city == department: Paris > Paris).
+  const dedupeCrumb = <T extends { name: string }>(items: T[]): T[] =>
+    items.filter((it, i) => i === 0 || it.name.trim().toLowerCase() !== items[i - 1].name.trim().toLowerCase());
+  // ── Geographic pages (599 cities / 101 departments / 18 regions) ──
+  const cityBySlug = new Map(geo.cities.map((c) => [c.slug, c]));
+  const deptBySlug = new Map(geo.departments.map((d) => [d.slug, d]));
+  const deptNameByCode = new Map(geo.departments.map((d) => [d.code, d.name]));
+  /** Faits officiels d'un département (préfecture, population, communes, limitrophes). */
+  const deptFacts = (code: string) => {
+    const f = (localFacts.departments as Record<string, { prefecture: string; population: number; communes: number; borders: string[] }>)[code];
+    return f && { prefecture: f.prefecture, population: f.population, communes: f.communes,
+      borderNames: f.borders.map((c) => deptNameByCode.get(c) || "").filter(Boolean) };
+  };
+  const variedCats = () => CATEGORY_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
+  const variedServices = () => SERVICE_LINKS_VARIED.map((l) => ({ label: l.anchor, path: l.path }));
+  const actionLinks = [
+    { label: "demander un devis personnalisé", path: "/#devis" },
+    { label: "voir tout le catalogue", path: "/catalogue" },
+  ];
+
+  // ── J2L ecosystem links (deterministic subset per page) ──
+  // villes : 1 à 2 liens · départements : 2 à 3 · régions : les 4.
+  const ecoLinks = (seed: number, n: number): LinkItem[] => {
+    const out: LinkItem[] = [];
+    const start = seed % J2L_ECOSYSTEM.length;
+    for (let i = 0; i < Math.min(n, J2L_ECOSYSTEM.length); i++) {
+      out.push(J2L_ECOSYSTEM[(start + i) % J2L_ECOSYSTEM.length]);
+    }
+    return out;
+  };
+  const ecoGroup = (seed: number, n: number) => ({
+    heading: "L'écosystème J2L",
+    links: ecoLinks(seed, n),
+  });
+
+  // ── Hero assignment with neighbour avoidance ──
+  // Deterministic base index (archetype + seed) then, if a neighbouring city
+  // already uses the same hero, shift to the next free one so two adjacent
+  // cities rarely share the exact same visual.
+  const cityHero = new Map<string, number>();
+  for (const gc of geo.cities) {
+    const arch = cityArchetype({
+      name: gc.name, slug: gc.slug, cp: gc.postalCodes[0] || "",
+      department: gc.departmentName, departmentSlug: gc.departmentSlug,
+      region: gc.regionName, regionSlug: gc.regionSlug, neighbors: [],
+      economy: CITY_PROFILES[gc.slug]?.economy, audiences: CITY_PROFILES[gc.slug]?.audiences,
+    });
+    let idx = cityHeroIndex(arch, seedOf(gc.slug));
+    const usedByNeighbors = new Set<number>();
+    for (const ns of gc.nearbyCitySlugs || []) {
+      if (cityHero.has(ns)) usedByNeighbors.add(cityHero.get(ns)!);
+    }
+    for (let step = 0; step < HERO_BANK.length && usedByNeighbors.has(idx); step++) {
+      idx = (idx + 1) % HERO_BANK.length;
+    }
+    cityHero.set(gc.slug, idx);
+  }
+
+  // ── Zones desservies (/imprimerie) ──
+  // Véritable annuaire des zones couvertes : il sert de parent de fil d'Ariane
+  // aux 488 pages ville/département/région, qui pointaient jusqu'ici vers une
+  // URL inexistante (404). Contenu factuel, uniquement des liens réels.
+  {
+    const zoneCrumb = [home, { name: "Zones desservies", path: "/imprimerie" }];
+    const regionGroups = geo.regions
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+      .map((r) => {
+        const deps = geo.departments
+          .filter((d) => d.regionSlug === r.slug)
+          .sort((a, b) => a.code.localeCompare(b.code, "fr"));
+        const cities = geo.cities
+          .filter((c) => c.regionSlug === r.slug)
+          .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+        return {
+          heading: r.name,
+          links: [
+            { label: `Imprimerie en ${r.name}`, path: `/region/${r.slug}` },
+            ...deps.map((d) => ({ label: `${d.name} (${d.code})`, path: `/departement/${d.slug}` })),
+            ...cities.map((c) => ({ label: `Imprimerie ${c.name}`, path: `/ville/${c.slug}` })),
+          ],
+        };
+      });
+    pages.push({
+      path: "/imprimerie",
+      title: "Zones desservies – Imprimerie en ligne en France",
+      description:
+        `J2L Print imprime et livre en France : ${geo.regions.length} régions, ${geo.departments.length} départements et ${geo.cities.length} villes avec une page dédiée.`,
+      h1: "Zones desservies par J2L Print",
+      intro: [
+        `J2L Print est une imprimerie en ligne : votre commande se configure sur le site, se fabrique chez nos imprimeurs partenaires et se livre à l'adresse de votre choix, en France métropolitaine.`,
+        `Cet annuaire regroupe l'ensemble des zones pour lesquelles nous avons préparé une page dédiée : ${geo.regions.length} régions, ${geo.departments.length} départements et ${geo.cities.length} villes. Votre commune ne figure pas dans la liste ? Nous livrons malgré tout l'ensemble du territoire : demandez un devis.`,
+      ],
+      breadcrumb: zoneCrumb,
+      visual: {
+        image: "/seo/hero-livraison.jpg",
+        imageAlt: "Livraison des commandes J2L Print en France",
+        keywords: ["imprimerie en ligne France", "impression livrée en France", "imprimeur en ligne"],
+      },
+      sections: [
+        {
+          heading: "Comment fonctionne la livraison",
+          bullets: [
+            "Configuration et demande de devis en ligne, sans déplacement.",
+            "Fabrication chez nos imprimeurs partenaires selon le support choisi.",
+            "Livraison à l'adresse de votre choix en France métropolitaine.",
+            "Délai indiqué pendant la configuration, avant validation de la commande.",
+          ],
+        },
+      ],
+      cta: { label: "Demander un devis", path: "/#devis" },
+      internalLinks: [
+        { heading: "Nos univers", links: CATEGORY_SLUGS.map((s) => ({ label: CATEGORY_CONTENT[s].name, path: `/categorie/${s}` })) },
+        ...regionGroups,
+      ],
+      jsonLd: [
+        breadcrumbLd(zoneCrumb),
+        collectionPageLd({
+          name: "Zones desservies par J2L Print",
+          description: "Régions, départements et villes couverts par l'imprimerie en ligne J2L Print.",
+          path: "/imprimerie",
+          items: geo.regions.map((r) => ({ name: r.name, path: `/region/${r.slug}` })),
+        }),
+      ],
+      ogType: "website",
+      keywords: SITE_KEYWORDS,
+    });
+  }
+
+  // ── Cities ──
+  for (const gc of geo.cities) {
+    const profile = CITY_PROFILES[gc.slug];
+    const neighbors: NeighborRef[] = (gc.nearbyCitySlugs || [])
+      .filter((s) => cityBySlug.has(s))
+      .slice(0, 6)
+      .map((s) => ({ name: cityBySlug.get(s)!.name, slug: s }));
+    const gen: GenCity = {
+      name: gc.name,
+      slug: gc.slug,
+      cp: gc.postalCodes[0] || "",
+      department: gc.departmentName,
+      departmentSlug: gc.departmentSlug,
+      region: gc.regionName,
+      regionSlug: gc.regionSlug,
+      neighbors,
+      population: (localFacts.cities as Record<string, number>)[gc.slug],
+      economy: profile?.economy,
+      sectors: profile?.sectors,
+      audiences: profile?.audiences,
+      events: profile?.events,
+    };
+    const copy = cityCopy(gen);
+    const hero = heroAt(cityHero.get(gc.slug) ?? cityHeroIndex(cityArchetype(gen), seedOf(gc.slug)));
+    const crumb = dedupeCrumb([
+      home,
+      { name: "Zones desservies", path: "/imprimerie" },
+      { name: gc.regionName, path: `/region/${gc.regionSlug}` },
+      { name: gc.departmentName, path: `/departement/${gc.departmentSlug}` },
+      { name: gc.name, path: `/ville/${gc.slug}` },
+    ]);
+    const dep = article(gc.departmentName);
+    const reg = article(gc.regionName);
+    const official = CITY_OFFICIAL[gc.slug];
+    const ext: LinkItem[] = [];
+    if (official) ext.push({ label: official.label, path: official.url, external: true });
+    if (gc.regionSlug === "grand-est") ext.push(CCI_GRAND_EST);
+
+    pages.push({
+      path: `/ville/${gc.slug}`,
+      title: fitTitle(gc.name, [
+        copy.title,
+        `Imprimeur en ligne à ${gc.name}${gen.cp ? ` (${gen.cp})` : ""} | J2L Print`,
+        `Impression à ${gc.name}${gen.cp ? ` (${gen.cp})` : ""} | J2L Print`,
+      ], 60),
+      description: copy.description,
+      h1: copy.h1,
+      hero: {
+        image: hero.file,
+        imageAlt: `${hero.alt} — livraison à ${gc.name}`,
+        eyebrow: copy.heroEyebrow,
+        tagline: copy.heroTagline,
+        ctas: [
+          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
+          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
+        ],
+      },
+      intro: copy.intro,
+      breadcrumb: crumb,
+      sections: [
+        ...copy.sections,
+        { heading: `Professionnels accompagnés à ${gc.name}${gc.departmentCode ? ` (${gc.departmentName}, ${gc.departmentCode})` : ""}`, bullets: geoSectorBullets(gc.name, seedOf(gc.slug), 8) },
+        { heading: `Occasions fréquentes à ${gc.name}`, bullets: geoEventBullets(gc.name, seedOf(gc.slug), 5) },
+      ],
+      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
+      cta: { label: copy.ctaLabel, path: "/catalogue" },
+      faq: copy.faq,
+      internalLinks: [
+        ...(neighbors.length
+          ? [{ heading: "Villes proches desservies", links: neighbors.map((n) => ({ label: n.name, path: `/ville/${n.slug}` })) }]
+          : []),
+        { heading: "Nos univers d'impression", links: variedCats() },
+        { heading: "Nos services", links: variedServices() },
+        {
+          heading: "Votre territoire",
+          links: [
+            { label: `Impression ${dep.dans}`, path: `/departement/${gc.departmentSlug}` },
+            { label: `Impression ${reg.dans}`, path: `/region/${gc.regionSlug}` },
+          ],
+        },
+        ecoGroup(seedOf(gc.slug), 2),
+        { heading: "Passez à l'action", links: actionLinks },
+      ],
+      ...(ext.length ? { externalLinks: ext } : {}),
+      jsonLd: [
+        breadcrumbLd(crumb),
+        webPageLd({ name: `Impression à ${gc.name}`, description: `Impression en ligne livrée à ${gc.name}.`, path: `/ville/${gc.slug}` }),
+        serviceLd({ name: `Impression pour les professionnels à ${gc.name}`, description: `Impression en ligne avec livraison à ${gc.name} et ${dep.dans}.`, areaServed: gc.name }),
+        faqLd(copy.faq),
+      ],
+      keywords: cityKeywords(gc.name, { department: gc.departmentName, code: (gc as any).departmentCode, region: gc.regionName }),
+    });
+  }
+
+  // ── Departments ──
+  for (const gd of geo.departments) {
+    const dp = DEPT_PROFILES[gd.slug];
+    const cityLinks = gd.citySlugs
+      .filter((s) => cityBySlug.has(s))
+      .map((s) => ({ label: cityBySlug.get(s)!.name, path: `/ville/${s}` }));
+    const gen: GenDept = {
+      name: gd.name,
+      slug: gd.slug,
+      code: gd.code,
+      region: gd.regionName,
+      regionSlug: gd.regionSlug,
+      cityNames: cityLinks.map((l) => l.label),
+      economy: dp?.economy,
+      sectors: dp?.sectors,
+      facts: deptFacts(gd.code),
+    };
+    const copy = deptCopy(gen);
+    const hero = heroAt(deptHeroIndex(seedOf(gd.slug)));
+    const crumb = [
+      home,
+      { name: "Zones desservies", path: "/imprimerie" },
+      { name: gd.regionName, path: `/region/${gd.regionSlug}` },
+      { name: gd.name, path: `/departement/${gd.slug}` },
+    ];
+    const neighborDepts = (gd.neighborDepartmentSlugs || [])
+      .filter((s) => deptBySlug.has(s))
+      .map((s) => ({ label: deptBySlug.get(s)!.name, path: `/departement/${s}` }));
+    const reg = article(gd.regionName);
+    // Les autres départements de la région sont listés à part : ils ne sont pas tous limitrophes.
+    const otherRegionDepts = geo.departments
+      .filter((o) => o.regionSlug === gd.regionSlug && o.slug !== gd.slug && !(gd.neighborDepartmentSlugs || []).includes(o.slug))
+      .map((o) => ({ label: o.name, path: `/departement/${o.slug}` }));
+    const official = DEPT_OFFICIAL[gd.slug];
+    const ext: LinkItem[] = [];
+    if (official) ext.push({ label: official.label, path: official.url, external: true });
+    if (gd.regionSlug === "grand-est") ext.push(CCI_GRAND_EST);
+
+    pages.push({
+      path: `/departement/${gd.slug}`,
+      title: fitTitle(gd.name, [
+        copy.title,
+        `Imprimeur ${gd.code ? `(${gd.code}) ` : ""}${gd.name} | J2L Print`,
+        `Impression ${gd.name} | J2L Print`,
+      ], 60),
+      description: copy.description,
+      h1: copy.h1,
+      hero: {
+        image: hero.file,
+        imageAlt: `${hero.alt} — livraison ${article(gd.name).dans}`,
+        eyebrow: copy.heroEyebrow,
+        tagline: copy.heroTagline,
+        ctas: [
+          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
+          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
+        ],
+      },
+      intro: copy.intro,
+      breadcrumb: crumb,
+      sections: [
+        ...copy.sections,
+        { heading: `Professionnels accompagnés ${article(gd.name).dans}${gd.code ? ` (${gd.code})` : ""}`, bullets: zoneSectorBullets(article(gd.name).dans, seedOf(gd.slug), 8) },
+        { heading: `Occasions fréquentes ${article(gd.name).dans}`, bullets: zoneEventBullets(article(gd.name).dans, seedOf(gd.slug), 5) },
+      ],
+      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
+      cta: { label: copy.ctaLabel, path: "/catalogue" },
+      faq: copy.faq,
+      internalLinks: [
+        ...(cityLinks.length ? [{ heading: "Villes du département", links: cityLinks }] : []),
+        ...(neighborDepts.length ? [{ heading: "Départements limitrophes", links: neighborDepts }] : []),
+        ...(otherRegionDepts.length ? [{ heading: `Autres départements ${reg.de}`, links: otherRegionDepts }] : []),
+        { heading: "Votre région", links: [{ label: `Impression ${reg.dans}`, path: `/region/${gd.regionSlug}` }] },
+        { heading: "Nos univers d'impression", links: variedCats() },
+        { heading: "Nos services", links: variedServices() },
+        ecoGroup(seedOf(gd.slug), 3),
+        { heading: "Passez à l'action", links: actionLinks },
+      ],
+      ...(ext.length ? { externalLinks: ext } : {}),
+      jsonLd: [
+        breadcrumbLd(crumb),
+        webPageLd({ name: `Impression ${article(gd.name).dans}`, description: `Impression en ligne livrée ${article(gd.name).dans}.`, path: `/departement/${gd.slug}` }),
+        serviceLd({ name: `Impression ${article(gd.name).dans}`, description: `Impression en ligne avec livraison ${article(gd.name).dans}.`, areaServed: gd.name }),
+        faqLd(copy.faq),
+      ],
+      keywords: deptKeywords(gd.name, article(gd.name).dans, gd.code),
+    });
+  }
+
+  // ── Regions ──
+  for (const gr of geo.regions) {
+    const deptLinks = gr.departmentSlugs
+      .filter((s) => deptBySlug.has(s))
+      .map((s) => ({ label: deptBySlug.get(s)!.name, path: `/departement/${s}` }));
+    const regionCities = geo.cities.filter((c) => c.regionSlug === gr.slug);
+    const cityLinks = regionCities.slice(0, 24).map((c) => ({ label: c.name, path: `/ville/${c.slug}` }));
+    const gen: GenRegion = {
+      name: gr.name,
+      slug: gr.slug,
+      departmentNames: deptLinks.map((l) => l.label),
+      cityNames: regionCities.map((c) => c.name),
+    };
+    const copy = regionCopy(gen);
+    const hero = heroAt(regionHeroIndex(seedOf(gr.slug)));
+    const art = article(gr.name);
+    const crumb = [
+      home,
+      { name: "Zones desservies", path: "/imprimerie" },
+      { name: gr.name, path: `/region/${gr.slug}` },
+    ];
+
+    pages.push({
+      path: `/region/${gr.slug}`,
+      title: fitTitle(gr.name, [
+        copy.title,
+        `Imprimeur en ligne ${gr.name} | J2L Print`,
+        `Impression ${gr.name} | J2L Print`,
+      ], 60),
+      description: copy.description,
+      h1: copy.h1,
+      hero: {
+        image: hero.file,
+        imageAlt: `${hero.alt} — livraison ${art.dans}`,
+        eyebrow: copy.heroEyebrow,
+        tagline: copy.heroTagline,
+        ctas: [
+          { label: copy.ctaLabel, path: "/catalogue", variant: "primary" },
+          { label: "Demander un devis", path: "/#devis", variant: "secondary" },
+        ],
+      },
+      intro: copy.intro,
+      breadcrumb: crumb,
+      sections: [
+        ...copy.sections,
+        { heading: `Professionnels accompagnés ${art.dans}`, bullets: zoneSectorBullets(art.dans, seedOf(gr.slug), 8) },
+        { heading: `Occasions fréquentes ${art.dans}`, bullets: zoneEventBullets(art.dans, seedOf(gr.slug), 5) },
+      ],
+      productGrid: { heading: copy.productGridHeading, intro: copy.productGridIntro, cards: PRODUCT_CARDS },
+      cta: { label: copy.ctaLabel, path: "/catalogue" },
+      faq: copy.faq,
+      internalLinks: [
+        ...(deptLinks.length ? [{ heading: "Départements de la région", links: deptLinks }] : []),
+        ...(cityLinks.length ? [{ heading: "Villes desservies", links: cityLinks }] : []),
+        { heading: "Nos univers d'impression", links: variedCats() },
+        { heading: "Nos services", links: variedServices() },
+        ecoGroup(seedOf(gr.slug), J2L_ECOSYSTEM.length),
+        { heading: "Passez à l'action", links: actionLinks },
+      ],
+      jsonLd: [
+        breadcrumbLd(crumb),
+        collectionPageLd({
+          name: `Impression ${art.dans}`,
+          description: copy.description,
+          path: `/region/${gr.slug}`,
+          items: deptLinks.map((l) => ({ name: l.label, path: l.path })),
+        }),
+        serviceLd({ name: `Impression ${art.dans}`, description: `Impression en ligne avec livraison ${art.dans}.`, areaServed: gr.name }),
+        faqLd(copy.faq),
+      ],
+      keywords: regionKeywords(gr.name, art.dans),
+    });
+  }
+
+
+  return pages;
 }

@@ -51,7 +51,8 @@ let cache: GeoData | null = null;
  * Régions/départements exclus du périmètre commercial J2L Print (DOM-TOM).
  * Leurs pages villes / départements / régions ne sont plus générées ni
  * référencées ; les anciennes URL sont redirigées en 301 vers /catalogue
- * par le Worker (REMOVED_GEO_PATHS), Guadeloupe comprise.
+ * par le Worker (REMOVED_GEO_PATHS). La sélection ne retire jamais une
+ * ville métropolitaine existante du référentiel national.
  */
 export const EXCLUDED_REGION_SLUGS = new Set([
   "guyane",
@@ -106,7 +107,8 @@ export function loadGeo(): GeoData {
 
   // --- Exclusion DOM-TOM (Guyane, Martinique, Mayotte, La Réunion) ---------
   const excluded = (regionSlug: string) => EXCLUDED_REGION_SLUGS.has(regionSlug);
-  const cities = allCities.filter((c) => !excluded(c.regionSlug) && allowedCities.has(c.slug));
+  const cities = allCities.filter((c) => !excluded(c.regionSlug) &&
+    (!c.departmentCode.startsWith("97") || allowedCities.has(c.slug)));
   const removedCities = allCities.filter((c) => !cities.includes(c));
   const departmentsKept = (raw.departments || []).filter(
     (d) => !excluded(d.regionSlug) && allowedDepartments.has(d.slug),

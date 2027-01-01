@@ -37,3 +37,5 @@
 - [x] Thèmes « Coupe du Monde 2026 » et « Le kit du supporter » retirés de la navigation et du sitemap ; anciennes URL redirigées vers « Évènements & salons », Worker 4.6.4 préparé, tests navigateur et 23 tests ciblés réussis ; sans publication ni déploiement.
 - [x] SEO ciblé décembre : vraies limites départementales, faits officiels locaux, photos/liens Flyers et cartes, données Google conservées après chargement ; aucun changement de prix, API ni publication ; Worker final traité dans le contrôle de l’export.
 - [x] Export Search Console du 28/12 : 573 URL contrôlées localement (pages, liens entrants, sitemap, Worker) ; sept échantillons actifs rétablis et sept anciennes références redirigées ; Worker 4.6.5 prêt, sans publication ni déploiement.
+
+- [ ] Corriger uniquement les exclusions de villes métropolitaines du Worker 4.6.5 ; restaurer pages, liens et sitemaps, tester et fournir le Worker complet sans publication ni déploiement.
