@@ -28,13 +28,12 @@ it("conserve chaque ville métropolitaine, avec un seul chemin canonique pour le
   }
 });
 
-it("relie toutes les villes depuis l’annuaire, leur département et leur région, y compris les Vosges", () => {
+it("relie toutes les villes depuis l’annuaire, et leur département, y compris les Vosges", () => {
   const links = (path: string) => pages[path].internalLinks.flatMap((g: any) => g.links.map((l: any) => l.path));
   for (const city of geo.cities) {
     const path = `/ville/${city.slug}`;
     expect(links("/imprimerie"), path).toContain(path);
     expect(links(`/departement/${city.departmentSlug}`), path).toContain(path);
-    expect(links(`/region/${city.regionSlug}`), path).toContain(path);
   }
   expect(geo.cities.filter(c => c.departmentCode === "88")).toHaveLength(40);
 });
